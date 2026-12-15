@@ -99,20 +99,19 @@
     <label style="display: block; margin: 12px 0;">Assessment Date<input id="onbAssessmentDate" type="date" required></label>
     <label style="display: block; margin: 12px 0;">Assessment Weight (lbs)<input id="onbAssessmentWeight" type="number" min="80" max="285" step="0.1" required></label>
     <label style="display: block; margin: 12px 0;">Today's Weight (lbs)<input id="onbTodayWeight" type="number" min="80" max="285" step="0.1" required></label>
-    <label style="display: block; margin: 12px 0;">Goal Weight (lbs)<input id="onbGoalWeight" type="number" min="80" max="285" step="0.1" required></label>
     
     <!-- MALE SKIN FOLDS -->
     <div id="maleSkinfolds">
       <p style="font-weight: bold; color: #b7ff25; margin-top: 16px;">Skin Fold Measurements (mm)</p>
-      <label style="display: block; margin: 12px 0;">Scapula (mm)<input id="onbScapula" type="number" min="0" step="0.1"></label>
-      <label style="display: block; margin: 12px 0;">Tricep (mm)<input id="onbTricep" type="number" min="0" step="0.1"></label>
-      <label style="display: block; margin: 12px 0;">Stomach (mm)<input id="onbStomach" type="number" min="0" step="0.1"></label>
+      <label style="display: block; margin: 12px 0;">Scapula (mm)<input id="onbScapula" type="number" min="0" step="0.1" required></label>
+      <label style="display: block; margin: 12px 0;">Tricep (mm)<input id="onbTricep" type="number" min="0" step="0.1" required></label>
+      <label style="display: block; margin: 12px 0;">Stomach (mm)<input id="onbStomach" type="number" min="0" step="0.1" required></label>
     </div>
     
     <!-- FEMALE SKIN FOLDS -->
     <div id="femaleSkinfolds" hidden>
       <p style="font-weight: bold; color: #b7ff25; margin-top: 16px;">Skin Fold Measurements (mm)</p>
-      <label style="display: block; margin: 12px 0;">Scapula (mm)<input id="onbScapulaF" type="number" min="0" step="0.1"></label>
+      <label style="display: block; margin: 12px 0;">Scapula (mm)<input id="onbScapulaF" type="number" min="0" step="0.1" required></label>
       <label style="display: block; margin: 12px 0;">Tricep (mm)<input id="onbTricepF" type="number" min="0" step="0.1"></label>
     </div>
     
@@ -480,30 +479,46 @@
     const assessmentDate = e('onbAssessmentDate').value;
     const assessment = parseFloat(e('onbAssessmentWeight').value);
     const today = parseFloat(e('onbTodayWeight').value);
-    const goal = parseFloat(e('onbGoalWeight').value);
     const dislikes = e('onbDislikes').value.split(',').map(x => x.trim()).filter(x => x);
     
-    if (!name || !dob || !gender || !height || !assessmentDate || !assessment || !today || !goal) {
+    if (!name || !dob || !gender || !height || !assessmentDate || !assessment || !today) {
       e('onbMessage').textContent = 'Fill all required fields';
       return;
     }
-    if (goal > assessment) {
-      e('onbMessage').textContent = 'Goal must be less than assessment weight';
-      return;
-    }
     
-    // Collect skin fold measurements
+    // Collect skin fold measurements based on gender
     const skinFolds = { gender };
+    let scapula = 0, tricep = 0, stomach = 0;
+    
     if (gender === 'male') {
-      skinFolds.scapula = parseFloat(e('onbScapula').value) || null;
-      skinFolds.tricep = parseFloat(e('onbTricep').value) || null;
-      skinFolds.stomach = parseFloat(e('onbStomach').value) || null;
+      scapula = parseFloat(e('onbScapula').value) || 0;
+      tricep = parseFloat(e('onbTricep').value) || 0;
+      stomach = parseFloat(e('onbStomach').value) || 0;
+      if (!scapula || !tricep || !stomach) {
+        e('onbMessage').textContent = 'Fill all skin fold measurements';
+        return;
+      }
+      skinFolds.scapula = scapula;
+      skinFolds.tricep = tricep;
+      skinFolds.stomach = stomach;
     } else if (gender === 'female') {
-      skinFolds.scapula = parseFloat(e('onbScapulaF').value) || null;
-      skinFolds.tricep = parseFloat(e('onbTricepF').value) || null;
+      scapula = parseFloat(e('onbScapulaF').value) || 0;
+      tricep = parseFloat(e('onbTricepF').value) || 0;
+      if (!scapula || !tricep) {
+        e('onbMessage').textContent = 'Fill all skin fold measurements';
+        return;
+      }
+      skinFolds.scapula = scapula;
+      skinFolds.tricep = tricep;
     }
     
     try {
+      // Calculate BFP from skin folds
+      const bfp = calculateBFP(gender, scapula, tricep, stomach);
+      
+      // Calculate minimum wrestling weight using Track Wrestling formula
+      const minimumWeight = calculateMinimumWrestlingWeight(assessment, bfp);
+      
       userProfile = { 
         name, 
         dob, 
@@ -512,7 +527,8 @@
         assessmentDate,
         assessmentWeight: assessment, 
         todayWeight: today, 
-        goalWeight: goal, 
+        goalWeight: minimumWeight,
+        bodyFatPercent: bfp,
         dislikes, 
         skinFolds,
         completedOnboarding: true 
@@ -591,6 +607,16 @@
     }
   }
   
+  function calculateMinimumWrestlingWeight(assessmentWeight, bfp) {
+    // Track Wrestling formula: 
+    // Lean Body Mass = Weight × (1 - BFP%)
+    // Minimum Weight = Lean Body Mass / (1 - minimum safe BFP%)
+    // Minimum safe BFP for wrestlers = 7%
+    const lbm = assessmentWeight * (1 - bfp / 100);
+    const minimumWeight = lbm / (1 - 0.07);
+    return minimumWeight;
+  }
+  
   function displaySkinFolds() {
     if (!userProfile || !userProfile.skinFolds) return;
     
@@ -653,17 +679,16 @@
     const lossPerWeek = (assessment - goal) / 12;
     const lossPerDay = lossPerWeek / 7;
     
-    // Calculate target date
-    const daysNeeded = (assessment - goal) / (lossPerDay || 1);
+    // Calculate target date (85 days for full 12-week descent)
     const targetDate = new Date(start);
-    targetDate.setDate(targetDate.getDate() + Math.ceil(daysNeeded));
+    targetDate.setDate(targetDate.getDate() + 85);
     
     // Display info
     e('lossPerWeekDisplay').textContent = lossPerWeek.toFixed(2);
     e('targetWeightDateDisplay').textContent = targetDate.toLocaleDateString('en-US');
     
     const rows = [];
-    for (let i = 0; i <= 60; i++) {
+    for (let i = 0; i <= 85; i++) {
       const d = new Date(start);
       d.setDate(d.getDate() + i);
       const projected = assessment - (lossPerDay * i);
@@ -696,6 +721,10 @@
         rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">2 lbs growth allowance</td></tr>`);
       } else if (i === 58) {
         rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">Scratch weight deadline</td></tr>`);
+      } else if (i === 71) {
+        rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">Minimum wrestling weight locked</td></tr>`);
+      } else if (i === 72) {
+        rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">Minimum wrestling weight deadline</td></tr>`);
       }
     }
     tbody.innerHTML = rows.join('');
