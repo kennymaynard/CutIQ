@@ -160,6 +160,12 @@ e('logout').addEventListener('click',()=>{verifiedVisible=false;});function role
 e('demoAccount').onchange=roleUpdate;
 const form=e('profileForm');form.addEventListener('input',()=>{window.cutIQProfileReady=false;e('generateNutrition').disabled=true;e('nutritionOutput').replaceChildren();e('profileProgress').textContent='Profile changed — save again.';e('nutritionGate').textContent='Complete wrestler setup before generating a weekly plan.';});
 form.onsubmit=ev=>{ev.preventDefault();if(!form.reportValidity())return;window.cutIQProfileReady=true;e('wrestlerName').value=e('profileName').value.trim();e('wrestlerName').readOnly=true;const allergies=e('profileAllergy').value.trim();e('dislikes').value=allergies.toLowerCase()==='none'?'':allergies;e('generateNutrition').disabled=false;e('profileProgress').textContent='Demo profile complete. Official eligibility: '+e('profileEligible').value;e('nutritionGate').textContent='Profile complete. Weekly plans are example fueling menus; assessment numbers do not determine portions. Review allergies and exclusions before generating.';view('nutrition');};roleUpdate();
+const wrestlingWeightClasses={'12':{male:['106','113','120','126','132','138','145','152','160','170','182','220'],female:['100','110','120','130','140','155','170','191+']},
+'13':{male:['106','113','120','126','132','138','145','152','160','170','182','195','220'],female:['100','107','114','120','126','132','138','145','155','170','185','205','235']},
+'14':{male:['106','113','120','126','132','138','145','152','160','170','182','195','220','285'],female:['100','107','114','120','126','132','138','145','152','165','185','205','235','265+']}};
+function updateWeightClasses(){const fmt=e('weightFormat').value;const gen=e('wrestlerGender').value;const opts=(fmt&&gen)?wrestlingWeightClasses[fmt][gen]||[]:[];const sel=e('weightClassSelect');sel.replaceChildren();const d=document.createElement('option');d.value='';d.textContent=gen?'Select weight class':'Select format and gender first';sel.appendChild(d);opts.forEach(w=>{const o=document.createElement('option');o.value=w;o.textContent=w+' lb';sel.appendChild(o);});}
+e('weightFormat').onchange=updateWeightClasses;e('wrestlerGender').onchange=updateWeightClasses;e('weightClassSelect').onchange=()=>{if(e('weightClassSelect').value)e('certifiedMinWeight').value=e('weightClassSelect').value;
+
 </script><script type="module">
 const e=id=>document.getElementById(id),base='https://cutiq-food-api.kennymaynard-07.workers.dev';
 const fuelRecipesByTime={'<30':[],  '30-60':[], '1-2':[], '>2':[]};for(const [meal,name,ing,inst] of recipes){if(meal==='Post-weigh-in fuel'){if(name.includes('minutes')||name.includes('quick')||name.includes('sandwich')){fuelRecipesByTime['<30'].push([meal,name,ing,inst]);}else if(name.includes('rice')||name.includes('noodles')){fuelRecipesByTime['30-60'].push([meal,name,ing,inst]);}else if(name.includes('pasta')||name.includes('bowl')){fuelRecipesByTime['1-2'].push([meal,name,ing,inst]);}else{fuelRecipesByTime['>2'].push([meal,name,ing,inst]);}}}
@@ -606,9 +612,5 @@ onAuthStateChanged(auth, (user) => {
   if (user) loadAllUserData();
 });
 
-const wrestlingWeightClasses={'12':{male:['106','113','120','126','132','138','145','152','160','170','182','220'],female:['100','110','120','130','140','155','170','191+']},
-'13':{male:['106','113','120','126','132','138','145','152','160','170','182','195','220'],female:['100','107','114','120','126','132','138','145','155','170','185','205','235']},
-'14':{male:['106','113','120','126','132','138','145','152','160','170','182','195','220','285'],female:['100','107','114','120','126','132','138','145','152','165','185','205','235','265+']}};
-function updateWeightClasses(){const fmt=e('weightFormat').value;const gen=e('wrestlerGender').value;const opts=(fmt&&gen)?wrestlingWeightClasses[fmt][gen]||[]:[];const sel=e('weightClassSelect');sel.replaceChildren();const d=document.createElement('option');d.value='';d.textContent=gen?'Select weight class':'Select format and gender first';sel.appendChild(d);opts.forEach(w=>{const o=document.createElement('option');o.value=w;o.textContent=w+' lb';sel.appendChild(o);});}
-e('weightFormat').onchange=updateWeightClasses;e('wrestlerGender').onchange=updateWeightClasses;e('weightClassSelect').onchange=()=>{if(e('weightClassSelect').value)e('certifiedMinWeight').value=e('weightClassSelect').value;};
+};
 </script></body></html>
