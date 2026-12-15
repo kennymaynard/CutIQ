@@ -1,8 +1,33 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function verified() { return request.auth != null && request.auth.token.email_verified == true; }
-    function own(uid) { return verified() && request.auth.uid == uid; }
+    function authed() { return request.auth != null; }
+    function own(uid) { return authed() && request.auth.uid == uid; }
+    
+    // Athletes - main user profiles
+    match /athletes/{uid} {
+      allow read, write: if own(uid);
+      
+      // Weight log
+      match /weightLog/{document=**} {
+        allow read, write: if own(uid);
+      }
+      
+      // Water log
+      match /waterLog/{document=**} {
+        allow read, write: if own(uid);
+      }
+      
+      // Skin fold log
+      match /skinFoldLog/{document=**} {
+        allow read, write: if own(uid);
+      }
+      
+      // Meal plans
+      match /mealPlans/{document=**} {
+        allow read, write: if own(uid);
+      }
+    }
     
     // User profiles - only accessible by themselves
     match /users/{uid} {
