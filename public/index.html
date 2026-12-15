@@ -240,22 +240,22 @@
       <button id="logWaterBtn">Save Water</button>
       
       <h3 style="margin-top: 24px;">Weight Timeline</h3>
+      <p style="font-size: 12px; color: #999;">Track Wrestling BFP uses Jackson-Pollock 3-site skin fold formula based on assessment measurements</p>
       <div style="overflow-x: auto;">
         <table>
           <thead>
             <tr>
               <th>Date</th>
               <th>Projected Weight</th>
-              <th>Class</th>
-              <th>Projected Skin Folds</th>
-              <th>Projected BFP</th>
+              <th>Weight Class</th>
+              <th>Assessment BFP%</th>
               <th>Actual Weight</th>
               <th>Actual Skin Folds</th>
-              <th>Actual BFP</th>
+              <th>Actual BFP%</th>
             </tr>
           </thead>
           <tbody id="weightTimeline">
-            <tr><td colspan="4" style="text-align: center; color: #999;">No data yet</td></tr>
+            <tr><td colspan="7" style="text-align: center; color: #999;">No data yet</td></tr>
           </tbody>
         </table>
       </div>
@@ -643,12 +643,14 @@
     targetDate.setDate(targetDate.getDate() + Math.ceil(daysNeeded));
     e('targetDateDisplay').textContent = targetDate.toLocaleDateString('en-US');
     
-    // Get initial skin folds for projection calculations
+    // Get assessment skin folds (use these for all BFP calculations - Track Wrestling method)
     const skinFoldsData = userProfile.skinFolds || {};
-    const initialScapula = skinFoldsData.scapula || 0;
-    const initialTricep = skinFoldsData.tricep || 0;
-    const initialStomach = skinFoldsData.stomach || 0;
-    const totalWeightLoss = assessment - goal;
+    const assessmentScapula = skinFoldsData.scapula || 0;
+    const assessmentTricep = skinFoldsData.tricep || 0;
+    const assessmentStomach = skinFoldsData.stomach || 0;
+    
+    // Calculate assessment BFP (stays constant throughout timeline)
+    const assessmentBFP = calculateBFP(userProfile.gender, assessmentScapula, assessmentTricep, assessmentStomach);
     
     const rows = [];
     for (let i = 0; i <= 60; i++) {
@@ -659,38 +661,12 @@
       const weightClass = getWeightClass(projected);
       const dateKey = d.toISOString().split('T')[0];
       
-      // Calculate projected skin folds (proportional loss)
-      let projectedScapula = initialScapula;
-      let projectedTricep = initialTricep;
-      let projectedStomach = initialStomach;
-      
-      if (totalWeightLoss > 0 && assessment > goal) {
-        const percentLost = (assessment - projected) / totalWeightLoss;
-        // Skin folds typically decrease proportionally to weight loss
-        projectedScapula = Math.max(5, initialScapula * (1 - percentLost * 0.8));
-        projectedTricep = Math.max(5, initialTricep * (1 - percentLost * 0.8));
-        projectedStomach = Math.max(5, initialStomach * (1 - percentLost * 0.8));
-      }
-      
-      // Calculate projected BFP from projected skin folds
-      const projectedBFP = calculateBFP(userProfile.gender, projectedScapula, projectedTricep, projectedStomach);
-      
-      // Format projected skin folds display
-      let projectedSFDisplay = '-';
-      const genderLower = (userProfile.gender || '').toLowerCase();
-      if (genderLower === 'male') {
-        projectedSFDisplay = `S:${projectedScapula.toFixed(0)} T:${projectedTricep.toFixed(0)} St:${projectedStomach.toFixed(0)}`;
-      } else {
-        projectedSFDisplay = `S:${projectedScapula.toFixed(0)} T:${projectedTricep.toFixed(0)}`;
-      }
-      
-      // Row with projected values in black, actual values will be overwritten in green
+      // Row with projected weight and constant assessment BFP
       const row = `<tr>
         <td>${dateStr}</td>
-        <td style="color: #000;">${projected.toFixed(1)}</td>
+        <td style="color: #999;">${projected.toFixed(1)}</td>
         <td>${weightClass}</td>
-        <td style="color: #999; font-size: 0.9em;">${projectedSFDisplay}</td>
-        <td style="color: #999;">${projectedBFP.toFixed(1)}%</td>
+        <td style="color: #999;">${assessmentBFP.toFixed(1)}%</td>
         <td class="actualWeight" data-date="${dateKey}">-</td>
         <td class="actualSkinFolds" data-date="${dateKey}">-</td>
         <td class="actualBFP" data-date="${dateKey}">-</td>
