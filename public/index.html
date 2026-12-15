@@ -637,9 +637,10 @@
     e('targetDateDisplay').textContent = targetDate.toLocaleDateString('en-US');
     
     // Get initial skin folds for projection calculations
-    const initialScapula = userProfile.scapula || 0;
-    const initialTricep = userProfile.tricep || 0;
-    const initialStomach = userProfile.stomach || 0;
+    const skinFoldsData = userProfile.skinFolds || {};
+    const initialScapula = skinFoldsData.scapula || 0;
+    const initialTricep = skinFoldsData.tricep || 0;
+    const initialStomach = skinFoldsData.stomach || 0;
     const totalWeightLoss = assessment - goal;
     
     const rows = [];
@@ -1024,44 +1025,59 @@
   }
   
   async function generateWeeklyPlan() {
-    const target = updateCalorieTarget();
-    const deficit = e('deficitSlider').value;
-    const deficitAmount = Math.round(target * (deficit / 100));
-    const dailyTarget = target - deficitAmount;
-    
-    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    const plan = {};
-    
-    days.forEach(day => {
-      plan[day] = {
-        breakfast: getRandomMeal('breakfasts'),
-        lunch: getRandomMeal('lunches'),
-        dinner: getRandomMeal('dinners'),
-        snack: getRandomMeal('snacks')
-      };
-    });
-    
-    // Store in component state
-    window.currentMealPlan = plan;
-    window.currentMealDailyTarget = dailyTarget;
-    
-    // Try to save to Firestore
     try {
-      const user = auth.currentUser;
-      if (user) {
-        const weekId = new Date().toISOString().split('T')[0];
-        await setDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId), {
-          plan,
-          dailyTarget,
-          deficit,
-          createdAt: new Date()
-        });
+      if (!userProfile) {
+        alert('Please complete your profile first');
+        return;
       }
+      
+      const target = updateCalorieTarget();
+      if (!target) {
+        alert('Unable to calculate calorie target');
+        return;
+      }
+      
+      const deficit = e('deficitSlider').value;
+      const deficitAmount = Math.round(target * (deficit / 100));
+      const dailyTarget = target - deficitAmount;
+      
+      const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const plan = {};
+      
+      days.forEach(day => {
+        plan[day] = {
+          breakfast: getRandomMeal('breakfasts'),
+          lunch: getRandomMeal('lunches'),
+          dinner: getRandomMeal('dinners'),
+          snack: getRandomMeal('snacks')
+        };
+      });
+      
+      // Store in component state
+      window.currentMealPlan = plan;
+      window.currentMealDailyTarget = dailyTarget;
+      
+      // Try to save to Firestore
+      try {
+        const user = auth.currentUser;
+        if (user) {
+          const weekId = new Date().toISOString().split('T')[0];
+          await setDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId), {
+            plan,
+            dailyTarget,
+            deficit,
+            createdAt: new Date()
+          });
+        }
+      } catch (err) {
+        console.log('Firestore save skipped, using local state');
+      }
+      
+      displayMealPlan(plan, dailyTarget);
     } catch (err) {
-      console.log('Firestore save skipped, using local state');
+      console.error('Error generating meal plan:', err);
+      alert('Error generating meal plan: ' + err.message);
     }
-    
-    displayMealPlan(plan, dailyTarget);
   }
   
   function displayMealPlan(plan, dailyTarget) {
