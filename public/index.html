@@ -566,7 +566,8 @@
   // SKIN FOLD CALCULATIONS (Track Wrestling BFP Formula)
   function calculateBFP(gender, scapula, tricep, stomach) {
     // BFP formula based on gender and three-point skin fold measurement (Jackson-Pollock)
-    if (gender === 'Male') {
+    const genderLower = gender.toLowerCase();
+    if (genderLower === 'male') {
       // Male: Scapula + Tricep + Stomach
       const sum = scapula + tricep + (stomach || 0);
       // Simplified calculation for wrestling (Track Wrestling formula)
@@ -582,14 +583,15 @@
     if (!userProfile || !userProfile.skinFolds) return;
     
     const skinFolds = userProfile.skinFolds;
-    const gender = userProfile.gender;
+    const gender = userProfile.gender || '';
+    const genderLower = gender.toLowerCase();
     
     // Calculate BFP from stored measurements
     let bfp = null;
-    if (gender === 'Male' && skinFolds.scapula && skinFolds.tricep && skinFolds.stomach) {
-      bfp = calculateBFP('Male', skinFolds.scapula, skinFolds.tricep, skinFolds.stomach);
-    } else if (gender === 'Female' && skinFolds.scapula && skinFolds.tricep) {
-      bfp = calculateBFP('Female', skinFolds.scapula, skinFolds.tricep, 0);
+    if (genderLower === 'male' && skinFolds.scapula && skinFolds.tricep && skinFolds.stomach) {
+      bfp = calculateBFP(gender, skinFolds.scapula, skinFolds.tricep, skinFolds.stomach);
+    } else if (genderLower === 'female' && skinFolds.scapula && skinFolds.tricep) {
+      bfp = calculateBFP(gender, skinFolds.scapula, skinFolds.tricep, 0);
     }
     
     // Display current BFP
@@ -612,7 +614,7 @@
     
     // Show skin fold logging based on gender
     const logSection = e('logSkinFoldsSection');
-    if (gender === 'Male') {
+    if (genderLower === 'male') {
       e('logTricepLabel').style.display = 'block';
       e('logStomachLabel').style.display = 'block';
     } else {
@@ -670,7 +672,8 @@
       
       // Format projected skin folds display
       let projectedSFDisplay = '-';
-      if (userProfile.gender === 'male') {
+      const genderLower = (userProfile.gender || '').toLowerCase();
+      if (genderLower === 'male') {
         projectedSFDisplay = `S:${projectedScapula.toFixed(0)} T:${projectedTricep.toFixed(0)} St:${projectedStomach.toFixed(0)}`;
       } else {
         projectedSFDisplay = `S:${projectedScapula.toFixed(0)} T:${projectedTricep.toFixed(0)}`;
@@ -735,7 +738,8 @@
         if (skinFolds[dateKey]) {
           const sf = skinFolds[dateKey];
           let sfDisplay = '';
-          if (userProfile.gender === 'male') {
+          const genderLower = (userProfile.gender || '').toLowerCase();
+          if (genderLower === 'male') {
             sfDisplay = `S:${sf.scapula || 0} T:${sf.tricep || 0} St:${sf.stomach || 0}`;
           } else {
             sfDisplay = `S:${sf.scapula || 0} T:${sf.tricep || 0}`;
@@ -1188,8 +1192,31 @@
   }
   
   // Setup meal planner buttons
-  e('generatePlanBtn').onclick = generateWeeklyPlan;
-  e('savePlanBtn').onclick = saveMealPlan;
+  if (e('generatePlanBtn')) {
+    e('generatePlanBtn').onclick = async (evt) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      try {
+        await generateWeeklyPlan();
+      } catch (err) {
+        console.error('Button click error:', err);
+        alert('Error: ' + err.message);
+      }
+    };
+  }
+  
+  if (e('savePlanBtn')) {
+    e('savePlanBtn').onclick = async (evt) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      try {
+        await saveMealPlan();
+      } catch (err) {
+        console.error('Button click error:', err);
+        alert('Error: ' + err.message);
+      }
+    };
+  }
 </script>
 </body>
 </html>
