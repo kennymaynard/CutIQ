@@ -762,6 +762,15 @@
     // Load skin fold data and display
     displaySkinFolds();
     
+    // Load match time if saved
+    if (userProfile.firstMatchTime) {
+      e('firstMatchTime').value = userProfile.firstMatchTime;
+      e('matchTimeDisplay').textContent = `Match at ${userProfile.firstMatchTime} - Use timing guide below to plan your snacks`;
+    } else {
+      e('firstMatchTime').value = '';
+      e('matchTimeDisplay').textContent = '';
+    }
+    
     // Hide coach edit section by default (unless coach is viewing athlete)
     if (!coachMode) {
       e('coachSkinFoldEditSection').hidden = true;
@@ -1068,16 +1077,27 @@
   
   // MATCH TIME INPUT - Just for reference, no countdown needed
   if (e('firstMatchTime')) {
-    e('firstMatchTime').onchange = () => {
+    e('firstMatchTime').onchange = async () => {
       const matchTimeInput = e('firstMatchTime').value;
       const displayEl = e('matchTimeDisplay');
       
       if (!matchTimeInput) {
         displayEl.textContent = '';
+        // Save empty value
+        if (userProfile && auth.currentUser) {
+          userProfile.firstMatchTime = '';
+          await setDoc(doc(db, 'athletes', auth.currentUser.uid), userProfile);
+        }
         return;
       }
       
       displayEl.textContent = `Match at ${matchTimeInput} - Use timing guide below to plan your snacks`;
+      
+      // Save match time to user profile
+      if (userProfile && auth.currentUser) {
+        userProfile.firstMatchTime = matchTimeInput;
+        await setDoc(doc(db, 'athletes', auth.currentUser.uid), userProfile);
+      }
     };
   }
   
