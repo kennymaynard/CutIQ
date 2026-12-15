@@ -96,6 +96,7 @@
       </select>
     </label>
     <label style="display: block; margin: 12px 0;">Height (inches)<input id="onbHeight" type="number" min="30" max="100" step="0.1" required></label>
+    <label style="display: block; margin: 12px 0;">Assessment Date<input id="onbAssessmentDate" type="date" required></label>
     <label style="display: block; margin: 12px 0;">Assessment Weight (lbs)<input id="onbAssessmentWeight" type="number" min="80" max="285" step="0.1" required></label>
     <label style="display: block; margin: 12px 0;">Today's Weight (lbs)<input id="onbTodayWeight" type="number" min="80" max="285" step="0.1" required></label>
     <label style="display: block; margin: 12px 0;">Goal Weight (lbs)<input id="onbGoalWeight" type="number" min="80" max="285" step="0.1" required></label>
@@ -476,12 +477,13 @@
     const dob = e('onbDOB').value;
     const gender = e('onbGender').value;
     const height = parseFloat(e('onbHeight').value);
+    const assessmentDate = e('onbAssessmentDate').value;
     const assessment = parseFloat(e('onbAssessmentWeight').value);
     const today = parseFloat(e('onbTodayWeight').value);
     const goal = parseFloat(e('onbGoalWeight').value);
     const dislikes = e('onbDislikes').value.split(',').map(x => x.trim()).filter(x => x);
     
-    if (!name || !dob || !gender || !height || !assessment || !today || !goal) {
+    if (!name || !dob || !gender || !height || !assessmentDate || !assessment || !today || !goal) {
       e('onbMessage').textContent = 'Fill all required fields';
       return;
     }
@@ -507,6 +509,7 @@
         dob, 
         gender,
         height, 
+        assessmentDate,
         assessmentWeight: assessment, 
         todayWeight: today, 
         goalWeight: goal, 
@@ -635,7 +638,16 @@
   
   function generateTimeline() {
     const tbody = e('weightTimeline');
-    const start = new Date();
+    
+    // Start from assessment date, not today
+    let start;
+    if (userProfile.assessmentDate) {
+      const dateStr = userProfile.assessmentDate;
+      start = new Date(dateStr + 'T00:00:00');
+    } else {
+      start = new Date();
+    }
+    
     const assessment = userProfile.assessmentWeight;
     const goal = userProfile.goalWeight;
     const lossPerWeek = (assessment - goal) / 12;
