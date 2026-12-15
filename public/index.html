@@ -236,6 +236,23 @@
           <!-- Skin fold measurements will be displayed here -->
         </div>
       </div>
+
+      <div id="coachSkinFoldEditSection" hidden style="background: #222; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #b7ff25;">
+        <h3 style="margin: 0 0 12px 0; color: #b7ff25;">Edit Skin Fold Measurements</h3>
+        <label style="display: block; margin: 8px 0;">
+          <span style="font-size: 12px; color: #999;">Scapula (mm)</span>
+          <input id="coachScapulaInput" type="number" min="0" step="0.5" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 8px 0;">
+          <span style="font-size: 12px; color: #999;">Tricep (mm)</span>
+          <input id="coachTricepInput" type="number" min="0" step="0.5" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 8px 0;">
+          <span style="font-size: 12px; color: #999;">Stomach (mm) - Males only</span>
+          <input id="coachStomachInput" type="number" min="0" step="0.5" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <button id="coachSaveSkinFoldBtn" style="width: 100%; margin-top: 12px;">Save Measurements</button>
+      </div>
       
       <label style="display: block; margin: 16px 0;">Log Today's Weight<input id="logWeightInput" type="number" min="80" max="285" step="0.1"></label>
       <button id="logWeightBtn">Save Weight</button>
@@ -744,6 +761,11 @@
     
     // Load skin fold data and display
     displaySkinFolds();
+    
+    // Hide coach edit section by default (unless coach is viewing athlete)
+    if (!coachMode) {
+      e('coachSkinFoldEditSection').hidden = true;
+    }
     
     // Timeline
     generateTimeline();
@@ -1616,6 +1638,7 @@
   // COACH MODE FUNCTIONALITY
   let coachMode = false;
   let managedAthletes = [];
+  let currentAthleteId = null;
   
   // Wire up new coach page buttons
   e('coachAddAthleteBtn').onclick = async () => {
@@ -1650,6 +1673,37 @@
       alert('Error: ' + err.message);
     }
   };
+
+  // COACH SAVE SKIN FOLD MEASUREMENTS
+  if (e('coachSaveSkinFoldBtn')) {
+    e('coachSaveSkinFoldBtn').onclick = async () => {
+      try {
+        const scapula = parseFloat(e('coachScapulaInput').value) || 0;
+        const tricep = parseFloat(e('coachTricepInput').value) || 0;
+        const stomach = parseFloat(e('coachStomachInput').value) || 0;
+
+        if (!scapula || !tricep) {
+          alert('Enter scapula and tricep measurements');
+          return;
+        }
+
+        // Update skin folds in user profile
+        if (!userProfile.skinFolds) userProfile.skinFolds = {};
+        userProfile.skinFolds.scapula = scapula;
+        userProfile.skinFolds.tricep = tricep;
+        userProfile.skinFolds.stomach = stomach;
+
+        // Save to Firebase
+        await setDoc(doc(db, 'athletes', currentAthleteId), userProfile);
+
+        // Refresh the display
+        displaySkinFolds();
+        alert('Skin fold measurements saved!');
+      } catch (err) {
+        alert('Error saving: ' + err.message);
+      }
+    };
+  }
   
   async function loadCoachAthletes() {
     try {
@@ -1709,7 +1763,22 @@
       const athleteSnap = await getDoc(doc(db, 'athletes', athleteId));
       if (athleteSnap.exists()) {
         userProfile = athleteSnap.data();
+        currentAthleteId = athleteId;
         loadDashboard();
+        
+        // Show coach skin fold edit section if coach is viewing athlete
+        if (coachMode) {
+          const editSection = e('coachSkinFoldEditSection');
+          editSection.hidden = false;
+          
+          // Populate current values
+          if (userProfile.skinFolds) {
+            e('coachScapulaInput').value = userProfile.skinFolds.scapula || '';
+            e('coachTricepInput').value = userProfile.skinFolds.tricep || '';
+            e('coachStomachInput').value = userProfile.skinFolds.stomach || '';
+          }
+        }
+        
         const profileBtn = document.querySelector('[data-page="profile"]');
         if (profileBtn) profileBtn.click();
         alert('Switched to ' + userProfile.name);
