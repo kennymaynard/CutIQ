@@ -534,6 +534,7 @@ let currentDeficit = 0;
 let foodLog = [];
 
 function initOnboarding(){
+  // Try to load from localStorage first
   const saved = localStorage.getItem('cutiq_user_profile');
   if(saved){
     userProfile = JSON.parse(saved);
@@ -543,7 +544,41 @@ function initOnboarding(){
       return;
     }
   }
-  e('onboardingModal').hidden = false;
+  
+  // Try to load from Firestore if user is logged in
+  const user = auth.currentUser;
+  if(user && user.emailVerified){
+    getDoc(doc(db, 'athletes', user.uid)).then(snap => {
+      if(snap.exists()){
+        const data = snap.data();
+        userProfile = {
+          name: data.name || null,
+          dob: data.dob || null,
+          height: data.height || null,
+          assessmentWeight: data.assessmentWeight || null,
+          todayWeight: data.todayWeight || null,
+          goalWeight: data.goalWeight || null,
+          dislikes: data.dislikes || [],
+          completedOnboarding: data.completedOnboarding || false
+        };
+        localStorage.setItem('cutiq_user_profile', JSON.stringify(userProfile));
+        localStorage.setItem('cutiq_assessment_weight', userProfile.assessmentWeight);
+        localStorage.setItem('cutiq_goal_weight', userProfile.goalWeight);
+        
+        if(userProfile.completedOnboarding){
+          e('onboardingModal').hidden = true;
+          loadMainDashboard();
+          return;
+        }
+      }
+      e('onboardingModal').hidden = false;
+    }).catch(err => {
+      console.error('Failed to load profile from Firestore:', err);
+      e('onboardingModal').hidden = false;
+    });
+  } else {
+    e('onboardingModal').hidden = false;
+  }
 }
 
 function calculateCalorieTarget(){
@@ -592,6 +627,22 @@ function completeOnboarding(){
   // Save weight for weight tracker
   localStorage.setItem('cutiq_assessment_weight', userProfile.assessmentWeight);
   localStorage.setItem('cutiq_goal_weight', userProfile.goalWeight);
+  
+  // Also save to Firestore if user is logged in
+  const user = auth.currentUser;
+  if(user && user.emailVerified){
+    setDoc(doc(db, 'athletes', user.uid), {
+      name: userProfile.name,
+      dob: userProfile.dob,
+      height: userProfile.height,
+      assessmentWeight: userProfile.assessmentWeight,
+      todayWeight: userProfile.todayWeight,
+      goalWeight: userProfile.goalWeight,
+      dislikes: userProfile.dislikes,
+      completedOnboarding: true,
+      updatedAt: new Date().toISOString()
+    }, { merge: true }).catch(err => console.error('Failed to save profile:', err));
+  }
   
   e('onboardingModal').hidden = true;
   loadMainDashboard();
@@ -1059,6 +1110,16 @@ function logDailyWeight(){
   dailyWeightLog.sort((a, b) => new Date(b.date) - new Date(a.date));
   localStorage.setItem('cutiq_daily_weight_log', JSON.stringify(dailyWeightLog));
   
+  // Also save to Firestore if user is logged in
+  const user = auth.currentUser;
+  if(user && user.emailVerified){
+    setDoc(doc(db, 'athletes', user.uid, 'weightLog', dateStr), {
+      weight: weight,
+      timestamp: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }, { merge: true }).catch(err => console.error('Failed to save weight:', err));
+  }
+  
   e('dailyWeightMessage').textContent = `✓ Weight logged: ${weight} lbs on ${dateStr}`;
   e('dailyWeightInput').value = '';
   
@@ -1111,6 +1172,19 @@ function logWater(){
   });
   
   localStorage.setItem('cutiq_water_log', JSON.stringify(waterLog));
+  
+  // Also save to Firestore if user is logged in
+  const user = auth.currentUser;
+  if(user && user.emailVerified){
+    const totalToday = waterLog[today].reduce((sum, entry) => sum + entry.amount, 0);
+    setDoc(doc(db, 'athletes', user.uid, 'waterLog', today), {
+      entries: waterLog[today],
+      totalOz: totalToday,
+      date: today,
+      updatedAt: new Date().toISOString()
+    }, { merge: true }).catch(err => console.error('Failed to save water:', err));
+  }
+  
   updateWaterDisplay();
   e('waterAmountInput').value = '';
 }
@@ -1314,6 +1388,7 @@ function getWeightClassFromWeight(weight){
 
 // ===== EVENT LISTENERS =====
 
+e('saveGoalWeight').addEventListener('click', saveGoalWeight);
 e('genderSelect').addEventListener('change', updateGenderDisplay);
 e('logDailyWeightBtn').addEventListener('click', logDailyWeight);
 e('logWaterBtn').addEventListener('click', logWater);
