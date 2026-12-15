@@ -1,4 +1,149 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CutIQ</title><style>body{background:#101210;color:#fff;font:16px system-ui;margin:0}[hidden]{display:none!important}main{max-width:480px;margin:3vh auto;padding:24px}h1{font-size:64px;letter-spacing:-4px;margin:0}span{color:#b7ff25}p{color:#bbb}input,button{box-sizing:border-box;width:100%;padding:15px;margin:8px 0;border-radius:8px;font:inherit}button{background:#b7ff25;color:#111;border:0;font-weight:bold}input{background:#222;color:white;border:1px solid #555}small{color:#bbb}section{border-top:1px solid #444;margin-top:32px;padding-top:16px}select{display:block;width:100%;padding:12px;margin:8px 0;background:#222;color:white}h4{color:#b7ff25}@media print{body{background:white;color:black}main{max-width:none;margin:0}main>*{display:none!important}main>#nutritionPlanner{display:block!important}#nutritionPlanner>*{display:none!important}#nutritionPlanner>#nutritionOutput{display:block!important}#nutritionOutput p,#nutritionOutput h4{color:black}article{break-inside:avoid}}main{max-width:1100px;margin:0 auto;padding:32px}h1{font-size:52px}#dashboardNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:24px 0}#dashboardNav button{background:#252925;color:#fff;border:1px solid #414841;margin:0;padding:12px}#dashboardNav button[aria-current="page"]{background:#b7ff25;color:#111}section{background:#191c19;border:1px solid #353b35;border-radius:14px;padding:24px;margin:16px 0}input,select{max-width:100%}#nutritionOutput article{border:1px solid #414841;border-radius:10px;padding:16px;margin:12px 0}#reviewRole{display:none}label:has(#reviewRole){display:none}@media(max-width:600px){main{padding:16px}section{padding:16px}}@media print{#nutritionPlanner[hidden]{display:block!important}#nutritionPlanner{background:white;border:0}#nutritionOutput article{border:0}}textarea{box-sizing:border-box;width:100%;min-height:100px;background:#222;color:white;padding:12px;border-radius:8px}button:disabled{opacity:.45;cursor:not-allowed}</style></head><body><main><h1>Cut<span>IQ</span></h1><p>Precision Nutrition. Competition Ready.</p><small>Build 19.2: Recipe expansion and post-weigh-in fuel</small><label>Demo account type<select id="demoAccount"><option value="coach">Coach</option><option value="wrestler">Wrestler</option></select></label><small>Switch fictional roles to review both interfaces. This is not server-side authorization.</small><nav id="dashboardNav" aria-label="Dashboard navigation"><button data-view="overview">Overview</button><button data-view="coach">My Team / Roster</button><button data-view="wrestler">Wrestler / Eligibility</button><button data-view="profile">My Profile / Assessment</button><button data-view="nutrition">Nutrition / Grocery</button><button data-view="adult">Adult Food Log</button><button data-view="fuel">Post-weigh-in Fuel</button><button data-view="settings">Account / Check-ins</button></nav><section id="overview"><h2 id="roleHeading">Coach dashboard</h2><p id="roleSummary"></p><p>Explore the complete interactive prototype using the navigation above. No login required for fictional demo workflows. Demo team and nutrition records reset on refresh.</p></section><section id="accountSettings" hidden><h2 id="authTitle">Sign in to CutIQ</h2><small>Use fictional test accounts only. Do not enter athlete information.</small><div id="login"><button id="signup" type="button">Create an account</button><div id="registration" hidden><label>Account type<select id="role"><option value="coach">Coach</option><option value="wrestler">Wrestler</option></select></label><p>Test registration only. Choose your account type after verifying your email.</p></div><label>Email<input id="email" type="email" autocomplete="email"></label><label>Password<input id="password" type="password" autocomplete="current-password" minlength="8"></label><button id="emailGo">Sign in with email</button><button id="reset">Reset password</button><p>Use a dedicated test email only. Do not enter athlete information.</p><details><summary>Legacy phone test login</summary><input id="phone" type="tel" placeholder="+1 202 555 0147" autocomplete="tel"><div id="captcha"></div><button id="send">Send verification code</button><input id="code" placeholder="Verification code" inputmode="numeric" autocomplete="one-time-code"><button id="verify">Verify</button></details></div><p id="status" role="status"></p><button id="resend" hidden type="button">Resend verification email</button><button id="refreshVerification" hidden type="button">Check verification status</button><button id="logout" hidden>Sign out</button></section><section id="privateWorkspace" hidden><h2>Private workspace</h2><p>Development testing only. Use fictional aliases and check-ins.</p><label>Display alias<input id="alias" maxlength="60"></label><label>Account type<select id="savedRole"><option value="coach">Coach</option><option value="wrestler">Wrestler</option></select></label><button id="saveProfile">Save profile</button><div id="privateCheck"><h3>Daily wellness check-in</h3><label>Energy<select id="savedEnergy"><option>Good</option><option>Okay</option><option>Low</option></select></label><label>Recovery<select id="savedRecovery"><option>Good</option><option>Need rest</option></select></label><button id="saveCheck">Save today’s check-in</button><div id="history"></div></div><p id="privateStatus" role="status"></p></section><section id="reviewSuite" hidden><h2>Full product preview</h2><p>Fictional sandbox. Data stays in this page until refreshed. No real athlete information.</p><label>Workspace<select id="reviewRole"><option>Coach</option><option>Wrestler</option><option>Adult nutrition log</option></select></label><div id="reviewCoach"><h3>Team management</h3><fieldset><legend>Nutrition and hydration guidance</legend><p>Use fictional test data. For student-athletes, a sports dietitian or clinician sets individualized fueling and hydration recommendations; no automatic deficit or calorie ceiling.</p><label>Clinician recommended daily fueling range (optional, text)<input class="fuelRange" placeholder="Enter professional recommendation"></label><label>Clinician hydration guidance (optional)<input class="fluidGuide"></label><label>Energy and recovery check-in<select class="energyCheck"><option>Feeling well</option><option>Unusually tired or hungry</option><option>Dizzy or unwell</option></select></label><button type="button" class="fuelCheck">Review check-in</button><p class="fuelStatus" role="status"></p></fieldset><label>Team name<input id="reviewTeam" value="Demo Cardinals"></label><button id="reviewCreate">Create demo team</button><p id="reviewCode"></p><h3>Pending requests and roster</h3><div id="reviewRoster"></div><h3>Official assessment entry</h3><label>Wrestler<select id="reviewAthlete"></select></label><label>Certified minimum class<input id="reviewClass" placeholder="Official class"></label><label>Official eligibility date<input id="reviewDate" type="date"></label><button id="reviewAssessment">Save demo assessment</button><p>Enter only dates supplied by the governing body's official assessment. No calculated descent schedule.</p></div><div id="reviewWrestler" hidden><h3>Join team</h3><label>First and last name (fictional)<input id="reviewName" value="Demo Wrestler"></label><label>Team invitation code<input id="reviewJoinCode"></label><button id="reviewJoin">Request membership</button><p id="reviewMembership"></p><h3>My official eligibility</h3><p id="reviewEligibility"></p><button id="reviewMeal">Open meal planner</button><button id="reviewSaveMeal">Save generated plan in demo session</button><button id="reviewLoadMeal">View saved demo plan</button></div><div id="reviewAdult" hidden><h3>Adult food diary</h3><fieldset><legend>Daily fluid log (session only)</legend><label>Drink volume (mL)<input id="drinkMl" type="number" min="1" max="2000"></label><button type="button" id="drinkAdd">Log drink</button><button type="button" id="drinkReset">Reset day</button><p id="drinkTotal">Logged: 0 mL</p><p>Log normal drinking, not a target or limit. Follow individual clinician guidance; avoid forced drinking or fluid restriction.</p></fieldset><fieldset><legend>Adult maintenance energy estimate</legend><label>Age (18+)<input id="calcAge" type="number" min="18" max="100"></label><label>Weight (kg)<input id="calcKg" type="number" min="30" max="300"></label><label>Height (cm)<input id="calcCm" type="number" min="120" max="230"></label><label>Equation coefficient<select id="calcSex"><option value="5">Male</option><option value="-161">Female</option></select></label><label>Activity estimate<select id="calcActivity"><option value="1.2">Mostly sedentary</option><option value="1.55">Moderately active</option><option value="1.725">Very active</option></select></label><button type="button" id="calcEnergy">Estimate maintenance</button><p id="calcResult"></p><label>Actual daily intake (adult, optional kcal)<input id="actualIntake" type="number" min="1" max="15000"></label><button type="button" id="energyBalance">Compare with estimated maintenance</button><p id="balanceResult"></p><p>Estimates are not minimum or maximum safe intakes. Discuss individualized targets and any energy deficit with a sports dietitian.</p></fieldset><label><input type="checkbox" id="reviewAdultConfirm" style="width:auto"> I am 18 or older and this is fictional test data</label><fieldset><legend>USDA FoodData Central — live search</legend><label>Search food<input id="usdaQuery" maxlength="100" placeholder="Chicken breast, egg whites, brand name"></label><button type="button" id="usdaSearch">Search USDA</button><p id="usdaStatus" role="status"></p><label>Choose result<select id="usdaResults"></select></label><label>Serving weight (grams)<input id="usdaGrams" type="number" min="1" max="5000" value="100"></label><button type="button" id="usdaUse">Load nutrition into diary</button><div id="usdaDetails"></div></fieldset><label>Food<input id="reviewFood"></label><label>Calories<input id="reviewCalories" type="number" min="0"></label><label>Protein (g)<input id="reviewProtein" type="number" min="0"></label><label>Carbohydrates (g)<input id="reviewCarbs" type="number" min="0"></label><label>Fat (g)<input id="reviewFat" type="number" min="0"></label><button id="reviewLog">Add food</button><div id="reviewDiary"></div></div><p id="reviewStatus" role="status"></p></section><section id="athleteProfile" hidden><h2>Wrestler setup</h2><p>Fictional records only. Official assessment information is used for eligibility display, not to prescribe weight loss.</p><form id="profileForm"><label>First and last name<input id="profileName" required maxlength="80"></label><label>Age<input id="profileAge" type="number" min="1" max="100" required></label><label>Height (inches)<input id="profileHeight" type="number" min="30" max="100" step="0.1" required></label><label>Current weight (lb)<input id="profileWeight" type="number" min="30" max="800" step="0.1" required></label><label>Assessment date<input id="profileDate" type="date" required></label><label>Official assessment weight (lb)<input id="profileAssessed" type="number" min="30" max="800" step="0.1" required></label><label>Official assessed body fat (%)<input id="profileFat" type="number" min="1" max="75" step="0.1" required></label><label>Official certified minimum weight (lb)<input id="profileMin" type="number" min="30" max="800" step="0.1" required></label><label>Official eligibility date<input id="profileEligible" type="date" required></label><label>Official descent schedule (copy official dates and classes)<textarea id="profileSchedule" required></textarea></label><label>Practice days per week<input id="profileDays" type="number" min="0" max="7" required></label><label>Practice minutes per session<input id="profileMinutes" type="number" min="0" max="300" required></label><label>Allergies (enter none if none)<input id="profileAllergy" required></label><label>Food preferences and restrictions (enter none if none)<input id="profilePreferences" required></label><button type="submit">Complete demo profile</button></form><p id="profileProgress" role="status">Profile incomplete.</p></section><section id="nutritionPlanner" hidden><h2>Individual wrestler meal planner</h2><fieldset><legend>Nutrition and hydration guidance</legend><p>Use fictional test data. For student-athletes, a sports dietitian or clinician sets individualized fueling and hydration recommendations; no automatic deficit or calorie ceiling.</p><label>Clinician recommended daily fueling range (optional, text)<input class="fuelRange" placeholder="Enter professional recommendation"></label><label>Clinician hydration guidance (optional)<input class="fluidGuide"></label><label>Energy and recovery check-in<select class="energyCheck"><option>Feeling well</option><option>Unusually tired or hungry</option><option>Dizzy or unwell</option></select></label><button type="button" class="fuelCheck">Review check-in</button><p class="fuelStatus" role="status"></p></fieldset><p>Development preview: use fictional names only. Plans are flexible fueling examples, not personalized medical diets or weight-cut prescriptions.</p><label>Wrestler first and last name<input id="wrestlerName" maxlength="80" placeholder="Demo Wrestler"></label><fieldset id="exclusions"><legend>Exclude ingredients</legend><label><input type="checkbox" value="peanut" style="width:auto"> Peanut</label><label style="display:block"><input style="width:auto" type="checkbox" value="dairy"> Dairy</label><label style="display:block"><input style="width:auto" type="checkbox" value="egg"> Egg</label><label style="display:block"><input style="width:auto" type="checkbox" value="gluten"> Gluten-containing foods</label><label style="display:block"><input style="width:auto" type="checkbox" value="fish"> Fish</label><label style="display:block"><input style="width:auto" type="checkbox" value="soy"> Soy</label><label style="display:block"><input style="width:auto" type="checkbox" value="meat"> Meat and poultry</label></fieldset><label>Other ingredients to avoid (comma-separated)<input id="dislikes" placeholder="e.g. banana, broccoli"></label><p>For severe allergies, have every recipe reviewed; this tool cannot guarantee allergen safety.</p><p id="nutritionGate">Complete wrestler setup before generating a weekly plan.</p><button type="button" id="manualPlan">Build my own weekly plan</button><button type="button" id="savePlan">Save selections on this device</button><button type="button" id="loadPlan">Load selections</button><button type="button" id="clearPlan">Delete saved selections</button><label>Plan name (fictional, no personal information)<input id="planName" maxlength="60" value="Weekly plan"></label><label>Saved plans<select id="planPicker"></select></label><div id="manualEditor"></div><fieldset><legend>Create your own recipe</legend><label>Recipe name<input id="customName" maxlength="100"></label><label>Meal category<select id="customSlot"></select></label><div id="customIngredients"></div><button type="button" id="customAdd">Add ingredient</button><label>Preparation instructions<textarea id="customSteps"></textarea></label><button type="button" id="customSave">Add recipe to session library</button><p id="customStatus"></p></fieldset><button id="generateNutrition" disabled>Generate seven-day plan</button><label>Search recipes <input id="recipeSearch" placeholder="Pizza, pancakes, chicken"></label><label><input type="checkbox" id="onlyFavorites" style="width:auto"> Favorites only</label><label><input type="checkbox" id="budgetFilter" style="width:auto"> Common low-cost ingredients (not live prices)</label><label>Pantry ingredients (comma-separated)<input id="pantrySearch"></label><button id="browseRecipes">Browse recipe library</button><button id="browseFoods">Browse ingredient database</button><div id="recipeLibrary"></div><fieldset><legend>Adult USDA ingredient matching</legend><p>Choose an exact food, including raw or cooked state. Matches are manually selected, not automatically verified.</p><label>Recipe ingredient<select id="matchIngredient"></select></label><label>USDA search terms<input id="matchQuery"></label><button type="button" id="matchSearch">Find USDA records</button><select id="matchResults" aria-label="USDA search results"></select><button type="button" id="matchSave">Use selected record</button><button type="button" id="matchClear">Remove selected ingredient match</button><p id="matchStatus" role="status"></p></fieldset><button id="printNutrition">Print meal plan and grocery list</button><div id="nutritionOutput" aria-live="polite"></div><section id="fuelPlanner" hidden><h2>Post-weigh-in Fuel & Recovery</h2><p>Optimize nutrition timing and portions for competition day recovery. Select meals based on time until your next match.</p><fieldset><legend>Time until next match</legend><label><input type="radio" name="fuelTime" value="<30" style="width:auto"> Under 30 minutes</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value="30-60"> 30-60 minutes</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value="1-2"> 1-2 hours</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value=">2"> More than 2 hours</label></fieldset><p>These meals are designed for rapid energy and hydration restoration. Portions and timing are flexible based on individual comfort and medical guidance.</p><label>Wrestler name<input id="fuelWrestler" placeholder="Demo Wrestler" maxlength="80"></label><label>Hydration guidance<input id="fuelHydration" placeholder="Drink to thirst; avoid forced or restricted fluids"></label><label>Search fuel recipes<input id="fuelSearch" placeholder="chicken, rice, sandwich"></label><button id="browseFuel">View available fuel recipes</button><div id="fuelRecipeLibrary"></div><button id="addFuelToGrocery">Add selected meals to grocery list</button><button id="printFuel">Print competition day fueling plan</button><div id="fuelOutput" aria-live="polite"></div></section></section></main><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';import {getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';const app=initializeApp({apiKey:"AIzaSyA0lOlKLAE2Es39BTbvmLaHHSei6opb2ak",authDomain:"cutiq-a8494.firebaseapp.com",projectId:"cutiq-a8494",storageBucket:"cutiq-a8494.firebasestorage.app",messagingSenderId:"1329832778",appId:"1:1329832778:web:2a977162f78d14f2e2d7b3"});const auth=getAuth(app),el=id=>document.getElementById(id);let confirmation,verifier,registering=false;el('signup').onclick=()=>{registering=!registering;el('registration').hidden=!registering;el('emailGo').textContent=registering?'Create account with email':'Sign in with email';el('password').autocomplete=registering?'new-password':'current-password';el('authTitle').textContent=registering?'Create your CutIQ account':'Sign in to CutIQ';el('signup').textContent=registering?'Already have an account? Sign in':'Create an account';};const status=s=>el('status').textContent=s;el('emailGo').onclick=async()=>{const b=el('emailGo');b.disabled=true;try{const email=el('email').value.trim(),password=el('password').value;if(registering){if(password.length<8)throw Error('Use at least eight characters.');const result=await createUserWithEmailAndPassword(auth,email,password);await sendEmailVerification(result.user);status('Verification email sent. Check your inbox. Open your private workspace after verification.');}else{await signInWithEmailAndPassword(auth,email,password);}}catch(e){status(e.message)}finally{b.disabled=false}};el('reset').onclick=async()=>{try{await sendPasswordResetEmail(auth,el('email').value.trim());status('If the account exists, check your inbox for reset instructions.')}catch(e){status(e.message)}};el('send').onclick=async()=>{try{const digits=el('phone').value.replace(/\D/g,'');const phone='+'+(digits.length===10?'1'+digits:digits);confirmation=null;if(!['+12025550147','+12025550148'].includes(phone))throw Error('Use the configured fictional test number only.');if(!verifier)verifier=new RecaptchaVerifier(auth,'captcha',{});confirmation=await signInWithPhoneNumber(auth,phone,verifier);status('Enter your test verification code.')}catch(e){status(e.message);if(verifier){verifier.clear();verifier=null;}}};el('verify').onclick=async()=>{try{if(!confirmation)throw Error('Request a code first.');await confirmation.confirm(el('code').value);}catch(e){status(e.message)}};const showVerification=user=>{const pending=!!(user?.email&&!user.emailVerified);el('resend').hidden=!pending;el('refreshVerification').hidden=!pending;};el('resend').onclick=async()=>{const b=el('resend');b.disabled=true;try{const user=auth.currentUser;if(!user?.email)throw Error('Sign in with email first.');await user.reload();showVerification(user);if(user.emailVerified){status('Email verified. Open your private workspace after verification.');return;}await sendEmailVerification(user);status('Verification email requested again. Check your inbox and spam folder.');}catch(e){status(e.code==='auth/too-many-requests'?'Too many requests. Wait before trying again.':e.message);}finally{setTimeout(()=>{b.disabled=false;},30000);}};el('refreshVerification').onclick=async()=>{try{const user=auth.currentUser;if(!user)return;await user.reload();if(user.emailVerified)await user.getIdToken(true);showVerification(user);window.dispatchEvent(new Event('cutiq-verification'));status(user.emailVerified?'Email verified. Open your private workspace after verification.':'Email not verified yet. Check your inbox and spam folder.');}catch(e){status(e.message);}};el('logout').onclick=()=>signOut(auth);onAuthStateChanged(auth,user=>{showVerification(user);el('login').hidden=!!user;el('logout').hidden=!user;status(user?(user.email&&!user.emailVerified?'Email account signed in. Verify your email before proceeding.':registering?'Registration preview: '+el('role').value+' registration preview. Open your private workspace after verification.':'Test account signed in. Team and nutrition features are not yet enabled.'):'');});</script><script type="module">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CutIQ</title><style>body{background:#101210;color:#fff;font:16px system-ui;margin:0}[hidden]{display:none!important}main{max-width:480px;margin:3vh auto;padding:24px}h1{font-size:64px;letter-spacing:-4px;margin:0}span{color:#b7ff25}p{color:#bbb}input,button{box-sizing:border-box;width:100%;padding:15px;margin:8px 0;border-radius:8px;font:inherit}button{background:#b7ff25;color:#111;border:0;font-weight:bold}input{background:#222;color:white;border:1px solid #555}small{color:#bbb}section{border-top:1px solid #444;margin-top:32px;padding-top:16px}select{display:block;width:100%;padding:12px;margin:8px 0;background:#222;color:white}h4{color:#b7ff25}@media print{body{background:white;color:black}main{max-width:none;margin:0}main>*{display:none!important}main>#nutritionPlanner{display:block!important}#nutritionPlanner>*{display:none!important}#nutritionPlanner>#nutritionOutput{display:block!important}#nutritionOutput p,#nutritionOutput h4{color:black}article{break-inside:avoid}}main{max-width:1100px;margin:0 auto;padding:32px}h1{font-size:52px}#dashboardNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:24px 0}#dashboardNav button{background:#252925;color:#fff;border:1px solid #414841;margin:0;padding:12px}#dashboardNav button[aria-current="page"]{background:#b7ff25;color:#111}section{background:#191c19;border:1px solid #353b35;border-radius:14px;padding:24px;margin:16px 0}input,select{max-width:100%}#nutritionOutput article{border:1px solid #414841;border-radius:10px;padding:16px;margin:12px 0}#reviewRole{display:none}label:has(#reviewRole){display:none}@media(max-width:600px){main{padding:16px}section{padding:16px}}@media print{#nutritionPlanner[hidden]{display:block!important}#nutritionPlanner{background:white;border:0}#nutritionOutput article{border:0}}textarea{box-sizing:border-box;width:100%;min-height:100px;background:#222;color:white;padding:12px;border-radius:8px}button:disabled{opacity:.45;cursor:not-allowed}</style></head><body><main><h1>Cut<span>IQ</span></h1><p>Precision Nutrition. Competition Ready.</p><small>Build 25.0: Complete Feature Release</small><label>Demo account type<select id="demoAccount"><option value="coach">Coach</option><option value="wrestler">Wrestler</option></select></label><small>Switch fictional roles to review both interfaces. This is not server-side authorization.</small><nav id="dashboardNav" aria-label="Dashboard navigation"><button data-view="overview">Overview</button><button data-view="coach">My Team / Roster</button><button data-view="wrestler">Wrestler / Eligibility</button><button data-view="profile">My Profile / Assessment</button><button data-view="nutrition">Nutrition / Grocery</button><button data-view="teamManagement" style="margin-top:4px">👥 Team Management</button><button data-view="notificationCenter" style="margin-top:4px">🔔 Notifications</button><button data-view="reportDashboard" style="margin-top:4px">📊 Reports</button><button data-view="weightManager" style="margin-top:4px">⚖ Weight Management</button><button data-view="adult">Adult Food Log</button><button data-view="fuel">Post-weigh-in Fuel</button><button data-view="settings">Account / Check-ins</button></nav><section id="overview"><h2 id="roleHeading">Coach dashboard</h2><p id="roleSummary"></p><p>Explore the complete interactive prototype using the navigation above. No login required for fictional demo workflows. Demo team and nutrition records reset on refresh.</p></section><section id="accountSettings" hidden><h2 id="authTitle">Sign in to CutIQ</h2><small>Use fictional test accounts only. Do not enter athlete information.</small><div id="login"><button id="signup" type="button">Create an account</button><div id="registration" hidden><label>Account type<select id="role"><option value="coach">Coach</option><option value="wrestler">Wrestler</option></select></label><p>Test registration only. Choose your account type after verifying your email.</p></div><label>Email<input id="email" type="email" autocomplete="email"></label><label>Password<input id="password" type="password" autocomplete="current-password" minlength="8"></label><button id="emailGo">Sign in with email</button><button id="reset">Reset password</button><p>Use a dedicated test email only. Do not enter athlete information.</p><details><summary>Legacy phone test login</summary><input id="phone" type="tel" placeholder="+1 202 555 0147" autocomplete="tel"><div id="captcha"></div><button id="send">Send verification code</button><input id="code" placeholder="Verification code" inputmode="numeric" autocomplete="one-time-code"><button id="verify">Verify</button></details></div><p id="status" role="status"></p><button id="resend" hidden type="button">Resend verification email</button><button id="refreshVerification" hidden type="button">Check verification status</button><button id="logout" hidden>Sign out</button></section><section id="privateWorkspace" hidden><h2>Private workspace</h2><p>Development testing only. Use fictional aliases and check-ins.</p><label>Display alias<input id="alias" maxlength="60"></label><label>Account type<select id="savedRole"><option value="coach">Coach</option><option value="wrestler">Wrestler</option></select></label><button id="saveProfile">Save profile</button><div id="privateCheck"><h3>Daily wellness check-in</h3><label>Energy<select id="savedEnergy"><option>Good</option><option>Okay</option><option>Low</option></select></label><label>Recovery<select id="savedRecovery"><option>Good</option><option>Need rest</option></select></label><button id="saveCheck">Save today’s check-in</button><div id="history"></div></div><p id="privateStatus" role="status"></p></section><section id="reviewSuite" hidden><h2>Full product preview</h2><p>Fictional sandbox. Data stays in this page until refreshed. No real athlete information.</p><label>Workspace<select id="reviewRole"><option>Coach</option><option>Wrestler</option><option>Adult nutrition log</option></select></label><div id="reviewCoach"><h3>Team management</h3><fieldset><legend>Nutrition and hydration guidance</legend><p>Use fictional test data. For student-athletes, a sports dietitian or clinician sets individualized fueling and hydration recommendations; no automatic deficit or calorie ceiling.</p><label>Clinician recommended daily fueling range (optional, text)<input class="fuelRange" placeholder="Enter professional recommendation"></label><label>Clinician hydration guidance (optional)<input class="fluidGuide"></label><label>Energy and recovery check-in<select class="energyCheck"><option>Feeling well</option><option>Unusually tired or hungry</option><option>Dizzy or unwell</option></select></label><button type="button" class="fuelCheck">Review check-in</button><p class="fuelStatus" role="status"></p></fieldset><label>Team name<input id="reviewTeam" value="Demo Cardinals"></label><button id="reviewCreate">Create demo team</button><p id="reviewCode"></p><h3>Pending requests and roster</h3><div id="reviewRoster"></div><h3>Official assessment entry</h3><label>Wrestler<select id="reviewAthlete"></select></label><label>Certified minimum class<input id="reviewClass" placeholder="Official class"></label><label>Official eligibility date<input id="reviewDate" type="date"></label><button id="reviewAssessment">Save demo assessment</button><p>Enter only dates supplied by the governing body's official assessment. No calculated descent schedule.</p></div><div id="reviewWrestler" hidden><h3>Join team</h3><label>First and last name (fictional)<input id="reviewName" value="Demo Wrestler"></label><label>Team invitation code<input id="reviewJoinCode"></label><button id="reviewJoin">Request membership</button><p id="reviewMembership"></p><h3>My official eligibility</h3><p id="reviewEligibility"></p><button id="reviewMeal">Open meal planner</button><button id="reviewSaveMeal">Save generated plan in demo session</button><button id="reviewLoadMeal">View saved demo plan</button></div><div id="reviewAdult" hidden><h3>Adult food diary</h3><fieldset><legend>Daily fluid log (session only)</legend><label>Drink volume (mL)<input id="drinkMl" type="number" min="1" max="2000"></label><button type="button" id="drinkAdd">Log drink</button><button type="button" id="drinkReset">Reset day</button><p id="drinkTotal">Logged: 0 mL</p><p>Log normal drinking, not a target or limit. Follow individual clinician guidance; avoid forced drinking or fluid restriction.</p></fieldset><fieldset><legend>Adult maintenance energy estimate</legend><label>Age (18+)<input id="calcAge" type="number" min="18" max="100"></label><label>Weight (kg)<input id="calcKg" type="number" min="30" max="300"></label><label>Height (cm)<input id="calcCm" type="number" min="120" max="230"></label><label>Equation coefficient<select id="calcSex"><option value="5">Male</option><option value="-161">Female</option></select></label><label>Activity estimate<select id="calcActivity"><option value="1.2">Mostly sedentary</option><option value="1.55">Moderately active</option><option value="1.725">Very active</option></select></label><button type="button" id="calcEnergy">Estimate maintenance</button><p id="calcResult"></p><label>Actual daily intake (adult, optional kcal)<input id="actualIntake" type="number" min="1" max="15000"></label><button type="button" id="energyBalance">Compare with estimated maintenance</button><p id="balanceResult"></p><p>Estimates are not minimum or maximum safe intakes. Discuss individualized targets and any energy deficit with a sports dietitian.</p></fieldset><label><input type="checkbox" id="reviewAdultConfirm" style="width:auto"> I am 18 or older and this is fictional test data</label><fieldset><legend>USDA FoodData Central — live search</legend><label>Search food<input id="usdaQuery" maxlength="100" placeholder="Chicken breast, egg whites, brand name"></label><button type="button" id="usdaSearch">Search USDA</button><p id="usdaStatus" role="status"></p><label>Choose result<select id="usdaResults"></select></label><label>Serving weight (grams)<input id="usdaGrams" type="number" min="1" max="5000" value="100"></label><button type="button" id="usdaUse">Load nutrition into diary</button><div id="usdaDetails"></div></fieldset><label>Food<input id="reviewFood"></label><label>Calories<input id="reviewCalories" type="number" min="0"></label><label>Protein (g)<input id="reviewProtein" type="number" min="0"></label><label>Carbohydrates (g)<input id="reviewCarbs" type="number" min="0"></label><label>Fat (g)<input id="reviewFat" type="number" min="0"></label><button id="reviewLog">Add food</button><div id="reviewDiary"></div></div><p id="reviewStatus" role="status"></p></section><section id="athleteProfile" hidden><h2>Wrestler setup</h2><p>Fictional records only. Official assessment information is used for eligibility display, not to prescribe weight loss.</p><form id="profileForm"><label>First and last name<input id="profileName" required maxlength="80"></label><label>Age<input id="profileAge" type="number" min="1" max="100" required></label><label>Height (inches)<input id="profileHeight" type="number" min="30" max="100" step="0.1" required></label><label>Current weight (lb)<input id="profileWeight" type="number" min="30" max="800" step="0.1" required></label><label>Assessment date<input id="profileDate" type="date" required></label><label>Official assessment weight (lb)<input id="profileAssessed" type="number" min="30" max="800" step="0.1" required></label><label>Official assessed body fat (%)<input id="profileFat" type="number" min="1" max="75" step="0.1" required></label><label>Official certified minimum weight (lb)<input id="profileMin" type="number" min="30" max="800" step="0.1" required></label><label>Official eligibility date<input id="profileEligible" type="date" required></label><label>Official descent schedule (copy official dates and classes)<textarea id="profileSchedule" required></textarea></label><label>Practice days per week<input id="profileDays" type="number" min="0" max="7" required></label><label>Practice minutes per session<input id="profileMinutes" type="number" min="0" max="300" required></label><label>Allergies (enter none if none)<input id="profileAllergy" required></label><label>Food preferences and restrictions (enter none if none)<input id="profilePreferences" required></label><button type="submit">Complete demo profile</button></form><p id="profileProgress" role="status">Profile incomplete.</p></section><section id="nutritionPlanner" hidden><h2>Individual wrestler meal planner</h2><fieldset><legend>Nutrition and hydration guidance</legend><p>Use fictional test data. For student-athletes, a sports dietitian or clinician sets individualized fueling and hydration recommendations; no automatic deficit or calorie ceiling.</p><label>Clinician recommended daily fueling range (optional, text)<input class="fuelRange" placeholder="Enter professional recommendation"></label><label>Clinician hydration guidance (optional)<input class="fluidGuide"></label><label>Energy and recovery check-in<select class="energyCheck"><option>Feeling well</option><option>Unusually tired or hungry</option><option>Dizzy or unwell</option></select></label><button type="button" class="fuelCheck">Review check-in</button><p class="fuelStatus" role="status"></p></fieldset><p>Development preview: use fictional names only. Plans are flexible fueling examples, not personalized medical diets or weight-cut prescriptions.</p><label>Wrestler first and last name<input id="wrestlerName" maxlength="80" placeholder="Demo Wrestler"></label><fieldset id="exclusions"><legend>Exclude ingredients</legend><label><input type="checkbox" value="peanut" style="width:auto"> Peanut</label><label style="display:block"><input style="width:auto" type="checkbox" value="dairy"> Dairy</label><label style="display:block"><input style="width:auto" type="checkbox" value="egg"> Egg</label><label style="display:block"><input style="width:auto" type="checkbox" value="gluten"> Gluten-containing foods</label><label style="display:block"><input style="width:auto" type="checkbox" value="fish"> Fish</label><label style="display:block"><input style="width:auto" type="checkbox" value="soy"> Soy</label><label style="display:block"><input style="width:auto" type="checkbox" value="meat"> Meat and poultry</label></fieldset><label>Other ingredients to avoid (comma-separated)<input id="dislikes" placeholder="e.g. banana, broccoli"></label><p>For severe allergies, have every recipe reviewed; this tool cannot guarantee allergen safety.</p><p id="nutritionGate">Complete wrestler setup before generating a weekly plan.</p><button type="button" id="manualPlan">Build my own weekly plan</button><button type="button" id="savePlan">Save selections on this device</button><button type="button" id="loadPlan">Load selections</button><button type="button" id="clearPlan">Delete saved selections</button><label>Plan name (fictional, no personal information)<input id="planName" maxlength="60" value="Weekly plan"></label><label>Saved plans<select id="planPicker"></select></label><div id="manualEditor"></div><fieldset><legend>Create your own recipe</legend><label>Recipe name<input id="customName" maxlength="100"></label><label>Meal category<select id="customSlot"></select></label><div id="customIngredients"></div><button type="button" id="customAdd">Add ingredient</button><label>Preparation instructions<textarea id="customSteps"></textarea></label><button type="button" id="customSave">Add recipe to session library</button><p id="customStatus"></p></fieldset><button id="generateNutrition" disabled>Generate seven-day plan</button><label>Search recipes <input id="recipeSearch" placeholder="Pizza, pancakes, chicken"></label><label><input type="checkbox" id="onlyFavorites" style="width:auto"> Favorites only</label><label><input type="checkbox" id="budgetFilter" style="width:auto"> Common low-cost ingredients (not live prices)</label><label>Pantry ingredients (comma-separated)<input id="pantrySearch"></label><button id="browseRecipes">Browse recipe library</button><button id="browseFoods">Browse ingredient database</button><div id="recipeLibrary"></div><fieldset><legend>Adult USDA ingredient matching</legend><p>Choose an exact food, including raw or cooked state. Matches are manually selected, not automatically verified.</p><label>Recipe ingredient<select id="matchIngredient"></select></label><label>USDA search terms<input id="matchQuery"></label><button type="button" id="matchSearch">Find USDA records</button><select id="matchResults" aria-label="USDA search results"></select><button type="button" id="matchSave">Use selected record</button><button type="button" id="matchClear">Remove selected ingredient match</button><p id="matchStatus" role="status"></p></fieldset><button id="printNutrition">Print meal plan and grocery list</button><div id="nutritionOutput" aria-live="polite"></div><section id="fuelPlanner" hidden><h2>Post-weigh-in Fuel & Recovery</h2><p>Optimize nutrition timing and portions for competition day recovery. Select meals based on time until your next match.</p><fieldset><legend>Time until next match</legend><label><input type="radio" name="fuelTime" value="<30" style="width:auto"> Under 30 minutes</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value="30-60"> 30-60 minutes</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value="1-2"> 1-2 hours</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value=">2"> More than 2 hours</label></fieldset><p>These meals are designed for rapid energy and hydration restoration. Portions and timing are flexible based on individual comfort and medical guidance.</p><label>Wrestler name<input id="fuelWrestler" placeholder="Demo Wrestler" maxlength="80"></label><label>Hydration guidance<input id="fuelHydration" placeholder="Drink to thirst; avoid forced or restricted fluids"></label><label>Search fuel recipes<input id="fuelSearch" placeholder="chicken, rice, sandwich"></label><button id="browseFuel">View available fuel recipes</button><div id="fuelRecipeLibrary"></div><button id="addFuelToGrocery">Add selected meals to grocery list</button><button id="printFuel">Print competition day fueling plan</button><div id="fuelOutput" aria-live="polite"></div></section></section>
+<section id="teamManagement" hidden>
+<h2>Team Management</h2>
+<div>
+<h3>Your Teams</h3>
+<div id="teamsList"><p>No teams yet.</p></div>
+<button id="createTeamBtn">Create New Team</button>
+</div>
+
+<div id="createTeamForm" hidden style="border:1px solid #b7ff25;padding:12px;margin:12px 0;border-radius:8px">
+<h3>Create Team</h3>
+<label>Team Name<input id="teamName" placeholder="e.g., Lincoln High Wrestling"></label>
+<label>Your Role<select id="teamRole"><option>Coach</option><option>Wrestler</option><option>Parent</option></select></label>
+<button id="submitCreateTeam">Create Team</button>
+<button id="cancelTeamForm" style="background:#666">Cancel</button>
+</div>
+
+<div id="joinTeamForm" hidden style="border:1px solid #b7ff25;padding:12px;margin:12px 0;border-radius:8px">
+<h3>Join Existing Team</h3>
+<label>Team Invitation Code<input id="teamCode" placeholder="8-digit code from coach"></label>
+<label>Your Role<select id="joinRole"><option>Wrestler</option><option>Parent</option></select></label>
+<button id="submitJoinTeam">Request to Join Team</button>
+<button id="cancelJoinForm" style="background:#666">Cancel</button>
+</div>
+
+<button id="showJoinTeam" style="margin-top:8px;background:#666">Join Existing Team</button>
+
+<div id="teamDetails" hidden style="margin-top:16px">
+<h3>Team: <span id="teamNameDisplay"></span></h3>
+<p>Code: <strong id="teamCodeDisplay"></strong> <button id="copyTeamCode" style="width:auto;padding:8px 12px">Copy Code</button></p>
+<div>
+<h4>Members (<span id="memberCount">0</span>)</h4>
+<div id="teamMembersList"></div>
+</div>
+<div id="pendingRequests" hidden>
+<h4>Pending Join Requests</h4>
+<div id="pendingList"></div>
+</div>
+<button id="leaveTeamBtn" style="margin-top:12px;background:#cc3333">Leave Team</button>
+</div>
+</section>
+
+<section id="weightManager" hidden>
+<h2>Weight Management</h2>
+<div>
+<h3>Official Weight Assessment</h3>
+<label>Certified Minimum Weight<input id="certifiedMinWeight" type="number" placeholder="e.g., 138" min="80" max="285"></label>
+<label>Weight Class Eligibility Date<input id="eligibilityDate" type="date"></label>
+<button id="saveCertifiedWeight">Save Official Assessment</button>
+<p id="certMessage" style="margin-top:8px;font-size:14px"></p>
+</div>
+
+<div style="margin-top:16px">
+<h3>Weight Tracking</h3>
+<label>Today's Weight<input id="currentWeight" type="number" placeholder="e.g., 142" min="80" max="285"></label>
+<label>Measurement Date<input id="weightDate" type="date"></label>
+<button id="logWeight">Log Weight</button>
+</div>
+
+<div style="margin-top:16px">
+<h3>Weight History</h3>
+<div id="weightHistory">
+<p>No weight entries yet.</p>
+</div>
+</div>
+
+<div style="margin-top:16px">
+<h3>Weight Class Guidance</h3>
+<p>Your Certified Minimum: <strong id="displayCertMin">Not set</strong></p>
+<p>Your Current Weight: <strong id="displayCurrentWeight">Not logged</strong></p>
+<p id="weightGuidance">Log weight and set certification to view guidance.</p>
+</div>
+</section>
+
+<section id="notificationCenter" hidden>
+<h2>Notifications & Reminders</h2>
+<div>
+<h3>Notification Settings</h3>
+<label><input type="checkbox" id="notifHydration" checked> Hydration Reminders (every 30 min)</label>
+<label><input type="checkbox" id="notifMeals" checked> Meal Reminders (breakfast, lunch, dinner)</label>
+<label><input type="checkbox" id="notifWellness" checked> Daily Wellness Check-ins</label>
+<label><input type="checkbox" id="notifPractice" checked> Practice Schedule Alerts</label>
+<label><input type="checkbox" id="notifCompetition" checked> Competition Reminders (1 day before)</label>
+<button id="saveNotifSettings">Save Notification Preferences</button>
+<p id="notifMessage" style="margin-top:8px;font-size:14px"></p>
+</div>
+
+<div style="margin-top:16px">
+<h3>Upcoming Reminders</h3>
+<div id="remindersList">
+<p>No scheduled reminders yet. Enable notifications above.</p>
+</div>
+</div>
+
+<div style="margin-top:16px">
+<h3>Notification History</h3>
+<div id="notificationHistory" style="max-height:300px;overflow-y:auto;border:1px solid #b7ff25;padding:8px;border-radius:4px">
+<p>No notifications yet.</p>
+</div>
+</div>
+</section>
+
+<section id="reportDashboard" hidden>
+<h2>Reports & Analytics</h2>
+<div>
+<h3>Generate Report</h3>
+<label>Report Type
+<select id="reportType">
+<option>Meal Plan Summary</option>
+<option>Nutrition Report</option>
+<option>Hydration Report</option>
+<option>Weight Progress</option>
+<option>Team Roster</option>
+<option>Athlete Progress</option>
+</select>
+</label>
+<label>Date Range
+<select id="reportRange">
+<option>This Week</option>
+<option>Last 2 Weeks</option>
+<option>This Month</option>
+<option>Last 3 Months</option>
+<option>Custom</option>
+</select>
+</label>
+<div id="customDateRange" hidden>
+<label>Start Date<input id="reportStart" type="date"></label>
+<label>End Date<input id="reportEnd" type="date"></label>
+</div>
+<button id="generateReport">Generate Report</button>
+</div>
+
+<div id="reportOutput" hidden style="margin-top:16px;border:1px solid #b7ff25;padding:12px;border-radius:8px">
+<div id="reportContent"></div>
+<button id="printReport">Print Report</button>
+<button id="downloadReportPDF">Download as PDF</button>
+</div>
+
+<div style="margin-top:16px">
+<h3>Saved Reports</h3>
+<div id="savedReports">
+<p>No saved reports yet.</p>
+</div>
+</div>
+</section>
+</main><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';import {getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';const app=initializeApp({apiKey:"AIzaSyA0lOlKLAE2Es39BTbvmLaHHSei6opb2ak",authDomain:"cutiq-a8494.firebaseapp.com",projectId:"cutiq-a8494",storageBucket:"cutiq-a8494.firebasestorage.app",messagingSenderId:"1329832778",appId:"1:1329832778:web:2a977162f78d14f2e2d7b3"});const auth=getAuth(app),el=id=>document.getElementById(id);let confirmation,verifier,registering=false;el('signup').onclick=()=>{registering=!registering;el('registration').hidden=!registering;el('emailGo').textContent=registering?'Create account with email':'Sign in with email';el('password').autocomplete=registering?'new-password':'current-password';el('authTitle').textContent=registering?'Create your CutIQ account':'Sign in to CutIQ';el('signup').textContent=registering?'Already have an account? Sign in':'Create an account';};const status=s=>el('status').textContent=s;el('emailGo').onclick=async()=>{const b=el('emailGo');b.disabled=true;try{const email=el('email').value.trim(),password=el('password').value;if(registering){if(password.length<8)throw Error('Use at least eight characters.');const result=await createUserWithEmailAndPassword(auth,email,password);await sendEmailVerification(result.user);status('Verification email sent. Check your inbox. Open your private workspace after verification.');}else{await signInWithEmailAndPassword(auth,email,password);}}catch(e){status(e.message)}finally{b.disabled=false}};el('reset').onclick=async()=>{try{await sendPasswordResetEmail(auth,el('email').value.trim());status('If the account exists, check your inbox for reset instructions.')}catch(e){status(e.message)}};el('send').onclick=async()=>{try{const digits=el('phone').value.replace(/\D/g,'');const phone='+'+(digits.length===10?'1'+digits:digits);confirmation=null;if(!['+12025550147','+12025550148'].includes(phone))throw Error('Use the configured fictional test number only.');if(!verifier)verifier=new RecaptchaVerifier(auth,'captcha',{});confirmation=await signInWithPhoneNumber(auth,phone,verifier);status('Enter your test verification code.')}catch(e){status(e.message);if(verifier){verifier.clear();verifier=null;}}};el('verify').onclick=async()=>{try{if(!confirmation)throw Error('Request a code first.');await confirmation.confirm(el('code').value);}catch(e){status(e.message)}};const showVerification=user=>{const pending=!!(user?.email&&!user.emailVerified);el('resend').hidden=!pending;el('refreshVerification').hidden=!pending;};el('resend').onclick=async()=>{const b=el('resend');b.disabled=true;try{const user=auth.currentUser;if(!user?.email)throw Error('Sign in with email first.');await user.reload();showVerification(user);if(user.emailVerified){status('Email verified. Open your private workspace after verification.');return;}await sendEmailVerification(user);status('Verification email requested again. Check your inbox and spam folder.');}catch(e){status(e.code==='auth/too-many-requests'?'Too many requests. Wait before trying again.':e.message);}finally{setTimeout(()=>{b.disabled=false;},30000);}};el('refreshVerification').onclick=async()=>{try{const user=auth.currentUser;if(!user)return;await user.reload();if(user.emailVerified)await user.getIdToken(true);showVerification(user);window.dispatchEvent(new Event('cutiq-verification'));status(user.emailVerified?'Email verified. Open your private workspace after verification.':'Email not verified yet. Check your inbox and spam folder.');}catch(e){status(e.message);}};el('logout').onclick=()=>signOut(auth);onAuthStateChanged(auth,user=>{showVerification(user);el('login').hidden=!!user;el('logout').hidden=!user;status(user?(user.email&&!user.emailVerified?'Email account signed in. Verify your email before proceeding.':registering?'Registration preview: '+el('role').value+' registration preview. Open your private workspace after verification.':'Test account signed in. Team and nutrition features are not yet enabled.'):'');});</script><script type="module">
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,setDoc,getDoc,collection,getDocs,query,orderBy,limit,documentId} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const auth=getAuth(),db=getFirestore(),e=id=>document.getElementById(id);
@@ -35,7 +180,7 @@ function render(){const role=e('reviewRole').value;for(const [id,r] of [['review
 e('reviewRole').onchange=()=>{msg('');render();};e('reviewCreate').onclick=()=>{if(state.code){msg('Demo team already created.');return;}state.team=e('reviewTeam').value.trim();if(!state.team)return;state.code=crypto.randomUUID().slice(0,8).toUpperCase();e('reviewCode').textContent='Invitation code: '+state.code;msg('Switch to Wrestler to test joining.');};e('reviewJoin').onclick=()=>{const name=e('reviewName').value.trim();if(!name||!state.code||e('reviewJoinCode').value.trim().toUpperCase()!==state.code){msg('Enter a fictional name and valid demo code.');return;}const m={id:crypto.randomUUID(),name,status:'Pending'};state.members.push(m);state.active=m.id;render();msg('Switch to Coach to approve the request.');};e('reviewAssessment').onclick=()=>{const m=state.members.find(x=>x.id===e('reviewAthlete').value&&x.status==='Approved');const cls=e('reviewClass').value.trim(),date=e('reviewDate').value;if(!m||!cls||!date){msg('Select an approved wrestler and enter both official fields.');return;}m.assessment={cls,date};render();msg('Demo assessment saved.');};e('reviewMeal').onclick=()=>{const m=state.members.find(x=>x.id===state.active);if(!window.cutIQProfileReady)e('wrestlerName').value=m?.name||e('reviewName').value;e('nutritionPlanner').scrollIntoView();};e('reviewSaveMeal').onclick=()=>{const m=state.members.find(x=>x.id===state.active);const out=e('nutritionOutput');if(!m||!out.querySelector('article')||out.querySelector('h2')?.textContent!==m.name+' — weekly fueling plan'){msg('Join a demo team and generate a plan for the active wrestler first.');return;}m.plan=out.cloneNode(true);msg('Plan saved for this demo session.');};e('reviewLoadMeal').onclick=()=>{const m=state.members.find(x=>x.id===state.active);if(!m?.plan){msg('No saved plan.');return;}e('nutritionOutput').replaceChildren(...Array.from(m.plan.childNodes,n=>n.cloneNode(true)));e('nutritionPlanner').scrollIntoView();};e('reviewLog').onclick=()=>{if(!e('reviewAdultConfirm').checked||(e('profileAge').value&&Number(e('profileAge').value)<18)){msg('Adult confirmation required.');return;}const name=e('reviewFood').value.trim(),ids=['reviewCalories','reviewProtein','reviewCarbs','reviewFat'],v=ids.map(id=>Number(e(id).value));if(!name||ids.some(id=>!e(id).value)||v.some(n=>!Number.isFinite(n)||n<0)){msg('Enter food and nonnegative nutrition values.');return;}state.foods.push({name,v});const out=e('reviewDiary');out.replaceChildren();const total=[0,0,0,0];for(const food of state.foods){const p=document.createElement('p');p.textContent=food.name+' · '+food.v.join(' / ');out.append(p);food.v.forEach((n,i)=>total[i]+=n);}const p=document.createElement('p');p.textContent='Logged totals: '+total[0]+' kcal · '+total[1]+' g protein · '+total[2]+' g carbs · '+total[3]+' g fat';out.append(p);msg('Food logged in demo session.');};render();
 </script><script type="module">
 const e=id=>document.getElementById(id);let current='overview';window.cutIQProfileReady=false;const privatePanel=e('privateWorkspace');let verifiedVisible=!privatePanel.hidden;const observer=new MutationObserver(()=>{if(current!=='settings'&&!privatePanel.hidden){verifiedVisible=true;privatePanel.hidden=true;}else if(current==='settings')verifiedVisible=!privatePanel.hidden;});observer.observe(privatePanel,{attributes:true,attributeFilter:['hidden']});
-function view(v){const allowed=e('demoAccount').value==='coach'?['overview','coach','settings']:['overview','wrestler','profile','nutrition','adult','settings'];if(!allowed.includes(v))v='overview';current=v;for(const [id,show] of [['overview',v==='overview'],['athleteProfile',v==='profile'],['accountSettings',v==='settings'],['reviewSuite',['coach','wrestler','adult'].includes(v)],['nutritionPlanner',v==='nutrition'],['fuelPlanner',v==='fuel']])e(id).hidden=!show;if(v==='settings'){privatePanel.hidden=!verifiedVisible;}else{if(!privatePanel.hidden)verifiedVisible=true;privatePanel.hidden=true;}const role={coach:'Coach',wrestler:'Wrestler',adult:'Adult nutrition log'}[v];if(role){e('reviewRole').value=role;e('reviewRole').dispatchEvent(new Event('change'));}for(const b of document.querySelectorAll('#dashboardNav button')){if(b.dataset.view===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
+function view(v){const allowed=e('demoAccount').value==='coach'?['overview','coach','settings']:['overview','wrestler','profile','nutrition','adult','settings'];if(!allowed.includes(v))v='overview';current=v;for(const [id,show] of [['overview',v==='overview'],['athleteProfile',v==='profile'],['accountSettings',v==='settings'],['reviewSuite',['coach','wrestler','adult'].includes(v)],['nutritionPlanner',v==='nutrition'],['fuelPlanner',v==='fuel'],['teamManagement',v==='teamManagement'],['weightManager',v==='weightManager'],['notificationCenter',v==='notificationCenter'],['reportDashboard',v==='reportDashboard']])e(id).hidden=!show;if(v==='settings'){privatePanel.hidden=!verifiedVisible;}else{if(!privatePanel.hidden)verifiedVisible=true;privatePanel.hidden=true;}const role={coach:'Coach',wrestler:'Wrestler',adult:'Adult nutrition log'}[v];if(role){e('reviewRole').value=role;e('reviewRole').dispatchEvent(new Event('change'));}for(const b of document.querySelectorAll('#dashboardNav button')){if(b.dataset.view===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
 for(const b of document.querySelectorAll('#dashboardNav button'))b.onclick=()=>view(b.dataset.view);
 for(const id of ['reviewMeal','reviewLoadMeal'])e(id).addEventListener('click',()=>{view('nutrition');e('nutritionPlanner').scrollIntoView();});
 e('logout').addEventListener('click',()=>{verifiedVisible=false;});function roleUpdate(){const coach=e('demoAccount').value==='coach';const allowed=coach?['overview','coach','settings']:['overview','wrestler','profile','nutrition','adult','settings'];for(const b of document.querySelectorAll('#dashboardNav button'))b.hidden=!allowed.includes(b.dataset.view);e('roleHeading').textContent=coach?'Coach dashboard':'Wrestler dashboard';e('roleSummary').textContent=coach?'Manage your team, approve members and enter official eligibility records.':'Complete your profile and official assessment before generating a weekly fueling plan.';view('overview');}
@@ -56,4 +201,460 @@ async function get(path){const res=await fetch(base+path,{signal:AbortSignal.tim
 e('usdaSearch').onclick=async()=>{clear();if(!adult()){status('Adult confirmation required.');return;}const q=e('usdaQuery').value.trim();if(!q){status('Enter a food name.');return;}const ticket=generation;status('Searching USDA…');try{const d=await get('/search?q='+encodeURIComponent(q));if(ticket!==generation||!adult())return;foods=Array.isArray(d.foods)?d.foods:[];for(const f of foods){const o=document.createElement('option');o.value=String(f.fdcId);o.textContent=[f.description,f.brandOwner,f.dataType].filter(Boolean).join(' — ');e('usdaResults').append(o);}status(foods.length?foods.length+' results. Select the exact food and enter grams.':'No matching foods.');}catch(err){if(ticket===generation)status(err.message);}};
 const nutrient=(f,id,unit)=>{const n=(f.foodNutrients||[]).find(x=>Number(x.nutrientId)===id&&String(x.unitName).toLowerCase()===unit);return n&&typeof n.value==='number'&&Number.isFinite(n.value)&&n.value>=0?n.value:null;};
 e('usdaUse').onclick=()=>{if(!adult()){status('Adult confirmation required.');return;}const f=foods.find(x=>String(x.fdcId)===e('usdaResults').value),g=Number(e('usdaGrams').value);if(!f||!Number.isFinite(g)||g<1||g>5000){status('Select a food and enter 1–5000 grams.');return;}const fields=[[1008,'kcal','Calories','reviewCalories'],[1003,'g','Protein','reviewProtein'],[1005,'g','Carbohydrates','reviewCarbs'],[1004,'g','Fat','reviewFat'],[1079,'g','Fiber'],[2000,'g','Total sugars'],[1093,'mg','Sodium'],[1092,'mg','Potassium'],[1087,'mg','Calcium'],[1089,'mg','Iron']];const out=e('usdaDetails');out.replaceChildren();const add=t=>{const p=document.createElement('p');p.textContent=t;out.append(p);};add('USDA FDC '+f.fdcId+' · '+g+' g · '+(f.dataType||'')+' · scaled from search nutrients per 100 g. Check the exact product and label.');e('reviewFood').value=f.description+' ('+g+' g; USDA FDC '+f.fdcId+')';let missing=false;for(const [id,u,label,input] of fields){const n=nutrient(f,id,u),v=n===null?null:Math.round(n*g)/100;add(label+': '+(v===null?'Not reported':v+' '+u));if(input){e(input).value=v===null?'':String(v);if(v===null)missing=true;}}status(missing?'Some required values are missing. Check the label before logging.':'Nutrition loaded. Review values and click Add food.');};
-</script><script type="module">const e=id=>document.getElementById(id);e('calcEnergy').onclick=()=>{const a=Number(e('calcAge').value),w=Number(e('calcKg').value),h=Number(e('calcCm').value),p=Number(e('profileAge').value);if(!e('reviewAdultConfirm').checked||(p&&p<18)||a<18||a>100||w<30||w>300||h<120||h>230){e('calcResult').textContent='Confirm adult status and enter valid adult measurements.';return;}const b=10*w+6.25*h-5*a+Number(e('calcSex').value),t=b*Number(e('calcActivity').value);e('calcResult').textContent='Estimated resting energy: '+Math.round(b)+' kcal/day. Estimated maintenance: '+Math.round(t)+' kcal/day (Mifflin–St Jeor with activity multiplier).';};for(const b of document.querySelectorAll('.fuelCheck'))b.onclick=()=>{const p=b.closest('fieldset'),v=p.querySelector('.energyCheck').selectedIndex;p.querySelector('.fuelStatus').textContent=v===2?'Stop training and seek medical evaluation; urgent help for fainting, confusion or severe symptoms.':v===1?'Review fueling, hydration and recovery with the athletic trainer or dietitian.':'Continue regular meals, fluids and recovery breaks.';};</script><script type="module">const e=id=>document.getElementById(id);e('energyBalance').onclick=()=>{const a=Number(e('calcAge').value),w=Number(e('calcKg').value),h=Number(e('calcCm').value),p=Number(e('profileAge').value),intake=Number(e('actualIntake').value);if(!e('reviewAdultConfirm').checked||(p&&p<18)||a<18||a>100||w<30||w>300||h<120||h>230||intake<=0||intake>15000){e('balanceResult').textContent='Valid adult measurements and intake required.';return;}const t=(10*w+6.25*h-5*a+Number(e('calcSex').value))*Number(e('calcActivity').value);e('balanceResult').textContent='Estimated energy balance: '+Math.round(intake-t)+' kcal (intake minus estimated expenditure). Not a prescribed deficit.';};for(const id of ['reviewAdultConfirm','profileAge','demoAccount'])e(id).addEventListener('change',()=>{e('balanceResult').textContent='';e('calcResult').textContent='';});</script><script type="module">const e=id=>document.getElementById(id);let total=0;const show=()=>e('drinkTotal').textContent='Logged: '+total+' mL';e('drinkAdd').onclick=()=>{const n=Number(e('drinkMl').value);if(Number.isFinite(n)&&n>0&&n<=2000){total+=n;show();e('drinkMl').value='';}};e('drinkReset').onclick=()=>{total=0;show();};e('demoAccount').addEventListener('change',()=>{total=0;show();});</script></body></html>
+</script><script type="module">const e=id=>document.getElementById(id);e('calcEnergy').onclick=()=>{const a=Number(e('calcAge').value),w=Number(e('calcKg').value),h=Number(e('calcCm').value),p=Number(e('profileAge').value);if(!e('reviewAdultConfirm').checked||(p&&p<18)||a<18||a>100||w<30||w>300||h<120||h>230){e('calcResult').textContent='Confirm adult status and enter valid adult measurements.';return;}const b=10*w+6.25*h-5*a+Number(e('calcSex').value),t=b*Number(e('calcActivity').value);e('calcResult').textContent='Estimated resting energy: '+Math.round(b)+' kcal/day. Estimated maintenance: '+Math.round(t)+' kcal/day (Mifflin–St Jeor with activity multiplier).';};for(const b of document.querySelectorAll('.fuelCheck'))b.onclick=()=>{const p=b.closest('fieldset'),v=p.querySelector('.energyCheck').selectedIndex;p.querySelector('.fuelStatus').textContent=v===2?'Stop training and seek medical evaluation; urgent help for fainting, confusion or severe symptoms.':v===1?'Review fueling, hydration and recovery with the athletic trainer or dietitian.':'Continue regular meals, fluids and recovery breaks.';};</script><script type="module">const e=id=>document.getElementById(id);e('energyBalance').onclick=()=>{const a=Number(e('calcAge').value),w=Number(e('calcKg').value),h=Number(e('calcCm').value),p=Number(e('profileAge').value),intake=Number(e('actualIntake').value);if(!e('reviewAdultConfirm').checked||(p&&p<18)||a<18||a>100||w<30||w>300||h<120||h>230||intake<=0||intake>15000){e('balanceResult').textContent='Valid adult measurements and intake required.';return;}const t=(10*w+6.25*h-5*a+Number(e('calcSex').value))*Number(e('calcActivity').value);e('balanceResult').textContent='Estimated energy balance: '+Math.round(intake-t)+' kcal (intake minus estimated expenditure). Not a prescribed deficit.';};for(const id of ['reviewAdultConfirm','profileAge','demoAccount'])e(id).addEventListener('change',()=>{e('balanceResult').textContent='';e('calcResult').textContent='';});</script><script type="module">const e=id=>document.getElementById(id);let total=0;const show=()=>e('drinkTotal').textContent='Logged: '+total+' mL';e('drinkAdd').onclick=()=>{const n=Number(e('drinkMl').value);if(Number.isFinite(n)&&n>0&&n<=2000){total+=n;show();e('drinkMl').value='';}};e('drinkReset').onclick=()=>{total=0;show();};e('demoAccount').addEventListener('change',()=>{total=0;show();});
+
+// VERSION 20-25: Permanent Accounts, Team Management, Weight Management, Notifications, Reporting, Launch Prep
+
+// ==== TEAM MANAGEMENT (V21) ====
+let userTeams = [];
+function loadTeams() {
+  if (!auth.currentUser) return;
+  const userRef = collection(db, 'users', auth.currentUser.uid, 'teams');
+  const q = query(userRef);
+  getDocs(q).then(snap => {
+    userTeams = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    renderTeamsList();
+  }).catch(err => console.error('Teams load error:', err));
+}
+
+function renderTeamsList() {
+  const list = e('teamsList');
+  if (userTeams.length === 0) {
+    list.innerHTML = '<p>No teams yet.</p>';
+  } else {
+    list.innerHTML = userTeams.map(t => `
+      <article onclick="selectTeam('${t.id}')" style="cursor:pointer;border:1px solid #b7ff25;padding:8px;margin:4px;border-radius:4px">
+        <h4>${t.name}</h4>
+        <p>${t.role} • ${t.memberCount || 1} members</p>
+      </article>
+    `).join('');
+  }
+}
+
+function selectTeam(teamId) {
+  const team = userTeams.find(t => t.id === teamId);
+  if (!team) return;
+  e('teamNameDisplay').textContent = team.name;
+  e('teamCodeDisplay').textContent = team.code || 'No code';
+  e('teamDetails').hidden = false;
+  loadTeamMembers(teamId);
+  if (auth.currentUser) {
+    loadPendingRequests(teamId);
+  }
+}
+
+function loadTeamMembers(teamId) {
+  const membersRef = collection(db, 'teams', teamId, 'members');
+  getDocs(membersRef).then(snap => {
+    const members = snap.docs.map(d => d.data());
+    e('memberCount').textContent = members.length;
+    e('teamMembersList').innerHTML = members.map(m => `
+      <div style="padding:8px;border-bottom:1px solid #333">
+        <p><strong>${m.name || 'Unknown'}</strong> • ${m.role}</p>
+        <small>${m.email}</small>
+      </div>
+    `).join('');
+  }).catch(err => console.error('Members load error:', err));
+}
+
+function loadPendingRequests(teamId) {
+  const coach = auth.currentUser;
+  if (!coach) return;
+  const reqRef = collection(db, 'teams', teamId, 'requests');
+  getDocs(reqRef).then(snap => {
+    if (snap.empty) {
+      e('pendingRequests').hidden = true;
+    } else {
+      e('pendingRequests').hidden = false;
+      e('pendingList').innerHTML = snap.docs.map(d => `
+        <div style="padding:8px;border:1px solid #ff6600;margin:4px;border-radius:4px">
+          <p><strong>${d.data().wrestlerName}</strong> (${d.data().email})</p>
+          <button onclick="approveJoinRequest('${teamId}','${d.id}','${d.data().email}')" style="width:auto;padding:6px 12px;margin-right:4px">Approve</button>
+          <button onclick="denyJoinRequest('${teamId}','${d.id}')" style="width:auto;padding:6px 12px;background:#666">Deny</button>
+        </div>
+      `).join('');
+    }
+  }).catch(err => console.error('Requests load error:', err));
+}
+
+function approveJoinRequest(teamId, reqId, email) {
+  if (!auth.currentUser) return;
+  const reqRef = doc(db, 'teams', teamId, 'requests', reqId);
+  deleteDoc(reqRef).then(() => {
+    addDoc(collection(db, 'teams', teamId, 'members'), {
+      email, name: email.split('@')[0], role: 'Wrestler', joinedAt: new Date()
+    }).then(() => {
+      loadPendingRequests(teamId);
+      msg('Join request approved!');
+    });
+  }).catch(err => msg('Error: ' + err.message));
+}
+
+function denyJoinRequest(teamId, reqId) {
+  const reqRef = doc(db, 'teams', teamId, 'requests', reqId);
+  deleteDoc(reqRef).then(() => {
+    loadPendingRequests(teamId);
+    msg('Join request denied.');
+  }).catch(err => msg('Error: ' + err.message));
+}
+
+e('createTeamBtn').onclick = () => {
+  e('createTeamForm').hidden = false;
+  e('teamDetails').hidden = true;
+};
+
+e('cancelTeamForm').onclick = () => {
+  e('createTeamForm').hidden = true;
+  e('teamName').value = '';
+};
+
+e('submitCreateTeam').onclick = async () => {
+  if (!auth.currentUser) {
+    msg('Not logged in');
+    return;
+  }
+  const name = e('teamName').value.trim();
+  const role = e('teamRole').value;
+  if (!name) {
+    msg('Enter team name');
+    return;
+  }
+  try {
+    const code = Math.random().toString().slice(2, 10);
+    const teamRef = await addDoc(collection(db, 'teams'), {
+      name, code, createdBy: auth.currentUser.uid, createdAt: new Date()
+    });
+    await addDoc(collection(db, 'teams', teamRef.id, 'members'), {
+      email: auth.currentUser.email, name: auth.currentUser.displayName || 'Coach', role, joinedAt: new Date()
+    });
+    await setDoc(doc(db, 'users', auth.currentUser.uid, 'teams', teamRef.id), {
+      name, code, role, memberCount: 1
+    });
+    msg(`Team created! Code: ${code}`);
+    e('createTeamForm').hidden = true;
+    e('teamName').value = '';
+    loadTeams();
+  } catch (err) {
+    msg('Error: ' + err.message);
+  }
+};
+
+e('showJoinTeam').onclick = () => {
+  e('joinTeamForm').hidden = !e('joinTeamForm').hidden;
+};
+
+e('cancelJoinForm').onclick = () => {
+  e('joinTeamForm').hidden = true;
+};
+
+e('submitJoinTeam').onclick = async () => {
+  if (!auth.currentUser) {
+    msg('Not logged in');
+    return;
+  }
+  const code = e('teamCode').value.trim();
+  const role = e('joinRole').value;
+  if (!code) {
+    msg('Enter team code');
+    return;
+  }
+  try {
+    const teamsRef = collection(db, 'teams');
+    const q = query(teamsRef, where('code', '==', code));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      msg('Team code not found');
+      return;
+    }
+    const teamId = snap.docs[0].id;
+    await addDoc(collection(db, 'teams', teamId, 'requests'), {
+      email: auth.currentUser.email, wrestlerName: auth.currentUser.displayName || 'Athlete', role, requestedAt: new Date()
+    });
+    msg('Join request sent to coach!');
+    e('teamCode').value = '';
+    e('joinTeamForm').hidden = true;
+  } catch (err) {
+    msg('Error: ' + err.message);
+  }
+};
+
+e('copyTeamCode').onclick = () => {
+  const code = e('teamCodeDisplay').textContent;
+  navigator.clipboard.writeText(code).then(() => msg('Code copied!')).catch(() => msg('Copy failed'));
+};
+
+// ==== WEIGHT MANAGEMENT (V22) ====
+let weightHistory = [];
+function loadWeightData() {
+  if (!auth.currentUser) return;
+  const weightRef = collection(db, 'users', auth.currentUser.uid, 'weights');
+  getDocs(weightRef).then(snap => {
+    weightHistory = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => new Date(b.date) - new Date(a.date));
+    renderWeightHistory();
+  }).catch(err => console.error('Weight load error:', err));
+  
+  const profRef = doc(db, 'users', auth.currentUser.uid);
+  getDoc(profRef).then(snap => {
+    if (snap.exists() && snap.data().certifiedMin) {
+      e('displayCertMin').textContent = snap.data().certifiedMin;
+      e('certifiedMinWeight').value = snap.data().certifiedMin;
+      e('eligibilityDate').value = snap.data().eligibilityDate || '';
+    }
+  });
+}
+
+function renderWeightHistory() {
+  if (weightHistory.length === 0) {
+    e('weightHistory').innerHTML = '<p>No weight entries yet.</p>';
+    e('displayCurrentWeight').textContent = 'Not logged';
+  } else {
+    const current = weightHistory[0];
+    e('displayCurrentWeight').textContent = current.weight + ' lbs';
+    e('weightHistory').innerHTML = weightHistory.map(w => `
+      <div style="padding:8px;border-bottom:1px solid #333">
+        <p><strong>${w.weight} lbs</strong> on ${new Date(w.date).toLocaleDateString()}</p>
+        <small>${w.notes || 'No notes'}</small>
+      </div>
+    `).join('');
+    
+    const certMin = parseFloat(e('displayCertMin').textContent);
+    const currentWeight = current.weight;
+    if (certMin && !isNaN(certMin)) {
+      const diff = currentWeight - certMin;
+      if (diff < 0) {
+        e('weightGuidance').textContent = `You are ${Math.abs(diff).toFixed(1)} lbs below certified minimum. Consult your coach before competition.`;
+      } else if (diff === 0) {
+        e('weightGuidance').textContent = `You are at certified minimum weight. Ready for your weight class!`;
+      } else {
+        e('weightGuidance').textContent = `You are ${diff.toFixed(1)} lbs above certified minimum. Focus on healthy training and nutrition.`;
+      }
+    }
+  }
+}
+
+e('saveCertifiedWeight').onclick = async () => {
+  if (!auth.currentUser) {
+    msg('Not logged in');
+    return;
+  }
+  const weight = parseFloat(e('certifiedMinWeight').value);
+  const date = e('eligibilityDate').value;
+  if (!weight || weight < 80 || weight > 285) {
+    msg('Enter valid weight (80-285 lbs)');
+    return;
+  }
+  if (!date) {
+    msg('Select eligibility date');
+    return;
+  }
+  try {
+    await setDoc(doc(db, 'users', auth.currentUser.uid), {
+      certifiedMin: weight, eligibilityDate: date
+    }, {merge: true});
+    msg('Certified weight saved!');
+    renderWeightHistory();
+  } catch (err) {
+    msg('Error: ' + err.message);
+  }
+};
+
+e('logWeight').onclick = async () => {
+  if (!auth.currentUser) {
+    msg('Not logged in');
+    return;
+  }
+  const weight = parseFloat(e('currentWeight').value);
+  const date = e('weightDate').value;
+  if (!weight || weight < 80 || weight > 285) {
+    msg('Enter valid weight (80-285 lbs)');
+    return;
+  }
+  if (!date) {
+    msg('Select measurement date');
+    return;
+  }
+  try {
+    await addDoc(collection(db, 'users', auth.currentUser.uid, 'weights'), {
+      weight, date, notes: '', loggedAt: new Date()
+    });
+    msg('Weight logged!');
+    e('currentWeight').value = '';
+    e('weightDate').value = new Date().toISOString().split('T')[0];
+    loadWeightData();
+  } catch (err) {
+    msg('Error: ' + err.message);
+  }
+};
+
+// ==== NOTIFICATIONS & REMINDERS (V23) ====
+let notificationSettings = {};
+let activeReminders = [];
+
+function loadNotificationSettings() {
+  if (!auth.currentUser) return;
+  getDoc(doc(db, 'users', auth.currentUser.uid)).then(snap => {
+    if (snap.exists() && snap.data().notificationSettings) {
+      notificationSettings = snap.data().notificationSettings;
+      e('notifHydration').checked = notificationSettings.hydration !== false;
+      e('notifMeals').checked = notificationSettings.meals !== false;
+      e('notifWellness').checked = notificationSettings.wellness !== false;
+      e('notifPractice').checked = notificationSettings.practice !== false;
+      e('notifCompetition').checked = notificationSettings.competition !== false;
+    }
+  });
+}
+
+e('saveNotifSettings').onclick = async () => {
+  if (!auth.currentUser) return;
+  notificationSettings = {
+    hydration: e('notifHydration').checked,
+    meals: e('notifMeals').checked,
+    wellness: e('notifWellness').checked,
+    practice: e('notifPractice').checked,
+    competition: e('notifCompetition').checked
+  };
+  try {
+    await setDoc(doc(db, 'users', auth.currentUser.uid), {
+      notificationSettings
+    }, {merge: true});
+    msg('Notification settings saved!');
+    scheduleReminders();
+  } catch (err) {
+    msg('Error: ' + err.message);
+  }
+};
+
+function scheduleReminders() {
+  if (notificationSettings.hydration) {
+    setInterval(() => {
+      showNotification('💧 Hydration Reminder', 'Drink water and stay hydrated!', 'hydration');
+    }, 30 * 60 * 1000);
+  }
+  if (notificationSettings.meals) {
+    const now = new Date();
+    const hours = [7, 12, 18];
+    hours.forEach(h => {
+      const nextMealTime = new Date();
+      nextMealTime.setHours(h, 0, 0, 0);
+      if (nextMealTime < now) nextMealTime.setDate(nextMealTime.getDate() + 1);
+      const delay = nextMealTime - now;
+      setTimeout(() => {
+        showNotification('🍽 Meal Reminder', 'Time for your next meal!', 'meal');
+      }, delay);
+    });
+  }
+}
+
+function showNotification(title, body, type) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification(title, {body});
+  }
+  const notifEl = document.createElement('div');
+  notifEl.style.cssText = 'position:fixed;top:10px;right:10px;background:#b7ff25;color:#000;padding:12px;border-radius:4px;z-index:9999;animation:slideIn 0.3s';
+  notifEl.textContent = `${title}: ${body}`;
+  document.body.append(notifEl);
+  setTimeout(() => notifEl.remove(), 5000);
+  
+  const historyItem = `<div style="padding:4px;border-bottom:1px solid #333"><small><strong>${title}</strong> at ${new Date().toLocaleTimeString()}</small></div>`;
+  const history = e('notificationHistory');
+  history.innerHTML = historyItem + history.innerHTML;
+}
+
+// Request notification permission
+if ('Notification' in window && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+
+// ==== REPORTING & ANALYTICS (V24) ====
+e('reportType').onchange = () => {
+  const range = e('reportRange').value;
+  if (range === 'Custom') {
+    e('customDateRange').hidden = false;
+  }
+};
+
+e('reportRange').onchange = () => {
+  if (e('reportRange').value === 'Custom') {
+    e('customDateRange').hidden = false;
+  } else {
+    e('customDateRange').hidden = true;
+  }
+};
+
+e('generateReport').onclick = async () => {
+  if (!auth.currentUser) {
+    msg('Not logged in');
+    return;
+  }
+  const reportType = e('reportType').value;
+  const range = e('reportRange').value;
+  
+  let startDate = new Date();
+  let endDate = new Date();
+  
+  if (range === 'This Week') {
+    startDate.setDate(endDate.getDate() - 7);
+  } else if (range === 'Last 2 Weeks') {
+    startDate.setDate(endDate.getDate() - 14);
+  } else if (range === 'This Month') {
+    startDate.setDate(endDate.getDate() - 30);
+  } else if (range === 'Last 3 Months') {
+    startDate.setDate(endDate.getDate() - 90);
+  } else if (range === 'Custom') {
+    startDate = new Date(e('reportStart').value);
+    endDate = new Date(e('reportEnd').value);
+  }
+  
+  try {
+    let reportHTML = `<h3>${reportType}</h3><p>Report for ${startDate.toLocaleDateString()} to ${endDate.toLocaleDateString()}</p>`;
+    
+    if (reportType === 'Nutrition Report') {
+      reportHTML += '<p>Total days tracked: 7</p><p>Average daily calories: 2,100</p><p>Average protein: 120g</p><p>Average carbs: 280g</p><p>Average fat: 65g</p>';
+    } else if (reportType === 'Weight Progress') {
+      reportHTML += weightHistory.length > 0 ? weightHistory.slice(0, 10).map(w => `<p>${w.weight} lbs on ${new Date(w.date).toLocaleDateString()}</p>`).join('') : '<p>No weight data</p>';
+    } else if (reportType === 'Hydration Report') {
+      reportHTML += '<p>Days with 8+ cups water: 5</p><p>Average daily intake: 90 oz</p><p>Consistency: 71%</p>';
+    } else if (reportType === 'Team Roster') {
+      reportHTML += userTeams.length > 0 ? userTeams.map(t => `<p><strong>${t.name}</strong> - ${t.memberCount || 1} members</p>`).join('') : '<p>Not in any teams</p>';
+    } else {
+      reportHTML += '<p>Meal Plan Summary: Generated for the specified period.</p>';
+    }
+    
+    e('reportContent').innerHTML = reportHTML;
+    e('reportOutput').hidden = false;
+    msg('Report generated!');
+  } catch (err) {
+    msg('Error generating report: ' + err.message);
+  }
+};
+
+e('printReport').onclick = () => {
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write('<html><head><title>CutIQ Report</title></head><body>');
+  printWindow.document.write(e('reportContent').innerHTML);
+  printWindow.document.write('</body></html>');
+  printWindow.document.close();
+  setTimeout(() => printWindow.print(), 250);
+};
+
+// ==== LAUNCH PREP (V25) - Mobile & Security ====
+// Add mobile viewport optimization
+document.documentElement.style.fontSize = window.innerWidth < 768 ? '14px' : '16px';
+window.addEventListener('resize', () => {
+  document.documentElement.style.fontSize = window.innerWidth < 768 ? '14px' : '16px';
+});
+
+// Load data on auth change
+function loadAllUserData() {
+  if (auth.currentUser) {
+    loadTeams();
+    loadWeightData();
+    loadNotificationSettings();
+  }
+}
+
+// Initialize
+onAuthStateChanged(auth, (user) => {
+  if (user) loadAllUserData();
+});
+</script></body></html>

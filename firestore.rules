@@ -1,17 +1,68 @@
 rules_version = '2';
 service cloud.firestore {
- match /databases/{database}/documents {
- function verified(){return request.auth != null && request.auth.token.email_verified == true;}
- function own(uid){return verified() && request.auth.uid == uid;}
- match /profiles/{uid} {
- allow read: if own(uid);
- allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['role','alias']) && request.resource.data.role in ['coach','wrestler'] && request.resource.data.alias is string && request.resource.data.alias.size() <= 60;
- allow delete: if own(uid);
- match /checkins/{day} {
- allow read, delete: if own(uid);
- allow create, update: if own(uid) && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.keys().hasOnly(['energy','recovery']) && request.resource.data.energy in ['Good','Okay','Low'] && request.resource.data.recovery in ['Good','Need rest'];
- }
- }
- match /{document=**} { allow read, write: if false; }
- }
+  match /databases/{database}/documents {
+    function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+    function own(uid) { return verified() && request.auth.uid == uid; }
+    
+    // User profiles - only accessible by themselves
+    match /users/{uid} {
+      allow read, write: if own(uid);
+      
+      match /weights/{document=**} {
+        allow read, write: if own(uid);
+      }
+      match /teams/{document=**} {
+        allow read: if own(uid);
+      }
+      match /notifications/{document=**} {
+        allow read: if own(uid);
+        allow write: if false;
+      }
+    }
+    
+    // Legacy profiles (for compatibility)
+    match /profiles/{uid} {
+      allow read: if own(uid);
+      allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['role','alias']) && request.resource.data.role in ['coach','wrestler'] && request.resource.data.alias is string && request.resource.data.alias.size() <= 60;
+      allow delete: if own(uid);
+      match /checkins/{day} {
+        allow read, delete: if own(uid);
+        allow create, update: if own(uid) && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.keys().hasOnly(['energy','recovery']) && request.resource.data.energy in ['Good','Okay','Low'] && request.resource.data.recovery in ['Good','Need rest'];
+      }
+    }
+    
+    // Teams - accessible to team members
+    match /teams/{teamId} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.members;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth.uid == resource.data.createdBy;
+      
+      match /members/{memberId} {
+        allow read: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/teams/$(teamId)).data.members;
+        allow write: if request.auth.uid == get(/databases/$(database)/documents/teams/$(teamId)).data.createdBy;
+      }
+      
+      match /requests/{requestId} {
+        allow create: if request.auth != null;
+        allow read, write: if request.auth.uid == get(/databases/$(database)/documents/teams/$(teamId)).data.createdBy;
+      }
+    }
+    
+    // Recipes - public read, authenticated users can contribute
+    match /recipes/{document=**} {
+      allow read: if true;
+      allow create, write: if request.auth != null;
+    }
+    
+    // Meal plans - only accessible to creator
+    match /mealPlans/{planId} {
+      allow read, write: if request.auth.uid == resource.data.createdBy;
+      allow create: if request.auth != null;
+    }
+    
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
 }
