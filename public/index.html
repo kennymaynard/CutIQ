@@ -453,7 +453,7 @@
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-  import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
   
   const app = initializeApp({
     apiKey: "AIzaSyA0lOlKLAE2Es39BTbvmLaHHSei6opb2ak",
@@ -1086,7 +1086,13 @@
         // Save empty value
         if (userProfile && auth.currentUser) {
           userProfile.firstMatchTime = '';
-          await setDoc(doc(db, 'athletes', auth.currentUser.uid), userProfile);
+          try {
+            await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
+              firstMatchTime: ''
+            });
+          } catch (err) {
+            console.log('Error saving match time:', err);
+          }
         }
         return;
       }
@@ -1096,7 +1102,13 @@
       // Save match time to user profile
       if (userProfile && auth.currentUser) {
         userProfile.firstMatchTime = matchTimeInput;
-        await setDoc(doc(db, 'athletes', auth.currentUser.uid), userProfile);
+        try {
+          await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
+            firstMatchTime: matchTimeInput
+          });
+        } catch (err) {
+          console.log('Error saving match time:', err);
+        }
       }
     };
   }
@@ -1718,8 +1730,10 @@
         userProfile.skinFolds.tricep = tricep;
         userProfile.skinFolds.stomach = stomach;
 
-        // Save to Firebase
-        await setDoc(doc(db, 'athletes', currentAthleteId), userProfile);
+        // Save to Firebase using updateDoc to preserve other data
+        await updateDoc(doc(db, 'athletes', currentAthleteId), {
+          skinFolds: userProfile.skinFolds
+        });
 
         // Refresh the display
         displaySkinFolds();
