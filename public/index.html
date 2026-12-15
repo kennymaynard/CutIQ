@@ -517,7 +517,7 @@
       const bfp = calculateBFP(gender, scapula, tricep, stomach);
       
       // Calculate minimum wrestling weight using Track Wrestling formula
-      const minimumWeight = calculateMinimumWrestlingWeight(assessment, bfp);
+      const minimumWeight = calculateMinimumWrestlingWeight(assessment, bfp, gender);
       
       userProfile = { 
         name, 
@@ -608,13 +608,20 @@
     }
   }
   
-  function calculateMinimumWrestlingWeight(assessmentWeight, bfp) {
+  function calculateMinimumWrestlingWeight(assessmentWeight, bfp, gender) {
     // Track Wrestling formula:
-    // LBM = Weight × (1 - BFP%)
-    // Minimum Weight = LBM / 0.88 (maintaining 12% minimum body fat)
+    // MWW = Starting Weight × (1 − BFP ÷ 100) ÷ (1 − Minimum BFP ÷ 100)
+    // Males: 7% minimum BFP → divide by 0.93
+    // Females: 19% minimum BFP → divide by 0.81
+    
     const lbm = assessmentWeight * (1 - bfp / 100);
-    const minimumWeight = lbm / 0.88;
-    return minimumWeight;
+    const genderLower = gender.toLowerCase();
+    
+    if (genderLower === 'female') {
+      return lbm / 0.81;  // 19% minimum
+    } else {
+      return lbm / 0.93;  // 7% minimum
+    }
   }
   
   function displaySkinFolds() {
@@ -676,12 +683,17 @@
     
     const assessment = userProfile.assessmentWeight;
     const goal = userProfile.goalWeight;
-    const lossPerWeek = (assessment - goal) / 12;
+    
+    // Track Wrestling 1.5% rule: Loss per week = assessment weight × 0.015
+    const lossPerWeek = assessment * 0.015;
     const lossPerDay = lossPerWeek / 7;
     
-    // Calculate target date (85 days for full 12-week descent)
+    // Calculate how many days to reach minimum weight
+    const daysToMinimum = Math.ceil((assessment - goal) / lossPerDay);
+    
+    // Calculate target date (use days to minimum, capped at 85 days)
     const targetDate = new Date(start);
-    targetDate.setDate(targetDate.getDate() + 85);
+    targetDate.setDate(targetDate.getDate() + Math.min(daysToMinimum, 85));
     
     // Display info
     e('lossPerWeekDisplay').textContent = lossPerWeek.toFixed(2);
@@ -692,8 +704,12 @@
       const d = new Date(start);
       d.setDate(d.getDate() + i);
       const projected = assessment - (lossPerDay * i);
+      
+      // Stop at minimum weight
+      const displayWeight = projected < goal ? goal : projected;
+      
       const dateStr = d.toLocaleDateString('en-US');
-      const weightClass = getWeightClass(projected);
+      const weightClass = getWeightClass(displayWeight);
       const dateKey = d.toISOString().split('T')[0];
       
       // Day label
@@ -708,7 +724,7 @@
       const row = `<tr>
         <td>${dateStr}</td>
         <td>${dayLabel}</td>
-        <td>${projected.toFixed(2)}</td>
+        <td>${displayWeight.toFixed(2)}</td>
         <td>${weightClass}</td>
         <td class="actualWeight" data-date="${dateKey}" style="color: #999;">-</td>
       </tr>`;
