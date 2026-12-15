@@ -188,6 +188,27 @@
         <p style="margin: 0;">Dislikes: <strong id="profileDislikes">-</strong></p>
       </div>
     </section>
+    
+    <!-- COACH MANAGEMENT SECTION -->
+    <section id="coachSection" style="display: none;">
+      <h3 style="margin-top: 24px;">Coach Dashboard</h3>
+      <div style="margin-bottom: 20px;">
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Athlete Email</span>
+          <input id="addAthleteEmail" type="email" placeholder="athlete@example.com" style="width: 100%; padding: 8px; margin-top: 4px;">
+        </label>
+        <button id="addAthleteBtn" style="width: 100%; margin-top: 8px;">Add Athlete</button>
+      </div>
+      
+      <div style="margin-top: 20px;">
+        <h4>Your Athletes</h4>
+        <div id="athletesList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+    </section>
+    
+    <section>
+      <button id="toggleCoachModeBtn" style="width: 100%; margin-top: 16px; padding: 12px; background: #b7ff25; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Enable Coach Mode</button>
+    </section>
   </div>
   
   <!-- WEIGHT CALENDAR PAGE -->
@@ -535,6 +556,7 @@
         bodyFatPercent: bfp,
         dislikes, 
         skinFolds,
+        email: user.email,
         completedOnboarding: true 
       };
       await setDoc(doc(db, 'athletes', user.uid), userProfile);
@@ -1489,6 +1511,128 @@
       showMealFilters();
     };
   }
+  
+  // COACH MODE FUNCTIONALITY
+  let coachMode = false;
+  let managedAthletes = [];
+  
+  e('toggleCoachModeBtn').onclick = async () => {
+    coachMode = !coachMode;
+    e('toggleCoachModeBtn').textContent = coachMode ? 'Disable Coach Mode' : 'Enable Coach Mode';
+    e('coachSection').style.display = coachMode ? 'block' : 'none';
+    
+    if (coachMode) {
+      await loadManagedAthletes();
+    }
+  };
+  
+  e('addAthleteBtn').onclick = async () => {
+    const email = e('addAthleteEmail').value.trim();
+    if (!email) {
+      alert('Enter athlete email');
+      return;
+    }
+    
+    try {
+      const user = auth.currentUser;
+      if (!user) return;
+      
+      // Find athlete by email (you would need a user lookup collection for this)
+      // For now, we'll store a request to add athlete
+      const coachesRef = collection(db, 'coaches');
+      const coachDocRef = doc(coachesRef, user.uid);
+      
+      // Get or create coach document
+      const coachSnap = await getDoc(coachDocRef);
+      let coachData = coachSnap.exists() ? coachSnap.data() : { managedAthletes: [] };
+      
+      // Add athlete email to list
+      if (!coachData.managedAthletes) coachData.managedAthletes = [];
+      if (!coachData.managedAthletes.includes(email)) {
+        coachData.managedAthletes.push(email);
+        await setDoc(coachDocRef, coachData);
+        
+        e('addAthleteEmail').value = '';
+        alert('Athlete email added! They will appear once they create an account.');
+        await loadManagedAthletes();
+      } else {
+        alert('Athlete already added');
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  };
+  
+  async function loadManagedAthletes() {
+    try {
+      const user = auth.currentUser;
+      if (!user) return;
+      
+      const coachDocRef = doc(db, 'coaches', user.uid);
+      const coachSnap = await getDoc(coachDocRef);
+      
+      managedAthletes = [];
+      const athletesList = e('athletesList');
+      athletesList.innerHTML = '';
+      
+      if (!coachSnap.exists() || !coachSnap.data().managedAthletes) {
+        athletesList.innerHTML = '<p style="color: #999; font-size: 12px;">No athletes added yet</p>';
+        return;
+      }
+      
+      const emails = coachSnap.data().managedAthletes || [];
+      
+      // Query athletes collection for matching profiles
+      const athletesRef = collection(db, 'athletes');
+      const q = query(athletesRef, where('email', 'in', emails.length > 0 ? emails : ['']));
+      
+      try {
+        const athletesSnap = await getDocs(q);
+        athletesSnap.forEach(doc => {
+          const athlete = doc.data();
+          managedAthletes.push({ id: doc.id, ...athlete });
+        });
+      } catch (err) {
+        console.log('Query error:', err);
+      }
+      
+      // Display athletes
+      if (managedAthletes.length === 0) {
+        athletesList.innerHTML = '<p style="color: #999; font-size: 12px;">Added athletes will appear here once they create accounts</p>';
+      } else {
+        managedAthletes.forEach(athlete => {
+          const athleteCard = document.createElement('div');
+          athleteCard.style.cssText = 'padding: 8px; background: rgba(183,255,37,0.1); border-radius: 4px; display: flex; justify-content: space-between; align-items: center;';
+          athleteCard.innerHTML = `
+            <div>
+              <strong>${athlete.name || 'Unknown'}</strong>
+              <p style="margin: 2px 0; font-size: 12px; color: #999;">Weight: ${athlete.todayWeight || '-'} lbs | Goal: ${athlete.goalWeight || '-'} lbs</p>
+            </div>
+            <button style="padding: 4px 8px; font-size: 11px;" onclick="switchToAthlete('${athlete.id}')">View</button>
+          `;
+          athletesList.appendChild(athleteCard);
+        });
+      }
+    } catch (err) {
+      console.log('Error loading athletes:', err);
+    }
+  }
+  
+  window.switchToAthlete = async (athleteId) => {
+    try {
+      const athleteSnap = await getDoc(doc(db, 'athletes', athleteId));
+      if (athleteSnap.exists()) {
+        userProfile = athleteSnap.data();
+        loadDashboard();
+        // Show dashboard
+        const profileBtn = document.querySelector('[data-page="profile"]');
+        if (profileBtn) profileBtn.click();
+        alert('Switched to ' + userProfile.name);
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  };
 </script>
 </body>
 </html>
