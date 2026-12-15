@@ -763,10 +763,13 @@
     displaySkinFolds();
     
     // Load match time if saved
+    console.log('Loading dashboard - firstMatchTime:', userProfile.firstMatchTime);
     if (userProfile.firstMatchTime) {
+      console.log('Setting firstMatchTime value to:', userProfile.firstMatchTime);
       e('firstMatchTime').value = userProfile.firstMatchTime;
       e('matchTimeDisplay').textContent = `Match at ${userProfile.firstMatchTime} - Use timing guide below to plan your snacks`;
     } else {
+      console.log('No firstMatchTime found, clearing value');
       e('firstMatchTime').value = '';
       e('matchTimeDisplay').textContent = '';
     }
@@ -1081,17 +1084,24 @@
       const matchTimeInput = e('firstMatchTime').value;
       const displayEl = e('matchTimeDisplay');
       
+      console.log('Match time changed to:', matchTimeInput);
+      console.log('userProfile exists:', !!userProfile);
+      console.log('auth.currentUser exists:', !!auth.currentUser);
+      
       if (!matchTimeInput) {
         displayEl.textContent = '';
         // Save empty value
         if (userProfile && auth.currentUser) {
           userProfile.firstMatchTime = '';
           try {
+            console.log('Saving empty match time to Firebase...');
             await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
               firstMatchTime: ''
             });
+            console.log('Empty match time saved successfully');
           } catch (err) {
-            console.log('Error saving match time:', err);
+            console.error('Error saving match time:', err);
+            alert('Error saving match time: ' + err.message);
           }
         }
         return;
@@ -1103,12 +1113,18 @@
       if (userProfile && auth.currentUser) {
         userProfile.firstMatchTime = matchTimeInput;
         try {
+          console.log('Saving match time to Firebase:', matchTimeInput);
           await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
             firstMatchTime: matchTimeInput
           });
+          console.log('Match time saved successfully');
+          alert('Match time saved!');
         } catch (err) {
-          console.log('Error saving match time:', err);
+          console.error('Error saving match time:', err);
+          alert('Error saving match time: ' + err.message);
         }
+      } else {
+        console.error('Cannot save: userProfile or auth.currentUser missing');
       }
     };
   }
