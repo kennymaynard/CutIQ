@@ -244,7 +244,11 @@
       
       <h3 style="margin-top: 24px;">Weight Timeline</h3>
       <div style="font-size: 12px; color: #999; margin-bottom: 10px;">
-        <div>Weight Loss per Week: <span id="lossPerWeekDisplay">0</span> lbs</div>
+        <div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs 
+          <button id="editAssessmentBtn" style="padding: 4px 8px; font-size: 11px; margin-left: 8px;">Edit</button>
+          <input id="assessmentWeightInput" type="number" min="80" max="285" step="0.1" style="display: none; width: 80px; padding: 4px;">
+        </div>
+        <div>Weight Loss per Week: <span id="lossPercentDisplay">1.5</span>% (<span id="lossPerWeekDisplay">0</span> lbs)</div>
         <div>Target Date: <span id="targetWeightDateDisplay">-</span></div>
       </div>
       <div style="overflow-x: auto;">
@@ -696,6 +700,7 @@
     targetDate.setDate(targetDate.getDate() + Math.min(daysToMinimum, 85));
     
     // Display info
+    e('assessmentWeightDisplay').textContent = assessment.toFixed(1);
     e('lossPerWeekDisplay').textContent = lossPerWeek.toFixed(2);
     e('targetWeightDateDisplay').textContent = targetDate.toLocaleDateString('en-US');
     
@@ -825,6 +830,47 @@
     loadActualWeights();
     
     alert('Weight saved!');
+  };
+  
+  // EDIT ASSESSMENT WEIGHT
+  e('editAssessmentBtn').onclick = () => {
+    const btn = e('editAssessmentBtn');
+    const display = e('assessmentWeightDisplay');
+    const input = e('assessmentWeightInput');
+    
+    if (input.style.display === 'none') {
+      // Show edit mode
+      input.value = userProfile.assessmentWeight;
+      input.style.display = 'inline-block';
+      display.style.display = 'none';
+      btn.textContent = 'Save';
+    } else {
+      // Save new weight
+      const newWeight = parseFloat(input.value);
+      if (!newWeight || newWeight < 80 || newWeight > 285) {
+        alert('Enter valid weight (80-285 lbs)');
+        return;
+      }
+      
+      // Update profile
+      userProfile.assessmentWeight = newWeight;
+      
+      // Recalculate goal weight (MWW)
+      const bfp = userProfile.bodyFatPercent;
+      userProfile.goalWeight = calculateMinimumWrestlingWeight(newWeight, bfp, userProfile.gender);
+      
+      // Save to Firestore
+      setDoc(doc(db, 'athletes', auth.currentUser.uid), userProfile);
+      
+      // Update display
+      display.textContent = newWeight.toFixed(1);
+      display.style.display = 'inline';
+      input.style.display = 'none';
+      btn.textContent = 'Edit';
+      
+      // Regenerate timeline
+      generateTimeline();
+    }
   };
   
   // LOG WATER
