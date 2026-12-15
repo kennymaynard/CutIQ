@@ -1,7 +1,156 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CutIQ</title><style>body{background:#101210;color:#fff;font:16px system-ui;margin:0}[hidden]{display:none!important}main{max-width:480px;margin:3vh auto;padding:24px}h1{font-size:64px;letter-spacing:-4px;margin:0}span{color:#b7ff25}p{color:#bbb}input,button{box-sizing:border-box;width:100%;padding:15px;margin:8px 0;border-radius:8px;font:inherit}button{background:#b7ff25;color:#111;border:0;font-weight:bold}input{background:#222;color:white;border:1px solid #555}small{color:#bbb}section{border-top:1px solid #444;margin-top:32px;padding-top:16px}select{display:block;width:100%;padding:12px;margin:8px 0;background:#222;color:white}h4{color:#b7ff25}@media print{body{background:white;color:black}main{max-width:none;margin:0}main>*{display:none!important}main>#nutritionPlanner{display:block!important}#nutritionPlanner>*{display:none!important}#nutritionPlanner>#nutritionOutput{display:block!important}#nutritionOutput p,#nutritionOutput h4{color:black}article{break-inside:avoid}}main{max-width:1100px;margin:0 auto;padding:32px}h1{font-size:52px}#dashboardNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:24px 0}#dashboardNav button{background:#252925;color:#fff;border:1px solid #414841;margin:0;padding:12px}#dashboardNav button[aria-current="page"]{background:#b7ff25;color:#111}section{background:#191c19;border:1px solid #353b35;border-radius:14px;padding:24px;margin:16px 0}input,select{max-width:100%}#nutritionOutput article{border:1px solid #414841;border-radius:10px;padding:16px;margin:12px 0}#reviewRole{display:none}label:has(#reviewRole){display:none}@media(max-width:600px){main{padding:16px}section{padding:16px}}@media print{#nutritionPlanner[hidden]{display:block!important}#nutritionPlanner{background:white;border:0}#nutritionOutput article{border:0}}textarea{box-sizing:border-box;width:100%;min-height:100px;background:#222;color:white;padding:12px;border-radius:8px}button:disabled{opacity:.45;cursor:not-allowed}</style></head><body><main><h1>Cut<span>IQ</span></h1><p>Precision Nutrition. Competition Ready.</p><small>CutIQ v26.1 - Optimized</small><div hidden></div><nav id="dashboardNav" aria-label="Dashboard navigation"><button data-view="overview">Overview</button><button data-view="profile">Profile & Assessment</button><button data-view="nutrition">Nutrition / Grocery</button><button data-view="notificationCenter" style="margin-top:4px">🔔 Notifications</button><button data-view="reportDashboard" style="margin-top:4px">📊 Reports</button><button data-view="weightManager" style="margin-top:4px">⚖ Weight Management</button><button data-view="adult">Food Log</button><button data-view="fuel">Post-weigh-in Fuel</button><button data-view="settings">Account / Check-ins</button></nav><section id="overview"><h2 id="roleHeading">Coach dashboard</h2><p id="roleSummary"></p><p>Welcome to CutIQ. Sign in with your account or create a new account to get started. Your data is securely stored in the cloud.</p></section><section id="accountSettings" hidden><h2 id="authTitle">Sign in to CutIQ</h2><small>Create your secure account to save your meal plans and nutrition data.</small><div id="login"><button id="signup" type="button">Create an account</button><div id="registration" hidden><label>Account type<select id="role"><option value="wrestler">Wrestler</option></select></label><p>Test registration only. Choose your account type after verifying your email.</p></div><label>Email<input id="email" type="email" autocomplete="email"></label><label>Password<input id="password" type="password" autocomplete="current-password" minlength="8"></label><button id="emailGo">Sign in with email</button><button id="reset">Reset password</button><p>Use a dedicated test email only. Do not enter athlete information.</p><details><summary>Legacy phone test login</summary><input id="phone" type="tel" placeholder="+1 202 555 0147" autocomplete="tel"><div id="captcha"></div><button id="send">Send verification code</button><input id="code" placeholder="Verification code" inputmode="numeric" autocomplete="one-time-code"><button id="verify">Verify</button></details></div><p id="status" role="status"></p><button id="resend" hidden type="button">Resend verification email</button><button id="refreshVerification" hidden type="button">Check verification status</button><button id="logout" hidden>Sign out</button></section><section id="privateWorkspace" hidden><h2>Private workspace</h2><p>Development testing only. Use fictional aliases and check-ins.</p><label>Display alias<input id="alias" maxlength="60"></label><label>Account type<select id="savedRole"><option value="wrestler">Wrestler</option></select></label><button id="saveProfile">Save profile</button><div id="privateCheck"><h3>Daily wellness check-in</h3><label>Energy<select id="savedEnergy"><option>Good</option><option>Okay</option><option>Low</option></select></label><label>Recovery<select id="savedRecovery"><option>Good</option><option>Need rest</option></select></label><button id="saveCheck">Save today’s check-in</button><div id="history"></div></div><p id="privateStatus" role="status"></p></section><section id="reviewSuite" hidden><h2>Full product preview</h2><p>Fictional sandbox. Data stays in this page until refreshed. No real athlete information.</p><label>Workspace<select id="reviewRole"><option>Wrestler</option><option>Adult nutrition log</option></select></label><div id="reviewCoach"><h3>Team management</h3><fieldset><legend>Nutrition and hydration guidance</legend><p>Use fictional test data. For student-athletes, a sports dietitian or clinician sets individualized fueling and hydration recommendations; no automatic deficit or calorie ceiling.</p><label>Clinician recommended daily fueling range (optional, text)<input class="fuelRange" placeholder="Enter professional recommendation"></label><label>Clinician hydration guidance (optional)<input class="fluidGuide"></label><label>Energy and recovery check-in<select class="energyCheck"><option>Feeling well</option><option>Unusually tired or hungry</option><option>Dizzy or unwell</option></select></label><button type="button" class="fuelCheck">Review check-in</button><p class="fuelStatus" role="status"></p></fieldset><label>Team name<input id="reviewTeam" value="Demo Cardinals"></label><button id="reviewCreate">Create demo team</button><p id="reviewCode"></p><h3>Pending requests and roster</h3><div id="reviewRoster"></div><h3>Official assessment entry</h3><label>Wrestler<select id="reviewAthlete"></select></label><label>Certified minimum class<input id="reviewClass" placeholder="Official class"></label><label>Official eligibility date<input id="reviewDate" type="date"></label><button id="reviewAssessment">Save demo assessment</button><p>Enter only dates supplied by the governing body's official assessment. No calculated descent schedule.</p></div><div id="reviewWrestler" hidden><h3>Join team</h3><label>First and last name (fictional)<input id="reviewName" value="Demo Wrestler"></label><label>Team invitation code<input id="reviewJoinCode"></label><button id="reviewJoin">Request membership</button><p id="reviewMembership"></p><h3>My official eligibility</h3><p id="reviewEligibility"></p><button id="reviewMeal">Open meal planner</button><button id="reviewSaveMeal">Save generated plan in demo session</button><button id="reviewLoadMeal">View saved demo plan</button></div><div id="reviewAdult" hidden><h3>Adult food diary</h3><fieldset><legend>Daily fluid log (session only)</legend><label>Drink volume (mL)<input id="drinkMl" type="number" min="1" max="2000"></label><button type="button" id="drinkAdd">Log drink</button><button type="button" id="drinkReset">Reset day</button><p id="drinkTotal">Logged: 0 mL</p><p>Log normal drinking, not a target or limit. Follow individual clinician guidance; avoid forced drinking or fluid restriction.</p></fieldset><fieldset><legend>Adult maintenance energy estimate</legend><label>Age (18+)<input id="calcAge" type="number" min="18" max="100"></label><label>Weight (kg)<input id="calcKg" type="number" min="30" max="300"></label><label>Height (cm)<input id="calcCm" type="number" min="120" max="230"></label><label>Equation coefficient<select id="calcSex"><option value="5">Male</option><option value="-161">Female</option></select></label><label>Activity estimate<select id="calcActivity"><option value="1.2">Mostly sedentary</option><option value="1.55">Moderately active</option><option value="1.725">Very active</option></select></label><button type="button" id="calcEnergy">Estimate maintenance</button><p id="calcResult"></p><label>Actual daily intake (adult, optional kcal)<input id="actualIntake" type="number" min="1" max="15000"></label><button type="button" id="energyBalance">Compare with estimated maintenance</button><p id="balanceResult"></p><p>Estimates are not minimum or maximum safe intakes. Discuss individualized targets and any energy deficit with a sports dietitian.</p></fieldset><label><input type="checkbox" id="reviewAdultConfirm" style="width:auto"> I am 18 or older and this is fictional test data</label><fieldset><legend>USDA FoodData Central — live search</legend><label>Search food<input id="usdaQuery" maxlength="100" placeholder="Chicken breast, egg whites, brand name"></label><button type="button" id="usdaSearch">Search USDA</button><p id="usdaStatus" role="status"></p><label>Choose result<select id="usdaResults"></select></label><label>Serving weight (grams)<input id="usdaGrams" type="number" min="1" max="5000" value="100"></label><button type="button" id="usdaUse">Load nutrition into diary</button><div id="usdaDetails"></div></fieldset><label>Food<input id="reviewFood"></label><label>Calories<input id="reviewCalories" type="number" min="0"></label><label>Protein (g)<input id="reviewProtein" type="number" min="0"></label><label>Carbohydrates (g)<input id="reviewCarbs" type="number" min="0"></label><label>Fat (g)<input id="reviewFat" type="number" min="0"></label><button id="reviewLog">Add food</button><div id="reviewDiary"></div></div><p id="reviewStatus" role="status"></p></section><section id="athleteProfile" hidden><h2>Wrestler setup</h2><p>Fictional records only. Official assessment information is used for eligibility display, not to prescribe weight loss.</p><form id="profileForm"><label>First and last name<input id="profileName" required maxlength="80"></label><label>Age<input id="profileAge" type="number" min="1" max="100" required></label><label>Height (inches)<input id="profileHeight" type="number" min="30" max="100" step="0.1" required></label><label>Current weight (lb)<input id="profileWeight" type="number" min="30" max="800" step="0.1" required></label><label>Assessment date<input id="profileDate" type="date" required></label><label>Official assessment weight (lb)<input id="profileAssessed" type="number" min="30" max="800" step="0.1" required></label><label>Official assessed body fat (%)<input id="profileFat" type="number" min="1" max="75" step="0.1" required></label><label>Official certified minimum weight (lb)<input id="profileMin" type="number" min="30" max="800" step="0.1" required></label><label>Official eligibility date<input id="profileEligible" type="date" required></label><label>Official descent schedule (copy official dates and classes)<textarea id="profileSchedule" required></textarea></label><label>Practice days per week<input id="profileDays" type="number" min="0" max="7" required></label><label>Practice minutes per session<input id="profileMinutes" type="number" min="0" max="300" required></label><label>Allergies (enter none if none)<input id="profileAllergy" required></label><label>Food preferences and restrictions (enter none if none)<input id="profilePreferences" required></label><button type="submit">Complete demo profile</button></form><p id="profileProgress" role="status">Profile incomplete.</p></section><section id="nutritionPlanner" hidden><h2>Individual wrestler meal planner</h2><fieldset><legend>Nutrition and hydration guidance</legend><p>Use fictional test data. For student-athletes, a sports dietitian or clinician sets individualized fueling and hydration recommendations; no automatic deficit or calorie ceiling.</p><label>Clinician recommended daily fueling range (optional, text)<input class="fuelRange" placeholder="Enter professional recommendation"></label><label>Clinician hydration guidance (optional)<input class="fluidGuide"></label><label>Energy and recovery check-in<select class="energyCheck"><option>Feeling well</option><option>Unusually tired or hungry</option><option>Dizzy or unwell</option></select></label><button type="button" class="fuelCheck">Review check-in</button><p class="fuelStatus" role="status"></p></fieldset><p>Development preview: use fictional names only. Plans are flexible fueling examples, not personalized medical diets or weight-cut prescriptions.</p><label>Wrestler first and last name<input id="wrestlerName" maxlength="80" placeholder="Demo Wrestler"></label><fieldset id="exclusions"><legend>Exclude ingredients</legend><label><input type="checkbox" value="peanut" style="width:auto"> Peanut</label><label style="display:block"><input style="width:auto" type="checkbox" value="dairy"> Dairy</label><label style="display:block"><input style="width:auto" type="checkbox" value="egg"> Egg</label><label style="display:block"><input style="width:auto" type="checkbox" value="gluten"> Gluten-containing foods</label><label style="display:block"><input style="width:auto" type="checkbox" value="fish"> Fish</label><label style="display:block"><input style="width:auto" type="checkbox" value="soy"> Soy</label><label style="display:block"><input style="width:auto" type="checkbox" value="meat"> Meat and poultry</label></fieldset><label>Other ingredients to avoid (comma-separated)<input id="dislikes" placeholder="e.g. banana, broccoli"></label><p>For severe allergies, have every recipe reviewed; this tool cannot guarantee allergen safety.</p><p id="nutritionGate">Complete wrestler setup before generating a weekly plan.</p><button type="button" id="manualPlan">Build my own weekly plan</button><button type="button" id="savePlan">Save selections on this device</button><button type="button" id="loadPlan">Load selections</button><button type="button" id="clearPlan">Delete saved selections</button><label>Plan name (fictional, no personal information)<input id="planName" maxlength="60" value="Weekly plan"></label><label>Saved plans<select id="planPicker"></select></label><div id="manualEditor"></div><fieldset><legend>Create your own recipe</legend><label>Recipe name<input id="customName" maxlength="100"></label><label>Meal category<select id="customSlot"></select></label><div id="customIngredients"></div><button type="button" id="customAdd">Add ingredient</button><label>Preparation instructions<textarea id="customSteps"></textarea></label><button type="button" id="customSave">Add recipe to session library</button><p id="customStatus"></p></fieldset><button id="generateNutrition" disabled>Generate seven-day plan</button><label>Search recipes <input id="recipeSearch" placeholder="Pizza, pancakes, chicken"></label><label><input type="checkbox" id="onlyFavorites" style="width:auto"> Favorites only</label><label><input type="checkbox" id="budgetFilter" style="width:auto"> Common low-cost ingredients (not live prices)</label><label>Pantry ingredients (comma-separated)<input id="pantrySearch"></label><button id="browseRecipes">Browse recipe library</button><button id="browseFoods">Browse ingredient database</button><div id="recipeLibrary"></div><fieldset><legend>Adult USDA ingredient matching</legend><p>Choose an exact food, including raw or cooked state. Matches are manually selected, not automatically verified.</p><label>Recipe ingredient<select id="matchIngredient"></select></label><label>USDA search terms<input id="matchQuery"></label><button type="button" id="matchSearch">Find USDA records</button><select id="matchResults" aria-label="USDA search results"></select><button type="button" id="matchSave">Use selected record</button><button type="button" id="matchClear">Remove selected ingredient match</button><p id="matchStatus" role="status"></p></fieldset><button id="printNutrition">Print meal plan and grocery list</button><div id="nutritionOutput" aria-live="polite"></div><section id="fuelPlanner" hidden><h2>Post-weigh-in Fuel & Recovery</h2><p>Optimize nutrition timing and portions for competition day recovery. Select meals based on time until your next match.</p><fieldset><legend>Time until next match</legend><label><input type="radio" name="fuelTime" value="<30" style="width:auto"> Under 30 minutes</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value="30-60"> 30-60 minutes</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value="1-2"> 1-2 hours</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value=">2"> More than 2 hours</label></fieldset><p>These meals are designed for rapid energy and hydration restoration. Portions and timing are flexible based on individual comfort and medical guidance.</p><label>Wrestler name<input id="fuelWrestler" placeholder="Demo Wrestler" maxlength="80"></label><label>Hydration guidance<input id="fuelHydration" placeholder="Drink to thirst; avoid forced or restricted fluids"></label><label>Search fuel recipes<input id="fuelSearch" placeholder="chicken, rice, sandwich"></label><button id="browseFuel">View available fuel recipes</button><div id="fuelRecipeLibrary"></div><button id="addFuelToGrocery">Add selected meals to grocery list</button><button id="printFuel">Print competition day fueling plan</button><div id="fuelOutput" aria-live="polite"></div></section></section>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CutIQ</title><style>body{background:#101210;color:#fff;font:16px system-ui;margin:0}[hidden]{display:none!important}main{max-width:480px;margin:3vh auto;padding:24px}h1{font-size:64px;letter-spacing:-4px;margin:0}span{color:#b7ff25}p{color:#bbb}input,button{box-sizing:border-box;width:100%;padding:15px;margin:8px 0;border-radius:8px;font:inherit}button{background:#b7ff25;color:#111;border:0;font-weight:bold}input{background:#222;color:white;border:1px solid #555}small{color:#bbb}section{border-top:1px solid #444;margin-top:32px;padding-top:16px}select{display:block;width:100%;padding:12px;margin:8px 0;background:#222;color:white}h4{color:#b7ff25}@media print{body{background:white;color:black}main{max-width:none;margin:0}main>*{display:none!important}main>#nutritionPlanner{display:block!important}#nutritionPlanner>*{display:none!important}#nutritionPlanner>#nutritionOutput{display:block!important}#nutritionOutput p,#nutritionOutput h4{color:black}article{break-inside:avoid}}main{max-width:1100px;margin:0 auto;padding:32px}h1{font-size:52px}#dashboardNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:24px 0}#dashboardNav button{background:#252925;color:#fff;border:1px solid #414841;margin:0;padding:12px}#dashboardNav button[aria-current="page"]{background:#b7ff25;color:#111}section{background:#191c19;border:1px solid #353b35;border-radius:14px;padding:24px;margin:16px 0}input,select{max-width:100%}#nutritionOutput article{border:1px solid #414841;border-radius:10px;padding:16px;margin:12px 0}#reviewRole{display:none}label:has(#reviewRole){display:none}@media(max-width:600px){main{padding:16px}section{padding:16px}}@media print{#nutritionPlanner[hidden]{display:block!important}#nutritionPlanner{background:white;border:0}#nutritionOutput article{border:0}}textarea{box-sizing:border-box;width:100%;min-height:100px;background:#222;color:white;padding:12px;border-radius:8px}button:disabled{opacity:.45;cursor:not-allowed}</style></head><body><main>
+<!-- ONBOARDING MODAL -->
+<div id="onboardingModal" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#191c19;border:2px solid #b7ff25;border-radius:12px;padding:32px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto">
+    <h1 style="color:#b7ff25;text-align:center;margin-top:0">CutIQ Setup</h1>
+    <p style="text-align:center;color:#bbb">Complete your profile to get started</p>
+    
+    <fieldset style="border:0;padding:0">
+      <legend style="display:none">Personal Info</legend>
+      <label style="display:block;margin:12px 0">Full Name<input id="onbName" type="text" required></label>
+      <label style="display:block;margin:12px 0">Date of Birth<input id="onbDOB" type="date" required></label>
+      <label style="display:block;margin:12px 0">Height (inches)<input id="onbHeight" type="number" min="30" max="100" step="0.1" required></label>
+    </fieldset>
+    
+    <fieldset style="border:0;padding:0;margin-top:16px">
+      <legend style="font-weight:bold;color:#b7ff25;margin-bottom:12px">Weight Information</legend>
+      <label style="display:block;margin:12px 0">Assessment Weight (lbs)<input id="onbAssessmentWeight" type="number" placeholder="e.g., 119.8" min="80" max="285" step="0.1" required></label>
+      <label style="display:block;margin:12px 0">Today's Weight (lbs)<input id="onbTodayWeight" type="number" placeholder="e.g., 118.5" min="80" max="285" step="0.1" required></label>
+      <label style="display:block;margin:12px 0">Goal Weight (lbs)<input id="onbGoalWeight" type="number" placeholder="e.g., 107" min="80" max="285" step="0.1" required></label>
+    </fieldset>
+    
+    <fieldset style="border:0;padding:0;margin-top:16px">
+      <legend style="font-weight:bold;color:#b7ff25;margin-bottom:12px">Nutrition Preferences</legend>
+      <label style="display:block">Food Dislikes & Allergies (comma-separated)<textarea id="onbDislikes" style="box-sizing:border-box;width:100%;min-height:60px;background:#222;color:white;padding:12px;border-radius:8px;border:1px solid #555;font-family:inherit" placeholder="e.g., peanuts, dairy, mushrooms"></textarea></label>
+    </fieldset>
+    
+    <p id="onbMessage" style="text-align:center;margin:16px 0;min-height:20px;color:#ff6b6b"></p>
+    
+    <button id="onbSubmit" style="width:100%;background:#b7ff25;color:#111;border:0;padding:15px;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:16px">Complete Setup</button>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="mainDashboard" hidden>
+  <section style="background:#191c19;border:1px solid #353b35;border-radius:14px;padding:24px;margin:16px 0">
+    <h2>Welcome, <span id="dashboardUserName">Athlete</span>!</h2>
+    <p style="color:#bbb">Your personalized nutrition and weight management dashboard</p>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0">
+      <div style="background:#222;padding:16px;border-radius:8px;border-left:4px solid #b7ff25">
+        <small style="color:#999">Weight Class</small>
+        <p id="weightClass" style="color:#b7ff25;font-size:18px;font-weight:bold;margin:4px 0">-</p>
+      </div>
+
+<!-- MEAL PLANNING SECTION -->
+<section style="background:#191c19;border:1px solid #353b35;border-radius:14px;padding:24px;margin:16px 0">
+  <h2>Weekly Meal Plan</h2>
+  <p style="color:#bbb">Build or generate your meal plan for the week</p>
+  
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0">
+    <div>
+      <label style="display:block">Select Saved Plan<select id="planPicker" style="width:100%;padding:12px;margin:8px 0;background:#222;color:white;border:1px solid #555;border-radius:4px">
+        <option value="">-- Create New Plan --</option>
+      </select></label>
+    </div>
+    <div>
+      <button id="generatePlanBtn" style="width:100%;background:#b7ff25;color:#111;border:0;padding:12px;border-radius:4px;font-weight:bold;cursor:pointer">Generate Plan</button>
+    </div>
+  </div>
+  
+  <p id="mealPlanMessage" style="color:#999;min-height:20px"></p>
+  
+  <fieldset style="border:1px solid #414841;border-radius:8px;padding:16px;margin-top:16px">
+    <legend style="color:#b7ff25;padding:0 8px">Your Meals</legend>
+    <p style="color:#999">Coming soon: Add meals from recipe library or create custom meals</p>
+    <div id="mealPlanContainer" style="max-height:300px;overflow-y:auto;border-top:1px solid #414841;padding-top:12px">
+      <p style="color:#666">No meals added yet. Generate a plan or browse recipes.</p>
+    </div>
+  </fieldset>
+</section>
+
+<!-- FOOD LOGGING SECTION -->
+<section style="background:#191c19;border:1px solid #353b35;border-radius:14px;padding:24px;margin:16px 0">
+  <h2>Today's Food Log</h2>
+  <p style="color:#bbb">Track your meals and nutrition intake</p>
+  
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin:16px 0;text-align:center">
+    <div style="background:#222;padding:12px;border-radius:8px">
+      <small style="color:#999">Total Calories</small>
+      <p style="color:#b7ff25;font-size:20px;font-weight:bold" id="todayTotalCalories">0</p>
+    </div>
+    <div style="background:#222;padding:12px;border-radius:8px">
+      <small style="color:#999">Remaining</small>
+      <p style="color:#b7ff25;font-size:20px;font-weight:bold" id="todayRemainingCalories">0</p>
+    </div>
+    <div style="background:#222;padding:12px;border-radius:8px">
+      <small style="color:#999">Protein</small>
+      <p style="color:#b7ff25;font-size:20px;font-weight:bold" id="todayProtein">0g</p>
+    </div>
+    <div style="background:#222;padding:12px;border-radius:8px">
+      <small style="color:#999">Carbs / Fat</small>
+      <p style="color:#b7ff25;font-size:14px;font-weight:bold" id="todayCarbs">0g</p>
+      <p style="color:#b7ff25;font-size:14px;font-weight:bold" id="todayFat">0g</p>
+    </div>
+  </div>
+  
+  <fieldset style="border:1px solid #414841;border-radius:8px;padding:16px">
+    <legend style="color:#b7ff25;padding:0 8px">Log Food</legend>
+    
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px">
+      <label style="display:block">Food Name<input id="foodLogFood" type="text" placeholder="e.g., Chicken breast"></label>
+      <label style="display:block">Calories<input id="foodLogCalories" type="number" min="0" placeholder="0"></label>
+    </div>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px">
+      <label style="display:block">Protein (g)<input id="foodLogProtein" type="number" min="0" step="0.1" placeholder="0"></label>
+      <label style="display:block">Carbs (g)<input id="foodLogCarbs" type="number" min="0" step="0.1" placeholder="0"></label>
+      <label style="display:block">Fat (g)<input id="foodLogFat" type="number" min="0" step="0.1" placeholder="0"></label>
+    </div>
+    
+    <button id="logFoodBtn" style="width:100%;background:#b7ff25;color:#111;border:0;padding:12px;border-radius:4px;font-weight:bold;cursor:pointer;margin-top:12px">Log Food</button>
+    <p id="foodLogMessage" style="color:#999;min-height:20px;margin-top:8px"></p>
+  </fieldset>
+  
+  <div style="margin-top:16px;border-radius:8px;overflow:hidden">
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <thead>
+        <tr style="background:#333;color:#b7ff25">
+          <th style="border:1px solid #555;padding:8px;text-align:left">Food</th>
+          <th style="border:1px solid #555;padding:8px">Calories</th>
+          <th style="border:1px solid #555;padding:8px">Protein</th>
+          <th style="border:1px solid #555;padding:8px">Carbs</th>
+          <th style="border:1px solid #555;padding:8px">Fat</th>
+        </tr>
+      </thead>
+      <tbody id="foodLogBody">
+        <tr><td colspan="5" style="text-align:center;padding:16px;color:#999">No foods logged today</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+      <div style="background:#222;padding:16px;border-radius:8px;border-left:4px solid #b7ff25">
+        <small style="color:#999">Daily Calorie Target</small>
+        <p id="dailyCalorieTarget" style="color:#b7ff25;font-size:18px;font-weight:bold;margin:4px 0">-</p>
+        <small style="color:#666">Base: <span id="dailyCalorieBase">-</span> cal</small>
+      </div>
+    </div>
+    
+    <div style="background:#222;padding:12px;border-radius:8px;margin:16px 0">
+      <label style="display:block;margin-bottom:8px">Calorie Deficit: <span id="deficitDisplay" style="color:#b7ff25">Maintenance</span></label>
+      <input id="deficitSlider" type="range" min="0" max="1000" step="50" value="0" style="width:100%">
+      <small style="color:#666">Adjust slider to set deficit (0-1000 cal/day)</small>
+    </div>
+  </section>
+</div>
+
+<h1>Cut<span>IQ</span></h1><p>Precision Nutrition. Competition Ready.</p><small>CutIQ v26.1 - Optimized</small><div hidden></div><nav id="dashboardNav" aria-label="Dashboard navigation"><button data-view="overview">Overview</button><button data-view="profile">Profile & Assessment</button><button data-view="nutrition">Nutrition / Grocery</button><button data-view="notificationCenter" style="margin-top:4px">🔔 Notifications</button><button data-view="reportDashboard" style="margin-top:4px">📊 Reports</button><button data-view="weightManager" style="margin-top:4px">⚖ Weight Management</button><button data-view="adult">Food Log</button><button data-view="fuel">Post-weigh-in Fuel</button><button data-view="settings">Account / Check-ins</button></nav><section id="overview"><h2 id="roleHeading">Coach dashboard</h2><p id="roleSummary"></p><p>Welcome to CutIQ. Sign in with your account or create a new account to get started. Your data is securely stored in the cloud.</p></section><section id="accountSettings" hidden><h2 id="authTitle">Sign in to CutIQ</h2><small>Create your secure account to save your meal plans and nutrition data.</small><div id="login"><button id="signup" type="button">Create an account</button><div id="registration" hidden><label>Account type<select id="role"><option value="wrestler">Wrestler</option></select></label><p>Test registration only. Choose your account type after verifying your email.</p></div><label>Email<input id="email" type="email" autocomplete="email"></label><label>Password<input id="password" type="password" autocomplete="current-password" minlength="8"></label><button id="emailGo">Sign in with email</button><button id="reset">Reset password</button><p>Use a dedicated test email only. Do not enter athlete information.</p><details><summary>Legacy phone test login</summary><input id="phone" type="tel" placeholder="+1 202 555 0147" autocomplete="tel"><div id="captcha"></div><button id="send">Send verification code</button><input id="code" placeholder="Verification code" inputmode="numeric" autocomplete="one-time-code"><button id="verify">Verify</button></details></div><p id="status" role="status"></p><button id="resend" hidden type="button">Resend verification email</button><button id="refreshVerification" hidden type="button">Check verification status</button><button id="logout" hidden>Sign out</button></section><section id="privateWorkspace" hidden><h2>Private workspace</h2><p>Development testing only. Use fictional aliases and check-ins.</p><label>Display alias<input id="alias" maxlength="60"></label><label>Account type<select id="savedRole"><option value="wrestler">Wrestler</option></select></label><button id="saveProfile">Save profile</button><div id="privateCheck"><h3>Daily wellness check-in</h3><label>Energy<select id="savedEnergy"><option>Good</option><option>Okay</option><option>Low</option></select></label><label>Recovery<select id="savedRecovery"><option>Good</option><option>Need rest</option></select></label><button id="saveCheck">Save today’s check-in</button><div id="history"></div></div><p id="privateStatus" role="status"></p></section><section id="reviewSuite" hidden><h2>Full product preview</h2><p>Fictional sandbox. Data stays in this page until refreshed. No real athlete information.</p><label>Workspace<select id="reviewRole"><option>Wrestler</option><option>Adult nutrition log</option></select></label><div id="reviewCoach"><h3>Team management</h3><fieldset><legend>Nutrition and hydration guidance</legend><p>Use fictional test data. For student-athletes, a sports dietitian or clinician sets individualized fueling and hydration recommendations; no automatic deficit or calorie ceiling.</p><label>Clinician recommended daily fueling range (optional, text)<input class="fuelRange" placeholder="Enter professional recommendation"></label><label>Clinician hydration guidance (optional)<input class="fluidGuide"></label><label>Energy and recovery check-in<select class="energyCheck"><option>Feeling well</option><option>Unusually tired or hungry</option><option>Dizzy or unwell</option></select></label><button type="button" class="fuelCheck">Review check-in</button><p class="fuelStatus" role="status"></p></fieldset><label>Team name<input id="reviewTeam" value="Demo Cardinals"></label><button id="reviewCreate">Create demo team</button><p id="reviewCode"></p><h3>Pending requests and roster</h3><div id="reviewRoster"></div><h3>Official assessment entry</h3><label>Wrestler<select id="reviewAthlete"></select></label><label>Certified minimum class<input id="reviewClass" placeholder="Official class"></label><label>Official eligibility date<input id="reviewDate" type="date"></label><button id="reviewAssessment">Save demo assessment</button><p>Enter only dates supplied by the governing body's official assessment. No calculated descent schedule.</p></div><div id="reviewWrestler" hidden><h3>Join team</h3><label>First and last name (fictional)<input id="reviewName" value="Demo Wrestler"></label><label>Team invitation code<input id="reviewJoinCode"></label><button id="reviewJoin">Request membership</button><p id="reviewMembership"></p><h3>My official eligibility</h3><p id="reviewEligibility"></p><button id="reviewMeal">Open meal planner</button><button id="reviewSaveMeal">Save generated plan in demo session</button><button id="reviewLoadMeal">View saved demo plan</button></div><div id="reviewAdult" hidden><h3>Adult food diary</h3><fieldset><legend>Daily fluid log (session only)</legend><label>Drink volume (mL)<input id="drinkMl" type="number" min="1" max="2000"></label><button type="button" id="drinkAdd">Log drink</button><button type="button" id="drinkReset">Reset day</button><p id="drinkTotal">Logged: 0 mL</p><p>Log normal drinking, not a target or limit. Follow individual clinician guidance; avoid forced drinking or fluid restriction.</p></fieldset><fieldset><legend>Adult maintenance energy estimate</legend><label>Age (18+)<input id="calcAge" type="number" min="18" max="100"></label><label>Weight (kg)<input id="calcKg" type="number" min="30" max="300"></label><label>Height (cm)<input id="calcCm" type="number" min="120" max="230"></label><label>Equation coefficient<select id="calcSex"><option value="5">Male</option><option value="-161">Female</option></select></label><label>Activity estimate<select id="calcActivity"><option value="1.2">Mostly sedentary</option><option value="1.55">Moderately active</option><option value="1.725">Very active</option></select></label><button type="button" id="calcEnergy">Estimate maintenance</button><p id="calcResult"></p><label>Actual daily intake (adult, optional kcal)<input id="actualIntake" type="number" min="1" max="15000"></label><button type="button" id="energyBalance">Compare with estimated maintenance</button><p id="balanceResult"></p><p>Estimates are not minimum or maximum safe intakes. Discuss individualized targets and any energy deficit with a sports dietitian.</p></fieldset><label><input type="checkbox" id="reviewAdultConfirm" style="width:auto"> I am 18 or older and this is fictional test data</label><fieldset><legend>USDA FoodData Central — live search</legend><label>Search food<input id="usdaQuery" maxlength="100" placeholder="Chicken breast, egg whites, brand name"></label><button type="button" id="usdaSearch">Search USDA</button><p id="usdaStatus" role="status"></p><label>Choose result<select id="usdaResults"></select></label><label>Serving weight (grams)<input id="usdaGrams" type="number" min="1" max="5000" value="100"></label><button type="button" id="usdaUse">Load nutrition into diary</button><div id="usdaDetails"></div></fieldset><label>Food<input id="reviewFood"></label><label>Calories<input id="reviewCalories" type="number" min="0"></label><label>Protein (g)<input id="reviewProtein" type="number" min="0"></label><label>Carbohydrates (g)<input id="reviewCarbs" type="number" min="0"></label><label>Fat (g)<input id="reviewFat" type="number" min="0"></label><button id="reviewLog">Add food</button><div id="reviewDiary"></div></div><p id="reviewStatus" role="status"></p></section><section id="athleteProfile" hidden><h2>Wrestler setup</h2><p>Fictional records only. Official assessment information is used for eligibility display, not to prescribe weight loss.</p><form id="profileForm"><label>First and last name<input id="profileName" required maxlength="80"></label><label>Age<input id="profileAge" type="number" min="1" max="100" required></label><label>Height (inches)<input id="profileHeight" type="number" min="30" max="100" step="0.1" required></label><label>Current weight (lb)<input id="profileWeight" type="number" min="30" max="800" step="0.1" required></label><label>Assessment date<input id="profileDate" type="date" required></label><label>Official assessment weight (lb)<input id="profileAssessed" type="number" min="30" max="800" step="0.1" required></label><label>Official assessed body fat (%)<input id="profileFat" type="number" min="1" max="75" step="0.1" required></label><label>Official certified minimum weight (lb)<input id="profileMin" type="number" min="30" max="800" step="0.1" required></label><label>Official eligibility date<input id="profileEligible" type="date" required></label><label>Official descent schedule (copy official dates and classes)<textarea id="profileSchedule" required></textarea></label><label>Practice days per week<input id="profileDays" type="number" min="0" max="7" required></label><label>Practice minutes per session<input id="profileMinutes" type="number" min="0" max="300" required></label><label>Allergies (enter none if none)<input id="profileAllergy" required></label><label>Food preferences and restrictions (enter none if none)<input id="profilePreferences" required></label><button type="submit">Complete demo profile</button></form><p id="profileProgress" role="status">Profile incomplete.</p></section><section id="nutritionPlanner" hidden><h2>Individual wrestler meal planner</h2><fieldset><legend>Nutrition and hydration guidance</legend><p>Use fictional test data. For student-athletes, a sports dietitian or clinician sets individualized fueling and hydration recommendations; no automatic deficit or calorie ceiling.</p><label>Clinician recommended daily fueling range (optional, text)<input class="fuelRange" placeholder="Enter professional recommendation"></label><label>Clinician hydration guidance (optional)<input class="fluidGuide"></label><label>Energy and recovery check-in<select class="energyCheck"><option>Feeling well</option><option>Unusually tired or hungry</option><option>Dizzy or unwell</option></select></label><button type="button" class="fuelCheck">Review check-in</button><p class="fuelStatus" role="status"></p></fieldset><p>Development preview: use fictional names only. Plans are flexible fueling examples, not personalized medical diets or weight-cut prescriptions.</p><label>Wrestler first and last name<input id="wrestlerName" maxlength="80" placeholder="Demo Wrestler"></label><fieldset id="exclusions"><legend>Exclude ingredients</legend><label><input type="checkbox" value="peanut" style="width:auto"> Peanut</label><label style="display:block"><input style="width:auto" type="checkbox" value="dairy"> Dairy</label><label style="display:block"><input style="width:auto" type="checkbox" value="egg"> Egg</label><label style="display:block"><input style="width:auto" type="checkbox" value="gluten"> Gluten-containing foods</label><label style="display:block"><input style="width:auto" type="checkbox" value="fish"> Fish</label><label style="display:block"><input style="width:auto" type="checkbox" value="soy"> Soy</label><label style="display:block"><input style="width:auto" type="checkbox" value="meat"> Meat and poultry</label></fieldset><label>Other ingredients to avoid (comma-separated)<input id="dislikes" placeholder="e.g. banana, broccoli"></label><p>For severe allergies, have every recipe reviewed; this tool cannot guarantee allergen safety.</p><p id="nutritionGate">Complete wrestler setup before generating a weekly plan.</p><button type="button" id="manualPlan">Build my own weekly plan</button><button type="button" id="savePlan">Save selections on this device</button><button type="button" id="loadPlan">Load selections</button><button type="button" id="clearPlan">Delete saved selections</button><label>Plan name (fictional, no personal information)<input id="planName" maxlength="60" value="Weekly plan"></label><label>Saved plans<select id="planPicker"></select></label><div id="manualEditor"></div><fieldset><legend>Create your own recipe</legend><label>Recipe name<input id="customName" maxlength="100"></label><label>Meal category<select id="customSlot"></select></label><div id="customIngredients"></div><button type="button" id="customAdd">Add ingredient</button><label>Preparation instructions<textarea id="customSteps"></textarea></label><button type="button" id="customSave">Add recipe to session library</button><p id="customStatus"></p></fieldset><button id="generateNutrition" disabled>Generate seven-day plan</button><label>Search recipes <input id="recipeSearch" placeholder="Pizza, pancakes, chicken"></label><label><input type="checkbox" id="onlyFavorites" style="width:auto"> Favorites only</label><label><input type="checkbox" id="budgetFilter" style="width:auto"> Common low-cost ingredients (not live prices)</label><label>Pantry ingredients (comma-separated)<input id="pantrySearch"></label><button id="browseRecipes">Browse recipe library</button><button id="browseFoods">Browse ingredient database</button><div id="recipeLibrary"></div><fieldset><legend>Adult USDA ingredient matching</legend><p>Choose an exact food, including raw or cooked state. Matches are manually selected, not automatically verified.</p><label>Recipe ingredient<select id="matchIngredient"></select></label><label>USDA search terms<input id="matchQuery"></label><button type="button" id="matchSearch">Find USDA records</button><select id="matchResults" aria-label="USDA search results"></select><button type="button" id="matchSave">Use selected record</button><button type="button" id="matchClear">Remove selected ingredient match</button><p id="matchStatus" role="status"></p></fieldset><button id="printNutrition">Print meal plan and grocery list</button><div id="nutritionOutput" aria-live="polite"></div><section id="fuelPlanner" hidden><h2>Post-weigh-in Fuel & Recovery</h2><p>Optimize nutrition timing and portions for competition day recovery. Select meals based on time until your next match.</p><fieldset><legend>Time until next match</legend><label><input type="radio" name="fuelTime" value="<30" style="width:auto"> Under 30 minutes</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value="30-60"> 30-60 minutes</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value="1-2"> 1-2 hours</label><label style="display:block"><input style="width:auto" type="radio" name="fuelTime" value=">2"> More than 2 hours</label></fieldset><p>These meals are designed for rapid energy and hydration restoration. Portions and timing are flexible based on individual comfort and medical guidance.</p><label>Wrestler name<input id="fuelWrestler" placeholder="Demo Wrestler" maxlength="80"></label><label>Hydration guidance<input id="fuelHydration" placeholder="Drink to thirst; avoid forced or restricted fluids"></label><label>Search fuel recipes<input id="fuelSearch" placeholder="chicken, rice, sandwich"></label><button id="browseFuel">View available fuel recipes</button><div id="fuelRecipeLibrary"></div><button id="addFuelToGrocery">Add selected meals to grocery list</button><button id="printFuel">Print competition day fueling plan</button><div id="fuelOutput" aria-live="polite"></div></section></section>
 <section id="weightManager" hidden>
-<h2>Weight Goal</h2>
-<p>Select your goal weight for competition. The meal planner will use this to suggest appropriate nutrition.</p>
+<h2>Weight Goal & Body Composition</h2>
+<p>Track your weight and body composition measurements to reach your goal weight for competition.</p>
+
 <fieldset>
 <legend>Goal Weight Selection</legend>
 <label>Assessment Weight (lbs)<input id="assessmentWeight" type="number" placeholder="e.g., 119.8" min="80" max="285" step="0.1" required></label>
@@ -10,13 +159,198 @@
 <p id="goalWeightMessage" role="status"></p>
 </fieldset>
 
+<fieldset style="margin-top:16px">
+<legend>Body Composition Measurements</legend>
+<label>Gender<select id="genderSelect" required>
+<option value="">Select gender</option>
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select></label>
+
+<div id="femaleSkinfolds" hidden>
+<h4>Female Measurements (mm)</h4>
+<label>Subscapular (mm)<input id="subscapularF" type="number" placeholder="e.g., 12.5" min="0" max="50" step="0.1"></label>
+<label>Triceps (mm)<input id="tricepsF" type="number" placeholder="e.g., 15.3" min="0" max="50" step="0.1"></label>
+</div>
+
+<div id="maleSkinfolds" hidden>
+<h4>Male Measurements (mm)</h4>
+<label>Triceps (mm)<input id="tricepsM" type="number" placeholder="e.g., 8.5" min="0" max="50" step="0.1"></label>
+<label>Subscapular (mm)<input id="subscapularM" type="number" placeholder="e.g., 10.2" min="0" max="50" step="0.1"></label>
+<label>Abdominal (mm)<input id="abdominalM" type="number" placeholder="e.g., 18.6" min="0" max="50" step="0.1"></label>
+</div>
+</fieldset>
+
+<div style="margin-top:16px;border-top:1px solid #414841;padding-top:16px">
+<h3>Daily Weight & Water Tracking</h3>
+
+<fieldset style="border:1px solid #414841;border-radius:8px;padding:16px">
+<legend style="color:#b7ff25;padding:0 8px">Log Daily Weight</legend>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<label>Today's Date<input id="dailyWeightDate" type="date"></label>
+<label>Today's Weight (lbs)<input id="dailyWeightInput" type="number" placeholder="e.g., 118.5" min="80" max="285" step="0.1"></label>
+</div>
+<button id="logDailyWeightBtn" style="width:100%;background:#b7ff25;color:#111;border:0;padding:12px;border-radius:4px;font-weight:bold;cursor:pointer;margin-top:12px">Log Weight</button>
+<p id="dailyWeightMessage" role="status" style="color:#b7ff25;margin-top:8px"></p>
+</fieldset>
+
+<fieldset style="border:1px solid #414841;border-radius:8px;padding:16px;margin-top:16px">
+<legend style="color:#b7ff25;padding:0 8px">Log Water Intake</legend>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<label>Water Amount (oz)<input id="waterAmountInput" type="number" placeholder="e.g., 16" min="1" max="200" step="1"></label>
+<button id="logWaterBtn" style="background:#b7ff25;color:#111;border:0;padding:12px;border-radius:4px;font-weight:bold;cursor:pointer">Add Water</button>
+</div>
+<button id="resetWaterBtn" style="width:100%;background:#444;color:#fff;border:0;padding:12px;border-radius:4px;margin-top:8px;cursor:pointer">Reset Daily Log</button>
+<p id="waterTotalDisplay" style="color:#b7ff25;font-size:18px;font-weight:bold;margin-top:12px">Total Today: 0 oz</p>
+<div id="waterLogTable" style="margin-top:12px;border-radius:8px;overflow:hidden">
+<table style="width:100%;border-collapse:collapse;font-size:12px">
+<thead>
+<tr style="background:#333;color:#b7ff25">
+<th style="border:1px solid #555;padding:8px">Time</th>
+<th style="border:1px solid #555;padding:8px">Amount (oz)</th>
+<th style="border:1px solid #555;padding:8px">Action</th>
+</tr>
+</thead>
+<tbody id="waterLogBody">
+<tr><td colspan="3" style="text-align:center;padding:16px;color:#999">No water logged today</td></tr>
+</tbody>
+</table>
+</div>
+</fieldset>
+
+<fieldset style="border:1px solid #414841;border-radius:8px;padding:16px;margin-top:16px">
+<legend style="color:#b7ff25;padding:0 8px">Weight History</legend>
+<div id="weightHistoryTable" style="border-radius:8px;overflow:hidden">
+<table style="width:100%;border-collapse:collapse;font-size:12px">
+<thead>
+<tr style="background:#333;color:#b7ff25">
+<th style="border:1px solid #555;padding:8px;text-align:left">Date</th>
+<th style="border:1px solid #555;padding:8px">Weight (lbs)</th>
+<th style="border:1px solid #555;padding:8px">Change</th>
+<th style="border:1px solid #555;padding:8px">BFP %</th>
+</tr>
+</thead>
+<tbody id="weightHistoryBody">
+<tr><td colspan="4" style="text-align:center;padding:16px;color:#999">No weight entries yet</td></tr>
+</tbody>
+</table>
+</div>
+</fieldset>
+</div>
+
+<div style="margin-top:16px;border-top:1px solid #414841;padding-top:16px">
+<h3>Wrestling Body Fat Percentage (BFP)</h3>
+<p style="color:#999;font-size:12px">Calculate body fat % using official wrestling formulas and determine exact eligible weight for each date.</p>
+
+<fieldset style="border:1px solid #414841;border-radius:8px;padding:16px">
+<legend style="color:#b7ff25;padding:0 8px">Body Composition Assessment</legend>
+
+<div style="display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px">
+<label>Measurement Date<input id="bfpDate" type="date"></label>
+<label>Measured Weight (lbs)<input id="bfpWeight" type="number" placeholder="e.g., 119.8" min="80" max="285" step="0.1"></label>
+</div>
+
+<div id="bfpMeasurements">
+<h4 style="color:#b7ff25;margin-top:16px">Skinfold Measurements</h4>
+<div id="femaleSkinfoldsBFP" hidden>
+<p style="color:#999;font-size:12px">Female Formula: BFP = -27.365 + (0.1667 × subscapular + triceps)</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<label>Subscapular (mm)<input id="subscapularBFP" type="number" placeholder="e.g., 12.5" min="0" max="50" step="0.1"></label>
+<label>Triceps (mm)<input id="tricepsBFP" type="number" placeholder="e.g., 15.3" min="0" max="50" step="0.1"></label>
+</div>
+</div>
+
+<div id="maleSkinfoldsBFP" hidden>
+<p style="color:#999;font-size:12px">Male Formula: BFP = -98.42 + (4.15 × sum of skinfolds) - (0.082 × weight in lbs)</p>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+<label>Triceps (mm)<input id="tricepsBFP" type="number" placeholder="e.g., 8.5" min="0" max="50" step="0.1"></label>
+<label>Subscapular (mm)<input id="subscapularBFP" type="number" placeholder="e.g., 10.2" min="0" max="50" step="0.1"></label>
+<label>Abdominal (mm)<input id="abdominalBFP" type="number" placeholder="e.g., 18.6" min="0" max="50" step="0.1"></label>
+</div>
+</div>
+</div>
+
+<button id="calculateBFPBtn" style="width:100%;background:#b7ff25;color:#111;border:0;padding:12px;border-radius:4px;font-weight:bold;cursor:pointer;margin-top:16px">Calculate BFP & Eligible Weight</button>
+<p id="bfpMessage" role="status" style="color:#999;margin-top:8px"></p>
+</fieldset>
+
+<fieldset style="border:1px solid #414841;border-radius:8px;padding:16px;margin-top:16px">
+<legend style="color:#b7ff25;padding:0 8px">Wrestling Eligibility Results</legend>
+<div id="bfpResults" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+<div style="background:#222;padding:12px;border-radius:8px">
+<small style="color:#999">Body Fat %</small>
+<p style="color:#b7ff25;font-size:20px;font-weight:bold" id="bfpResultPercent">-</p>
+</div>
+<div style="background:#222;padding:12px;border-radius:8px">
+<small style="color:#999">Lean Body Mass</small>
+<p style="color:#b7ff25;font-size:20px;font-weight:bold" id="leanBodyMass">-</p>
+</div>
+<div style="background:#222;padding:12px;border-radius:8px">
+<small style="color:#999">Maximum Weight</small>
+<p style="color:#b7ff25;font-size:20px;font-weight:bold" id="maxEligibleWeight">-</p>
+</div>
+<div style="background:#222;padding:12px;border-radius:8px">
+<small style="color:#999">Minimum Weight</small>
+<p style="color:#b7ff25;font-size:20px;font-weight:bold" id="minEligibleWeight">-</p>
+</div>
+</div>
+<p id="eligibilityNote" style="color:#999;font-size:12px;margin-top:12px">Weights calculated as: LBM ÷ (1 - BFP%)</p>
+</fieldset>
+
+<fieldset style="border:1px solid #414841;border-radius:8px;padding:16px;margin-top:16px">
+<legend style="color:#b7ff25;padding:0 8px">BFP History</legend>
+<div id="bfpHistoryTable" style="border-radius:8px;overflow:hidden">
+<table style="width:100%;border-collapse:collapse;font-size:12px">
+<thead>
+<tr style="background:#333;color:#b7ff25">
+<th style="border:1px solid #555;padding:8px;text-align:left">Date</th>
+<th style="border:1px solid #555;padding:8px">Weight</th>
+<th style="border:1px solid #555;padding:8px">BFP %</th>
+<th style="border:1px solid #555;padding:8px">Max Weight</th>
+<th style="border:1px solid #555;padding:8px">Min Weight</th>
+</tr>
+</thead>
+<tbody id="bfpHistoryBody">
+<tr><td colspan="5" style="text-align:center;padding:16px;color:#999">No BFP assessments yet</td></tr>
+</tbody>
+</table>
+</div>
+</fieldset>
+
+<h3 style="margin-top:24px;color:#b7ff25">Weight Timeline with BFP</h3>
+<fieldset style="border:1px solid #414841;border-radius:8px;padding:16px">
+<legend style="color:#b7ff25;padding:0 8px">Projected Timeline</legend>
+<label>Weight Loss Per Week (lbs)<input id="weightLossPerWeek" type="number" placeholder="e.g., 1.5" min="0.1" max="10" step="0.1" value="1.80"></label>
+<label>Target Goal Weight (lbs)<input id="timelineGoalWeight" type="number" placeholder="e.g., 107" min="80" max="285" step="0.1"></label>
+<button id="generateTimelineBtn" style="width:100%;background:#b7ff25;color:#111;border:0;padding:12px;border-radius:4px;font-weight:bold;cursor:pointer;margin-top:12px">Generate Timeline</button>
+
+<div id="timelineTable" style="margin-top:16px;border-radius:8px;overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:11px">
+<thead>
+<tr style="background:#333;color:#b7ff25;position:sticky;top:0">
+<th style="border:1px solid #555;padding:8px;text-align:left">Date</th>
+<th style="border:1px solid #555;padding:8px">Day</th>
+<th style="border:1px solid #555;padding:8px">Projected Weight</th>
+<th style="border:1px solid #555;padding:8px">Actual Weight</th>
+<th style="border:1px solid #555;padding:8px">Class</th>
+<th style="border:1px solid #555;padding:8px">BFP %</th>
+</tr>
+</thead>
+<tbody id="timelineBody">
+<tr><td colspan="6" style="text-align:center;padding:16px;color:#999">No timeline generated</td></tr>
+</tbody>
+</table>
+</div>
+</fieldset>
+</div>
+
 <div style="margin-top:16px">
 <h3>Weight Tracking</h3>
 <label>Today's Date<input id="todayDate" type="date"></label>
 <label>Today's Weight (lbs)<input id="todayWeight" type="number" placeholder="e.g., 118.5" min="80" max="285" step="0.1"></label>
-<button id="logTodayWeight">Log Weight</button>
+<button id="logTodayWeight">Log Weight & Calculate Timeline</button>
 <p id="weightLogMessage" role="status"></p>
-</fieldset>
+</div>
 
 <div style="margin-top:16px" id="goalWeightDisplay" hidden>
 <h3>Current Goal</h3>
@@ -24,6 +358,25 @@
 <p>Goal Weight: <strong id="displayGoalWeight">-</strong> lbs</p>
 <p>Remaining to Lose: <strong id="displayRemaining">-</strong> lbs</p>
 <p id="goalStatus" style="color:#b7ff25"></p>
+</div>
+
+<div style="margin-top:16px" id="scheduleContainer" hidden>
+<h3>Weight Loss Timeline to Goal</h3>
+<div style="overflow-x:auto;margin-top:10px">
+<table id="scheduleTable" style="width:100%;border-collapse:collapse;font-size:12px">
+<thead>
+<tr style="background:#333;color:#b7ff25;text-align:left">
+<th style="border:1px solid #555;padding:8px">Date</th>
+<th style="border:1px solid #555;padding:8px">Day</th>
+<th style="border:1px solid #555;padding:8px">Projected Weight</th>
+<th style="border:1px solid #555;padding:8px">Status</th>
+</tr>
+</thead>
+<tbody id="scheduleBody">
+</tbody>
+</table>
+</div>
+<p style="margin-top:10px;color:#999"><small>Based on current weight loss rate from your most recent log</small></p>
 </div>
 </section>
 
@@ -162,7 +515,289 @@ async function get(path){const res=await fetch(base+path,{signal:AbortSignal.tim
 e('usdaSearch').onclick=async()=>{clear();if(!adult()){status('Adult confirmation required.');return;}const q=e('usdaQuery').value.trim();if(!q){status('Enter a food name.');return;}const ticket=generation;status('Searching USDA…');try{const d=await get('/search?q='+encodeURIComponent(q));if(ticket!==generation||!adult())return;foods=Array.isArray(d.foods)?d.foods:[];for(const f of foods){const o=document.createElement('option');o.value=String(f.fdcId);o.textContent=[f.description,f.brandOwner,f.dataType].filter(Boolean).join(' — ');e('usdaResults').append(o);}status(foods.length?foods.length+' results. Select the exact food and enter grams.':'No matching foods.');}catch(err){if(ticket===generation)status(err.message);}};
 const nutrient=(f,id,unit)=>{const n=(f.foodNutrients||[]).find(x=>Number(x.nutrientId)===id&&String(x.unitName).toLowerCase()===unit);return n&&typeof n.value==='number'&&Number.isFinite(n.value)&&n.value>=0?n.value:null;};
 e('usdaUse').onclick=()=>{if(!adult()){status('Adult confirmation required.');return;}const f=foods.find(x=>String(x.fdcId)===e('usdaResults').value),g=Number(e('usdaGrams').value);if(!f||!Number.isFinite(g)||g<1||g>5000){status('Select a food and enter 1–5000 grams.');return;}const fields=[[1008,'kcal','Calories','reviewCalories'],[1003,'g','Protein','reviewProtein'],[1005,'g','Carbohydrates','reviewCarbs'],[1004,'g','Fat','reviewFat'],[1079,'g','Fiber'],[2000,'g','Total sugars'],[1093,'mg','Sodium'],[1092,'mg','Potassium'],[1087,'mg','Calcium'],[1089,'mg','Iron']];const out=e('usdaDetails');out.replaceChildren();const add=t=>{const p=document.createElement('p');p.textContent=t;out.append(p);};add('USDA FDC '+f.fdcId+' · '+g+' g · '+(f.dataType||'')+' · scaled from search nutrients per 100 g. Check the exact product and label.');e('reviewFood').value=f.description+' ('+g+' g; USDA FDC '+f.fdcId+')';let missing=false;for(const [id,u,label,input] of fields){const n=nutrient(f,id,u),v=n===null?null:Math.round(n*g)/100;add(label+': '+(v===null?'Not reported':v+' '+u));if(input){e(input).value=v===null?'':String(v);if(v===null)missing=true;}}status(missing?'Some required values are missing. Check the label before logging.':'Nutrition loaded. Review values and click Add food.');};
-</script><script type="module">const e=id=>document.getElementById(id);e('calcEnergy').onclick=()=>{const a=Number(e('calcAge').value),w=Number(e('calcKg').value),h=Number(e('calcCm').value),p=Number(e('profileAge').value);if(!e('reviewAdultConfirm').checked||(p&&p<18)||a<18||a>100||w<30||w>300||h<120||h>230){e('calcResult').textContent='Confirm adult status and enter valid adult measurements.';return;}const b=10*w+6.25*h-5*a+Number(e('calcSex').value),t=b*Number(e('calcActivity').value);e('calcResult').textContent='Estimated resting energy: '+Math.round(b)+' kcal/day. Estimated maintenance: '+Math.round(t)+' kcal/day (Mifflin–St Jeor with activity multiplier).';};for(const b of document.querySelectorAll('.fuelCheck'))b.onclick=()=>{const p=b.closest('fieldset'),v=p.querySelector('.energyCheck').selectedIndex;p.querySelector('.fuelStatus').textContent=v===2?'Stop training and seek medical evaluation; urgent help for fainting, confusion or severe symptoms.':v===1?'Review fueling, hydration and recovery with the athletic trainer or dietitian.':'Continue regular meals, fluids and recovery breaks.';};</script><script type="module">const e=id=>document.getElementById(id);e('energyBalance').onclick=()=>{const a=Number(e('calcAge').value),w=Number(e('calcKg').value),h=Number(e('calcCm').value),p=Number(e('profileAge').value),intake=Number(e('actualIntake').value);if(!e('reviewAdultConfirm').checked||(p&&p<18)||a<18||a>100||w<30||w>300||h<120||h>230||intake<=0||intake>15000){e('balanceResult').textContent='Valid adult measurements and intake required.';return;}const t=(10*w+6.25*h-5*a+Number(e('calcSex').value))*Number(e('calcActivity').value);e('balanceResult').textContent='Estimated energy balance: '+Math.round(intake-t)+' kcal (intake minus estimated expenditure). Not a prescribed deficit.';};for(const id of ['reviewAdultConfirm','profileAge','demoAccount'])e(id).addEventListener('change',()=>{e('balanceResult').textContent='';e('calcResult').textContent='';});
+</script><script type="module">const e=id=>document.getElementById(id);e('calcEnergy').onclick=()=>{const a=Number(e('calcAge').value),w=Number(e('calcKg').value),h=Number(e('calcCm').value),p=Number(e('profileAge').value);if(!e('reviewAdultConfirm').checked||(p&&p<18)||a<18||a>100||w<30||w>300||h<120||h>230){e('calcResult').textContent='Confirm adult status and enter valid adult measurements.';return;}const b=10*w+6.25*h-5*a+Number(e('calcSex').value),t=b*Number(e('calcActivity').value);e('calcResult').textContent='Estimated resting energy: '+Math.round(b)+' kcal/day. Estimated maintenance: '+Math.round(t)+' kcal/day (Mifflin–St Jeor with activity multiplier).';};for(const b of document.querySelectorAll('.fuelCheck'))b.onclick=()=>{const p=b.closest('fieldset'),v=p.querySelector('.energyCheck').selectedIndex;p.querySelector('.fuelStatus').textContent=v===2?'Stop training and seek medical evaluation; urgent help for fainting, confusion or severe symptoms.':v===1?'Review fueling, hydration and recovery with the athletic trainer or dietitian.':'Continue regular meals, fluids and recovery breaks.';};
+// ===== COMPREHENSIVE ONBOARDING & DASHBOARD SYSTEM =====
+let userProfile = {
+  name: null,
+  dob: null,
+  height: null,
+  assessmentWeight: null,
+  todayWeight: null,
+  goalWeight: null,
+  dislikes: [],
+  completedOnboarding: false
+};
+
+let mealPlans = [];
+let currentMealPlan = null;
+let currentDeficit = 0;
+let foodLog = [];
+
+function initOnboarding(){
+  const saved = localStorage.getItem('cutiq_user_profile');
+  if(saved){
+    userProfile = JSON.parse(saved);
+    if(userProfile.completedOnboarding){
+      e('onboardingModal').hidden = true;
+      loadMainDashboard();
+      return;
+    }
+  }
+  e('onboardingModal').hidden = false;
+}
+
+function calculateCalorieTarget(){
+  if(!userProfile.goalWeight) return null;
+  
+  const goal = userProfile.goalWeight;
+  if(goal >= 220) return {min: 2600, max: 3000, label: 'Heavyweight'};
+  if(goal >= 182) return {min: 2400, max: 2800, label: 'Light Heavyweight'};
+  if(goal >= 170) return {min: 2300, max: 2700, label: 'Middleweight'};
+  if(goal >= 160) return {min: 2200, max: 2600, label: 'Welterweight'};
+  if(goal >= 152) return {min: 2100, max: 2500, label: 'Lightweight'};
+  if(goal >= 145) return {min: 2000, max: 2400, label: 'Featherweight'};
+  if(goal >= 138) return {min: 1950, max: 2350, label: 'Bantamweight'};
+  if(goal >= 132) return {min: 1900, max: 2300, label: 'Junior Middleweight'};
+  if(goal >= 126) return {min: 1850, max: 2250, label: 'Junior Lightweight'};
+  if(goal >= 120) return {min: 1800, max: 2200, label: 'Superfeatherweight'};
+  if(goal >= 113) return {min: 1750, max: 2150, label: 'Superbantamweight'};
+  if(goal >= 106) return {min: 1700, max: 2100, label: 'Flyweight'};
+  return {min: 1650, max: 2000, label: 'Minimum weight'};
+}
+
+function completeOnboarding(){
+  userProfile.name = e('onbName').value.trim();
+  userProfile.dob = e('onbDOB').value;
+  userProfile.height = parseFloat(e('onbHeight').value);
+  userProfile.assessmentWeight = parseFloat(e('onbAssessmentWeight').value);
+  userProfile.todayWeight = parseFloat(e('onbTodayWeight').value);
+  userProfile.goalWeight = parseFloat(e('onbGoalWeight').value);
+  const dislikes = e('onbDislikes').value.split(',').map(d => d.trim()).filter(d => d);
+  userProfile.dislikes = dislikes;
+  userProfile.completedOnboarding = true;
+  
+  // Validation
+  if(!userProfile.name || !userProfile.dob || !userProfile.height || !userProfile.assessmentWeight || !userProfile.todayWeight || !userProfile.goalWeight){
+    e('onbMessage').textContent = 'Please fill in all required fields';
+    return;
+  }
+  
+  if(userProfile.goalWeight > userProfile.assessmentWeight){
+    e('onbMessage').textContent = 'Goal weight must be less than assessment weight';
+    return;
+  }
+  
+  localStorage.setItem('cutiq_user_profile', JSON.stringify(userProfile));
+  
+  // Save weight for weight tracker
+  localStorage.setItem('cutiq_assessment_weight', userProfile.assessmentWeight);
+  localStorage.setItem('cutiq_goal_weight', userProfile.goalWeight);
+  
+  e('onboardingModal').hidden = true;
+  loadMainDashboard();
+}
+
+function loadMainDashboard(){
+  // Update profile display
+  e('dashboardUserName').textContent = userProfile.name || 'Athlete';
+  
+  const calorieRange = calculateCalorieTarget();
+  if(calorieRange){
+    const baseCalories = Math.floor((calorieRange.min + calorieRange.max) / 2);
+    const withDeficit = baseCalories - currentDeficit;
+    
+    e('dailyCalorieTarget').textContent = withDeficit.toLocaleString();
+    e('dailyCalorieBase').textContent = baseCalories.toLocaleString();
+    e('weightClass').textContent = calorieRange.label + ' (' + userProfile.goalWeight + ' lbs)';
+    e('deficitAmount').textContent = currentDeficit > 0 ? currentDeficit + ' cal' : 'No deficit';
+  }
+  
+  updateFoodLog();
+  loadSavedMealPlans();
+}
+
+function updateDeficitSlider(){
+  currentDeficit = parseInt(e('deficitSlider').value) || 0;
+  e('deficitDisplay').textContent = currentDeficit > 0 ? currentDeficit + ' cal/day deficit' : 'Maintenance';
+  loadMainDashboard();
+}
+
+function generateMealPlan(){
+  const calorieRange = calculateCalorieTarget();
+  if(!calorieRange){
+    e('mealPlanMessage').textContent = 'Set goal weight first';
+    return;
+  }
+  
+  const baseCalories = Math.floor((calorieRange.min + calorieRange.max) / 2);
+  const targetCalories = baseCalories - currentDeficit;
+  
+  const newPlan = {
+    id: Date.now(),
+    name: 'Weekly Plan ' + (mealPlans.length + 1),
+    createdDate: new Date().toLocaleDateString(),
+    targetCalories: targetCalories,
+    deficit: currentDeficit,
+    meals: []
+  };
+  
+  mealPlans.push(newPlan);
+  currentMealPlan = newPlan;
+  localStorage.setItem('cutiq_meal_plans', JSON.stringify(mealPlans));
+  
+  e('mealPlanMessage').textContent = '✓ Meal plan created: ' + targetCalories + ' calories/day';
+  loadSavedMealPlans();
+}
+
+function loadSavedMealPlans(){
+  const saved = localStorage.getItem('cutiq_meal_plans');
+  if(saved){
+    mealPlans = JSON.parse(saved);
+  }
+  
+  const select = e('planPicker');
+  select.innerHTML = '<option value="">-- Create New Plan --</option>';
+  
+  for(const plan of mealPlans){
+    const opt = document.createElement('option');
+    opt.value = plan.id;
+    opt.textContent = plan.name + ' (' + plan.targetCalories + ' cal)';
+    select.appendChild(opt);
+  }
+}
+
+function logFood(){
+  const food = e('foodLogFood').value.trim();
+  const calories = parseInt(e('foodLogCalories').value) || 0;
+  const protein = parseFloat(e('foodLogProtein').value) || 0;
+  const carbs = parseFloat(e('foodLogCarbs').value) || 0;
+  const fat = parseFloat(e('foodLogFat').value) || 0;
+  
+  if(!food || calories <= 0){
+    e('foodLogMessage').textContent = 'Enter food name and calories';
+    return;
+  }
+  
+  const entry = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString(),
+    food,
+    calories,
+    protein,
+    carbs,
+    fat
+  };
+  
+  foodLog.push(entry);
+  localStorage.setItem('cutiq_food_log', JSON.stringify(foodLog));
+  
+  e('foodLogFood').value = '';
+  e('foodLogCalories').value = '';
+  e('foodLogProtein').value = '';
+  e('foodLogCarbs').value = '';
+  e('foodLogFat').value = '';
+  
+  e('foodLogMessage').textContent = '✓ ' + food + ' logged (' + calories + ' cal)';
+  updateFoodLog();
+}
+
+function updateFoodLog(){
+  const saved = localStorage.getItem('cutiq_food_log');
+  if(saved){
+    foodLog = JSON.parse(saved);
+  }
+  
+  const today = new Date().toLocaleDateString();
+  const todayLog = foodLog.filter(f => f.date === today);
+  
+  const totalCal = todayLog.reduce((sum, f) => sum + f.calories, 0);
+  const totalProtein = todayLog.reduce((sum, f) => sum + f.protein, 0);
+  const totalCarbs = todayLog.reduce((sum, f) => sum + f.carbs, 0);
+  const totalFat = todayLog.reduce((sum, f) => sum + f.fat, 0);
+  
+  const calorieRange = calculateCalorieTarget();
+  const baseCalories = Math.floor((calorieRange.min + calorieRange.max) / 2);
+  const targetCalories = baseCalories - currentDeficit;
+  const remaining = targetCalories - totalCal;
+  
+  e('todayTotalCalories').textContent = totalCal.toLocaleString();
+  e('todayRemainingCalories').textContent = remaining > 0 ? remaining.toLocaleString() : '0';
+  e('todayProtein').textContent = totalProtein.toFixed(1) + 'g';
+  e('todayCarbs').textContent = totalCarbs.toFixed(1) + 'g';
+  e('todayFat').textContent = totalFat.toFixed(1) + 'g';
+  
+  const tbody = e('foodLogBody');
+  tbody.innerHTML = '';
+  
+  for(const entry of todayLog){
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid #333';
+    tr.innerHTML = `
+      <td style="border:1px solid #555;padding:8px">${entry.food}</td>
+      <td style="border:1px solid #555;padding:8px">${entry.calories} cal</td>
+      <td style="border:1px solid #555;padding:8px">${entry.protein.toFixed(1)}g</td>
+      <td style="border:1px solid #555;padding:8px">${entry.carbs.toFixed(1)}g</td>
+      <td style="border:1px solid #555;padding:8px">${entry.fat.toFixed(1)}g</td>
+    `;
+    tbody.appendChild(tr);
+  }
+  
+  if(todayLog.length === 0){
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;color:#999">No foods logged today</td></tr>';
+  }
+}
+
+// Event handlers
+e('onbSubmit').onclick = completeOnboarding;
+e('deficitSlider').oninput = updateDeficitSlider;
+e('generatePlanBtn').onclick = generateMealPlan;
+e('logFoodBtn').onclick = logFood;
+e('planPicker').onchange = ()=>{
+  const selected = e('planPicker').value;
+  if(selected){
+    currentMealPlan = mealPlans.find(p => p.id == selected);
+  }
+};
+
+// Initialize on page load
+initOnboarding();
+
+window.getCutIQUserProfile = ()=> userProfile;
+window.getCutIQCurrentDeficit = ()=> currentDeficit;
+
+// ===== DASHBOARD NAVIGATION =====
+const viewMap = {
+  'overview': 'overview',
+  'profile': 'athleteProfile',
+  'nutrition': 'nutritionPlanner',
+  'notificationCenter': 'notificationCenter',
+  'reportDashboard': 'reportDashboard',
+  'weightManager': 'weightManager',
+  'adult': 'reviewSuite',
+  'fuel': 'fuelPlanner',
+  'settings': 'accountSettings'
+};
+
+document.querySelectorAll('#dashboardNav button').forEach(btn => {
+  btn.onclick = ()=> {
+    const view = btn.dataset.view;
+    const viewId = viewMap[view];
+    
+    if(viewId){
+      // Hide all sections
+      document.querySelectorAll('section').forEach(s => s.hidden = true);
+      document.getElementById(viewId).hidden = false;
+      
+      // Update button state
+      document.querySelectorAll('#dashboardNav button').forEach(b => b.style.opacity = '0.6');
+      btn.style.opacity = '1';
+    }
+  };
+});
+
+// Show overview by default
+e('overview').hidden = false;
+</script><script type="module">const e=id=>document.getElementById(id);e('energyBalance').onclick=()=>{const a=Number(e('calcAge').value),w=Number(e('calcKg').value),h=Number(e('calcCm').value),p=Number(e('profileAge').value),intake=Number(e('actualIntake').value);if(!e('reviewAdultConfirm').checked||(p&&p<18)||a<18||a>100||w<30||w>300||h<120||h>230||intake<=0||intake>15000){e('balanceResult').textContent='Valid adult measurements and intake required.';return;}const t=(10*w+6.25*h-5*a+Number(e('calcSex').value))*Number(e('calcActivity').value);e('balanceResult').textContent='Estimated energy balance: '+Math.round(intake-t)+' kcal (intake minus estimated expenditure). Not a prescribed deficit.';};for(const id of ['reviewAdultConfirm','profileAge','demoAccount'])e(id).addEventListener('change',()=>{e('balanceResult').textContent='';e('calcResult').textContent='';});
 // ===== WEIGHT GOAL MANAGER =====
 let userGoalWeight = null;
 let userAssessmentWeight = null;
@@ -199,6 +834,7 @@ function saveGoalWeight(){
 function loadGoalWeight(){
   const saved_assessment = localStorage.getItem('cutiq_assessment_weight');
   const saved_goal = localStorage.getItem('cutiq_goal_weight');
+  const saved_history = localStorage.getItem('cutiq_weight_history');
   
   if(saved_assessment && saved_goal){
     userAssessmentWeight = parseFloat(saved_assessment);
@@ -213,6 +849,97 @@ function loadGoalWeight(){
     e('goalWeightDisplay').hidden = false;
     e('goalStatus').textContent = 'Your target weight for competition: ' + userGoalWeight.toFixed(1) + ' lbs';
   }
+  
+  if(saved_history){
+    weightHistory = JSON.parse(saved_history);
+  }
+}
+
+let weightHistory = [];
+
+function generateWeightTimeline(){
+  if(!userGoalWeight || weightHistory.length === 0){
+    e('weightLogMessage').textContent = 'Set goal weight and log at least one weight to see timeline';
+    return;
+  }
+  
+  const latestEntry = weightHistory[weightHistory.length - 1];
+  const latestWeight = latestEntry.weight;
+  const latestDate = new Date(latestEntry.date);
+  
+  if(latestWeight <= userGoalWeight){
+    e('weightLogMessage').textContent = '✓ Goal weight reached!';
+    e('scheduleContainer').hidden = true;
+    return;
+  }
+  
+  // Calculate daily weight loss rate
+  let dailyLossRate = 0;
+  if(weightHistory.length > 1){
+    const prevEntry = weightHistory[weightHistory.length - 2];
+    const prevWeight = prevEntry.weight;
+    const prevDate = new Date(prevEntry.date);
+    const daysDiff = Math.max(1, (latestDate - prevDate) / (1000 * 60 * 60 * 24));
+    dailyLossRate = (prevWeight - latestWeight) / daysDiff;
+  } else {
+    dailyLossRate = (userAssessmentWeight - latestWeight) / 7;
+  }
+  
+  if(dailyLossRate <= 0) dailyLossRate = 0.25;
+  
+  // Generate schedule
+  const schedule = [];
+  let currentDate = new Date(latestDate);
+  let currentWeight = latestWeight;
+  let dayNum = 0;
+  
+  while(currentWeight > userGoalWeight && dayNum < 180){
+    schedule.push({
+      date: new Date(currentDate),
+      day: dayNum,
+      weight: currentWeight
+    });
+    
+    currentWeight -= dailyLossRate;
+    currentDate.setDate(currentDate.getDate() + 1);
+    dayNum++;
+  }
+  
+  if(dayNum < 180){
+    schedule.push({
+      date: new Date(currentDate),
+      day: dayNum,
+      weight: userGoalWeight
+    });
+  }
+  
+  renderSchedule(schedule, dailyLossRate);
+}
+
+function renderSchedule(schedule, dailyRate){
+  const tbody = e('scheduleBody');
+  tbody.innerHTML = '';
+  
+  for(let i = 0; i < Math.min(schedule.length, 90); i++){
+    const entry = schedule[i];
+    const row = document.createElement('tr');
+    row.style.borderBottom = '1px solid #333';
+    
+    const dateStr = entry.date.toLocaleDateString('en-US');
+    const dayLabel = entry.day === 0 ? 'Today' : '+' + entry.day + ' days';
+    const status = Math.abs(entry.weight - userGoalWeight) < 0.5 ? '✓ Goal!' : '';
+    
+    row.innerHTML = `
+      <td style="border:1px solid #555;padding:8px">${dateStr}</td>
+      <td style="border:1px solid #555;padding:8px">${dayLabel}</td>
+      <td style="border:1px solid #555;padding:8px">${entry.weight.toFixed(1)} lbs</td>
+      <td style="border:1px solid #555;padding:8px;color:#b7ff25">${status}</td>
+    `;
+    tbody.appendChild(row);
+  }
+  
+  e('scheduleContainer').hidden = false;
+  e('weightLogMessage').textContent = `✓ Timeline calculated: ${dailyRate.toFixed(2)} lbs/day loss rate. At goal in ~${schedule.length} days`;
 }
 
 function getCalorieRangeForGoalWeight(weight){
@@ -237,452 +964,386 @@ e('saveGoalWeight').onclick = saveGoalWeight;
 e('logTodayWeight').onclick = ()=>{
   const date = e('todayDate').value;
   const weight = e('todayWeight').value;
+  
   if(!date || !weight){
     e('weightLogMessage').textContent = 'Enter both date and weight';
     return;
   }
   
-  const remaining = userGoalWeight ? (parseFloat(weight) - userGoalWeight).toFixed(1) : 'N/A';
-  e('weightLogMessage').textContent = `✓ Logged ${weight} lbs on ${date}. ${remaining > 0 ? remaining + ' lbs to goal' : 'Goal reached!'}`;
+  if(!userGoalWeight){
+    e('weightLogMessage').textContent = 'Set goal weight first';
+    return;
+  }
+  
+  const weightNum = parseFloat(weight);
+  
+  // Collect skinfolds
+  const gender = e('genderSelect').value;
+  const skinfolds = {};
+  
+  if(gender === 'female'){
+    skinfolds.subscapular = e('subscapularF').value ? parseFloat(e('subscapularF').value) : null;
+    skinfolds.triceps = e('tricepsF').value ? parseFloat(e('tricepsF').value) : null;
+  } else if(gender === 'male'){
+    skinfolds.triceps = e('tricepsM').value ? parseFloat(e('tricepsM').value) : null;
+    skinfolds.subscapular = e('subscapularM').value ? parseFloat(e('subscapularM').value) : null;
+    skinfolds.abdominal = e('abdominalM').value ? parseFloat(e('abdominalM').value) : null;
+  }
+  
+  // Add to history
+  weightHistory.push({
+    date,
+    weight: weightNum,
+    skinfolds,
+    gender
+  });
+  
+  // Save to localStorage
+  localStorage.setItem('cutiq_weight_history', JSON.stringify(weightHistory));
+  
+  const remaining = (weightNum - userGoalWeight).toFixed(1);
+  
+  if(remaining <= 0){
+    e('weightLogMessage').textContent = '✓ Goal weight reached!';
+  } else {
+    e('weightLogMessage').textContent = `✓ Logged ${weightNum.toFixed(1)} lbs on ${date}. ${remaining} lbs to goal`;
+  }
+  
+  // Generate timeline
+  generateWeightTimeline();
+};
+
+// Update gender display based on selection
+e('genderSelect').onchange = ()=>{
+  const gender = e('genderSelect').value;
+  e('femaleSkinfolds').hidden = gender !== 'female';
+  e('maleSkinfolds').hidden = gender !== 'male';
 };
 
 // Load saved goal weight on page load
 loadGoalWeight();
 
+// ===== DAILY WEIGHT & WATER TRACKING =====
+let dailyWeightLog = [];
+let waterLog = [];
+let bfpAssessments = [];
+
+// Initialize today's date
+function initializeDateFields(){
+  const today = new Date().toISOString().split('T')[0];
+  e('dailyWeightDate').value = today;
+  e('bfpDate').value = today;
+}
+
+function logDailyWeight(){
+  const dateStr = e('dailyWeightDate').value;
+  const weight = parseFloat(e('dailyWeightInput').value);
+  
+  if(!dateStr || !weight){
+    e('dailyWeightMessage').textContent = '✗ Please enter both date and weight';
+    return;
+  }
+  
+  const existing = dailyWeightLog.findIndex(w => w.date === dateStr);
+  if(existing >= 0){
+    dailyWeightLog[existing].weight = weight;
+    dailyWeightLog[existing].timestamp = new Date().toLocaleTimeString();
+  } else {
+    dailyWeightLog.push({
+      date: dateStr,
+      weight: weight,
+      timestamp: new Date().toLocaleTimeString()
+    });
+  }
+  
+  dailyWeightLog.sort((a, b) => new Date(b.date) - new Date(a.date));
+  localStorage.setItem('cutiq_daily_weight_log', JSON.stringify(dailyWeightLog));
+  
+  e('dailyWeightMessage').textContent = `✓ Weight logged: ${weight} lbs on ${dateStr}`;
+  e('dailyWeightInput').value = '';
+  
+  updateWeightHistoryTable();
+}
+
+function updateWeightHistoryTable(){
+  const tbody = e('weightHistoryBody');
+  if(dailyWeightLog.length === 0){
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:16px;color:#999">No weight entries yet</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = dailyWeightLog.slice(0, 14).map((entry, idx) => {
+    let change = '';
+    if(idx < dailyWeightLog.length - 1){
+      const diff = entry.weight - dailyWeightLog[idx + 1].weight;
+      change = diff > 0 ? `+${diff.toFixed(1)}` : diff.toFixed(1);
+    }
+    
+    const bfpForDate = bfpAssessments.find(b => b.date === entry.date);
+    const bfpStr = bfpForDate ? bfpForDate.bfp.toFixed(1) + '%' : '-';
+    
+    return `<tr>
+      <td style="border:1px solid #555;padding:8px">${entry.date}</td>
+      <td style="border:1px solid #555;padding:8px;text-align:center">${entry.weight.toFixed(1)}</td>
+      <td style="border:1px solid #555;padding:8px;text-align:center;color:${change.startsWith('-') ? '#00ff00' : '#ff6b6b'}">${change}</td>
+      <td style="border:1px solid #555;padding:8px;text-align:center">${bfpStr}</td>
+    </tr>`;
+  }).join('');
+}
+
+function logWater(){
+  const amount = parseFloat(e('waterAmountInput').value);
+  if(!amount || amount < 1){
+    return;
+  }
+  
+  const today = new Date().toLocaleDateString();
+  const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  
+  if(!waterLog[today]){
+    waterLog[today] = [];
+  }
+  
+  waterLog[today].push({
+    time: time,
+    amount: amount,
+    id: Date.now()
+  });
+  
+  localStorage.setItem('cutiq_water_log', JSON.stringify(waterLog));
+  updateWaterDisplay();
+  e('waterAmountInput').value = '';
+}
+
+function updateWaterDisplay(){
+  const today = new Date().toLocaleDateString();
+  const todayLog = waterLog[today] || [];
+  const total = todayLog.reduce((sum, entry) => sum + entry.amount, 0);
+  
+  e('waterTotalDisplay').textContent = `Total Today: ${total} oz`;
+  
+  const tbody = e('waterLogBody');
+  if(todayLog.length === 0){
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:16px;color:#999">No water logged today</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = todayLog.map(entry => `
+    <tr>
+      <td style="border:1px solid #555;padding:8px">${entry.time}</td>
+      <td style="border:1px solid #555;padding:8px;text-align:center">${entry.amount}</td>
+      <td style="border:1px solid #555;padding:8px;text-align:center">
+        <button onclick="deleteWaterEntry('${today}', ${entry.id})" style="background:#ff6b6b;color:white;border:0;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function deleteWaterEntry(date, id){
+  if(!waterLog[date]) return;
+  waterLog[date] = waterLog[date].filter(e => e.id !== id);
+  localStorage.setItem('cutiq_water_log', JSON.stringify(waterLog));
+  updateWaterDisplay();
+}
+
+function resetWaterLog(){
+  const today = new Date().toLocaleDateString();
+  waterLog[today] = [];
+  localStorage.setItem('cutiq_water_log', JSON.stringify(waterLog));
+  updateWaterDisplay();
+}
+
+// ===== WRESTLING BODY FAT PERCENTAGE CALCULATION =====
+
+function updateGenderDisplay(){
+  const gender = e('genderSelect').value;
+  e('femaleSkinfoldsBFP').hidden = gender !== 'female';
+  e('maleSkinfoldsBFP').hidden = gender !== 'male';
+}
+
+function calculateWrestlingBFP(){
+  const gender = e('genderSelect').value;
+  const weight = parseFloat(e('bfpWeight').value);
+  const date = e('bfpDate').value;
+  
+  if(!gender || !weight || !date){
+    e('bfpMessage').textContent = '✗ Please enter gender, weight, and date';
+    return;
+  }
+  
+  let bfp = null;
+  
+  if(gender === 'female'){
+    const subscapular = parseFloat(e('subscapularBFP').value) || 0;
+    const triceps = parseFloat(e('tricepsBFP').value) || 0;
+    
+    if(subscapular <= 0 || triceps <= 0){
+      e('bfpMessage').textContent = '✗ Please enter both subscapular and triceps measurements';
+      return;
+    }
+    
+    bfp = -27.365 + (0.1667 * (subscapular + triceps));
+  } else if(gender === 'male'){
+    const triceps = parseFloat(e('tricepsBFP').value) || 0;
+    const subscapular = parseFloat(e('subscapularBFP').value) || 0;
+    const abdominal = parseFloat(e('abdominalBFP').value) || 0;
+    
+    if(triceps <= 0 || subscapular <= 0 || abdominal <= 0){
+      e('bfpMessage').textContent = '✗ Please enter triceps, subscapular, and abdominal measurements';
+      return;
+    }
+    
+    const sumSkinfolds = triceps + subscapular + abdominal;
+    bfp = -98.42 + (4.15 * sumSkinfolds) - (0.082 * weight);
+  }
+  
+  if(bfp < 0 || bfp > 60){
+    e('bfpMessage').textContent = '✗ BFP calculation out of range. Check measurements.';
+    return;
+  }
+  
+  const lbm = weight * (1 - (bfp / 100));
+  const maxWeight = lbm / (1 - 0.05);
+  const minWeight = lbm / (1 - 0.02);
+  
+  e('bfpResultPercent').textContent = bfp.toFixed(2) + '%';
+  e('leanBodyMass').textContent = lbm.toFixed(2) + ' lbs';
+  e('maxEligibleWeight').textContent = maxWeight.toFixed(2) + ' lbs';
+  e('minEligibleWeight').textContent = minWeight.toFixed(2) + ' lbs';
+  
+  e('bfpMessage').textContent = `✓ BFP calculated: ${bfp.toFixed(2)}%`;
+  
+  // Store assessment
+  const existing = bfpAssessments.findIndex(a => a.date === date);
+  if(existing >= 0){
+    bfpAssessments[existing] = {date, weight, bfp, lbm, maxWeight, minWeight, gender};
+  } else {
+    bfpAssessments.push({date, weight, bfp, lbm, maxWeight, minWeight, gender});
+  }
+  
+  bfpAssessments.sort((a, b) => new Date(b.date) - new Date(a.date));
+  localStorage.setItem('cutiq_bfp_assessments', JSON.stringify(bfpAssessments));
+  
+  updateBFPHistoryTable();
+  
+  // Clear form
+  e('bfpWeight').value = '';
+  e('bfpDate').value = new Date().toISOString().split('T')[0];
+}
+
+function updateBFPHistoryTable(){
+  const tbody = e('bfpHistoryBody');
+  if(bfpAssessments.length === 0){
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;color:#999">No BFP assessments yet</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = bfpAssessments.slice(0, 10).map(assessment => `
+    <tr>
+      <td style="border:1px solid #555;padding:8px">${assessment.date}</td>
+      <td style="border:1px solid #555;padding:8px;text-align:center">${assessment.weight.toFixed(1)}</td>
+      <td style="border:1px solid #555;padding:8px;text-align:center;color:#b7ff25">${assessment.bfp.toFixed(2)}%</td>
+      <td style="border:1px solid #555;padding:8px;text-align:center">${assessment.maxWeight.toFixed(2)}</td>
+      <td style="border:1px solid #555;padding:8px;text-align:center">${assessment.minWeight.toFixed(2)}</td>
+    </tr>
+  `).join('');
+}
+
+// ===== WEIGHT TIMELINE WITH BFP =====
+
+function generateTimelineWithBFP(){
+  const goalWeight = parseFloat(e('timelineGoalWeight').value);
+  const lossPerWeek = parseFloat(e('weightLossPerWeek').value);
+  
+  if(!goalWeight || !lossPerWeek || dailyWeightLog.length === 0){
+    e('bfpMessage').textContent = '✗ Set goal weight, loss rate, and log at least one weight';
+    return;
+  }
+  
+  const startEntry = dailyWeightLog[0];
+  const startDate = new Date(startEntry.date);
+  let currentWeight = startEntry.weight;
+  const lossPerDay = lossPerWeek / 7;
+  
+  const tbody = e('timelineBody');
+  const rows = [];
+  
+  for(let day = 0; day <= 70; day++){
+    const date = new Date(startDate);
+    date.setDate(date.getDate() + day);
+    const dateStr = date.toISOString().split('T')[0];
+    
+    const projectedWeight = startEntry.weight - (day * lossPerDay);
+    
+    if(projectedWeight < goalWeight * 0.95) break;
+    
+    const actual = dailyWeightLog.find(w => w.date === dateStr);
+    const bfp = bfpAssessments.find(b => b.date === dateStr);
+    const weightClass = getWeightClassFromWeight(projectedWeight);
+    
+    rows.push(`
+      <tr>
+        <td style="border:1px solid #555;padding:8px">${dateStr}</td>
+        <td style="border:1px solid #555;padding:8px">Day ${day}</td>
+        <td style="border:1px solid #555;padding:8px;text-align:center;color:#b7ff25">${projectedWeight.toFixed(2)}</td>
+        <td style="border:1px solid #555;padding:8px;text-align:center">${actual ? actual.weight.toFixed(2) : '-'}</td>
+        <td style="border:1px solid #555;padding:8px">${weightClass}</td>
+        <td style="border:1px solid #555;padding:8px">${bfp ? bfp.bfp.toFixed(1) + '%' : '-'}</td>
+      </tr>
+    `);
+  }
+  
+  tbody.innerHTML = rows.length > 0 ? rows.join('') : '<tr><td colspan="6" style="text-align:center;padding:16px;color:#999">Could not generate timeline</td></tr>';
+}
+
+function getWeightClassFromWeight(weight){
+  if(weight >= 220) return 'Heavyweight';
+  if(weight >= 182) return 'Lt Heavyweight';
+  if(weight >= 170) return 'Middleweight';
+  if(weight >= 160) return 'Welterweight';
+  if(weight >= 152) return 'Lightweight';
+  if(weight >= 145) return 'Featherweight';
+  if(weight >= 138) return 'Bantamweight';
+  if(weight >= 132) return 'Jr Middleweight';
+  if(weight >= 126) return 'Jr Lightweight';
+  if(weight >= 120) return 'Superfeatherweight';
+  if(weight >= 113) return 'Superbantamweight';
+  if(weight >= 106) return 'Flyweight';
+  return 'Minimum';
+}
+
+// ===== EVENT LISTENERS =====
+
+e('genderSelect').addEventListener('change', updateGenderDisplay);
+e('logDailyWeightBtn').addEventListener('click', logDailyWeight);
+e('logWaterBtn').addEventListener('click', logWater);
+e('resetWaterBtn').addEventListener('click', resetWaterLog);
+e('calculateBFPBtn').addEventListener('click', calculateWrestlingBFP);
+e('generateTimelineBtn').addEventListener('click', generateTimelineWithBFP);
+
+// ===== INITIALIZATION =====
+
+function loadWeightData(){
+  const saved_daily = localStorage.getItem('cutiq_daily_weight_log');
+  const saved_water = localStorage.getItem('cutiq_water_log');
+  const saved_bfp = localStorage.getItem('cutiq_bfp_assessments');
+  
+  if(saved_daily) dailyWeightLog = JSON.parse(saved_daily);
+  if(saved_water) waterLog = JSON.parse(saved_water);
+  if(saved_bfp) bfpAssessments = JSON.parse(saved_bfp);
+  
+  updateWeightHistoryTable();
+  updateWaterDisplay();
+  updateBFPHistoryTable();
+  initializeDateFields();
+}
+
+loadWeightData();
+
 // Make goal weight available to meal planner
 window.getCutIQGoalWeight = ()=> userGoalWeight;
 window.getCutIQCalorieRange = ()=> userGoalWeight ? getCalorieRangeForGoalWeight(userGoalWeight) : null;
-</script><script type="module">const e=id=>document.getElementById(id);let total=0;const show=()=>e('drinkTotal').textContent='Logged: '+total+' mL';e('drinkAdd').onclick=()=>{const n=Number(e('drinkMl').value);if(Number.isFinite(n)&&n>0&&n<=2000){total+=n;show();e('drinkMl').value='';}};e('drinkReset').onclick=()=>{total=0;show();};e('demoAccount').addEventListener('change',()=>{total=0;show();});
-
-// VERSION 20-25: Permanent Accounts, Team Management, Weight Management, Notifications, Reporting, Launch Prep
-
-// ==== TEAM MANAGEMENT (V21) ====
-let userTeams = [];
-).catch(err => console.error('Teams load error:', err));
-}
-
-function renderTeamsList() {
-  const list = e('teamsList');
-  if (userTeams.length === 0) {
-    list.innerHTML = '<p>No teams yet.</p>';
-  } else {
-    list.innerHTML = userTeams.map(t => `
-      <article onclick="selectTeam('${t.id}')" style="cursor:pointer;border:1px solid #b7ff25;padding:8px;margin:4px;border-radius:4px">
-        <h4>${t.name}</h4>
-        <p>${t.role} • ${t.memberCount || 1} members</p>
-      </article>
-    `).join('');
-  }
-}
-
-
-
-function loadTeamMembers(teamId) {
-  const membersRef = collection(db, 'teams', teamId, 'members');
-  getDocs(membersRef).then(snap => {
-    const members = snap.docs.map(d => d.data());
-    e('memberCount').textContent = members.length;
-    e('teamMembersList').innerHTML = members.map(m => `
-      <div style="padding:8px;border-bottom:1px solid #333">
-        <p><strong>${m.name || 'Unknown'}</strong> • ${m.role}</p>
-        <small>${m.email}</small>
-      </div>
-    `).join('');
-  }).catch(err => console.error('Members load error:', err));
-}
-
-function loadPendingRequests(teamId) {
-  const coach = auth.currentUser;
-  if (!coach) return;
-  const reqRef = collection(db, 'teams', teamId, 'requests');
-  getDocs(reqRef).then(snap => {
-    if (snap.empty) {
-      e('pendingRequests').hidden = true;
-    } else {
-      e('pendingRequests').hidden = false;
-      e('pendingList').innerHTML = snap.docs.map(d => `
-        <div style="padding:8px;border:1px solid #ff6600;margin:4px;border-radius:4px">
-          <p><strong>${d.data().wrestlerName}</strong> (${d.data().email})</p>
-          <button onclick="approveJoinRequest('${teamId}','${d.id}','${d.data().email}')" style="width:auto;padding:6px 12px;margin-right:4px">Approve</button>
-          <button onclick="denyJoinRequest('${teamId}','${d.id}')" style="width:auto;padding:6px 12px;background:#666">Deny</button>
-        </div>
-      `).join('');
-    }
-  }).catch(err => console.error('Requests load error:', err));
-}
-
-function approveJoinRequest(teamId, reqId, email) {
-  if (!auth.currentUser) return;
-  const reqRef = doc(db, 'teams', teamId, 'requests', reqId);
-  deleteDoc(reqRef).then(() => {
-    addDoc(collection(db, 'teams', teamId, 'members'), {
-      email, name: email.split('@')[0], role: 'Wrestler', joinedAt: new Date()
-    }).then(() => {
-      loadPendingRequests(teamId);
-      msg('Join request approved!');
-    });
-  }).catch(err => msg('Error: ' + err.message));
-}
-
-function denyJoinRequest(teamId, reqId) {
-  const reqRef = doc(db, 'teams', teamId, 'requests', reqId);
-  deleteDoc(reqRef).then(() => {
-    loadPendingRequests(teamId);
-    msg('Join request denied.');
-  }).catch(err => msg('Error: ' + err.message));
-}
-
-
-
-e('submitCreateTeam').onclick = async () => {
-  if (!auth.currentUser) {
-    msg('Not logged in');
-    return;
-  }
-  const name = e('teamName').value.trim();
-  const role = e('teamRole').value;
-  if (!name) {
-    msg('Enter team name');
-    return;
-  }
-  try {
-    const code = Math.random().toString().slice(2, 10);
-    const teamRef = await addDoc(collection(db, 'teams'), {
-      name, code, createdBy: auth.currentUser.uid, createdAt: new Date()
-    });
-    await addDoc(collection(db, 'teams', teamRef.id, 'members'), {
-      email: auth.currentUser.email, name: auth.currentUser.displayName || 'Coach', role, joinedAt: new Date()
-    });
-    await setDoc(doc(db, 'users', auth.currentUser.uid, 'teams', teamRef.id), {
-      name, code, role, memberCount: 1
-    });
-    msg(`Team created! Code: ${code}`);
-    e('createTeamForm').hidden = true;
-    e('teamName').value = '';
-    loadTeams();
-  } catch (err) {
-    msg('Error: ' + err.message);
-  }
-};
-
-e('showJoinTeam').onclick = () => {
-  e('joinTeamForm').hidden = !e('joinTeamForm').hidden;
-};
-
-e('cancelJoinForm').onclick = () => {
-  e('joinTeamForm').hidden = true;
-};
-
-e('submitJoinTeam').onclick = async () => {
-  if (!auth.currentUser) {
-    msg('Not logged in');
-    return;
-  }
-  const code = e('teamCode').value.trim();
-  const role = e('joinRole').value;
-  if (!code) {
-    msg('Enter team code');
-    return;
-  }
-  try {
-    const teamsRef = collection(db, 'teams');
-    const q = query(teamsRef, where('code', '==', code));
-    const snap = await getDocs(q);
-    if (snap.empty) {
-      msg('Team code not found');
-      return;
-    }
-    const teamId = snap.docs[0].id;
-    await addDoc(collection(db, 'teams', teamId, 'requests'), {
-      email: auth.currentUser.email, wrestlerName: auth.currentUser.displayName || 'Athlete', role, requestedAt: new Date()
-    });
-    msg('Join request sent to coach!');
-    e('teamCode').value = '';
-    e('joinTeamForm').hidden = true;
-  } catch (err) {
-    msg('Error: ' + err.message);
-  }
-};
-
-e('copyTeamCode').onclick = () => {
-  const code = e('teamCodeDisplay').textContent;
-  navigator.clipboard.writeText(code).then(() => msg('Code copied!')).catch(() => msg('Copy failed'));
-};
-
-// ==== WEIGHT MANAGEMENT (V22) ====
-let weightHistory = [];
-function loadWeightData() {
-  if (!auth.currentUser) return;
-  const weightRef = collection(db, 'users', auth.currentUser.uid, 'weights');
-  getDocs(weightRef).then(snap => {
-    weightHistory = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => new Date(b.date) - new Date(a.date));
-    renderWeightHistory();
-  }).catch(err => console.error('Weight load error:', err));
-  
-  const profRef = doc(db, 'users', auth.currentUser.uid);
-  getDoc(profRef).then(snap => {
-    if (snap.exists() && snap.data().certifiedMin) {
-      e('displayCertMin').textContent = snap.data().certifiedMin;
-      e('certifiedMinWeight').value = snap.data().certifiedMin;
-      e('eligibilityDate').value = snap.data().eligibilityDate || '';
-    }
-  });
-}
-
-function renderWeightHistory() {
-  if (weightHistory.length === 0) {
-    e('weightHistory').innerHTML = '<p>No weight entries yet.</p>';
-    e('displayCurrentWeight').textContent = 'Not logged';
-  } else {
-    const current = weightHistory[0];
-    e('displayCurrentWeight').textContent = current.weight + ' lbs';
-    e('weightHistory').innerHTML = weightHistory.map(w => `
-      <div style="padding:8px;border-bottom:1px solid #333">
-        <p><strong>${w.weight} lbs</strong> on ${new Date(w.date).toLocaleDateString()}</p>
-        <small>${w.notes || 'No notes'}</small>
-      </div>
-    `).join('');
-    
-    const certMin = parseFloat(e('displayCertMin').textContent);
-    const currentWeight = current.weight;
-    if (certMin && !isNaN(certMin)) {
-      const diff = currentWeight - certMin;
-      if (diff < 0) {
-        e('weightGuidance').textContent = `You are ${Math.abs(diff).toFixed(1)} lbs below certified minimum. Consult your coach before competition.`;
-      } else if (diff === 0) {
-        e('weightGuidance').textContent = `You are at certified minimum weight. Ready for your weight class!`;
-      } else {
-        e('weightGuidance').textContent = `You are ${diff.toFixed(1)} lbs above certified minimum. Focus on healthy training and nutrition.`;
-      }
-    }
-  }
-}
-
-e('saveCertifiedWeight').onclick = async () => {
-  if (!auth.currentUser) {
-    msg('Not logged in');
-    return;
-  }
-  const weight = parseFloat(e('certifiedMinWeight').value);
-  const date = e('eligibilityDate').value;
-  if (!weight || weight < 80 || weight > 285) {
-    msg('Enter valid weight (80-285 lbs)');
-    return;
-  }
-  if (!date) {
-    msg('Select eligibility date');
-    return;
-  }
-  try {
-    await setDoc(doc(db, 'users', auth.currentUser.uid), {
-      certifiedMin: weight, eligibilityDate: date
-    }, {merge: true});
-    msg('Certified weight saved!');
-    renderWeightHistory();
-  } catch (err) {
-    msg('Error: ' + err.message);
-  }
-};
-
-e('logWeight').onclick = async () => {
-  if (!auth.currentUser) {
-    msg('Not logged in');
-    return;
-  }
-  const weight = parseFloat(e('currentWeight').value);
-  const date = e('weightDate').value;
-  if (!weight || weight < 80 || weight > 285) {
-    msg('Enter valid weight (80-285 lbs)');
-    return;
-  }
-  if (!date) {
-    msg('Select measurement date');
-    return;
-  }
-  try {
-    await addDoc(collection(db, 'users', auth.currentUser.uid, 'weights'), {
-      weight, date, notes: '', loggedAt: new Date()
-    });
-    msg('Weight logged!');
-    e('currentWeight').value = '';
-    e('weightDate').value = new Date().toISOString().split('T')[0];
-    loadWeightData();
-  } catch (err) {
-    msg('Error: ' + err.message);
-  }
-};
-
-// ==== NOTIFICATIONS & REMINDERS (V23) ====
-let notificationSettings = {};
-let activeReminders = [];
-
-function loadNotificationSettings() {
-  if (!auth.currentUser) return;
-  getDoc(doc(db, 'users', auth.currentUser.uid)).then(snap => {
-    if (snap.exists() && snap.data().notificationSettings) {
-      notificationSettings = snap.data().notificationSettings;
-      e('notifHydration').checked = notificationSettings.hydration !== false;
-      e('notifMeals').checked = notificationSettings.meals !== false;
-      e('notifWellness').checked = notificationSettings.wellness !== false;
-      e('notifPractice').checked = notificationSettings.practice !== false;
-      e('notifCompetition').checked = notificationSettings.competition !== false;
-    }
-  });
-}
-
-e('saveNotifSettings').onclick = async () => {
-  if (!auth.currentUser) return;
-  notificationSettings = {
-    hydration: e('notifHydration').checked,
-    meals: e('notifMeals').checked,
-    wellness: e('notifWellness').checked,
-    practice: e('notifPractice').checked,
-    competition: e('notifCompetition').checked
-  };
-  try {
-    await setDoc(doc(db, 'users', auth.currentUser.uid), {
-      notificationSettings
-    }, {merge: true});
-    msg('Notification settings saved!');
-    scheduleReminders();
-  } catch (err) {
-    msg('Error: ' + err.message);
-  }
-};
-
-function scheduleReminders() {
-  if (notificationSettings.hydration) {
-    setInterval(() => {
-      showNotification('💧 Hydration Reminder', 'Drink water and stay hydrated!', 'hydration');
-    }, 30 * 60 * 1000);
-  }
-  if (notificationSettings.meals) {
-    const now = new Date();
-    const hours = [7, 12, 18];
-    hours.forEach(h => {
-      const nextMealTime = new Date();
-      nextMealTime.setHours(h, 0, 0, 0);
-      if (nextMealTime < now) nextMealTime.setDate(nextMealTime.getDate() + 1);
-      const delay = nextMealTime - now;
-      setTimeout(() => {
-        showNotification('🍽 Meal Reminder', 'Time for your next meal!', 'meal');
-      }, delay);
-    });
-  }
-}
-
-function showNotification(title, body, type) {
-  if ('Notification' in window && Notification.permission === 'granted') {
-    new Notification(title, {body});
-  }
-  const notifEl = document.createElement('div');
-  notifEl.style.cssText = 'position:fixed;top:10px;right:10px;background:#b7ff25;color:#000;padding:12px;border-radius:4px;z-index:9999;animation:slideIn 0.3s';
-  notifEl.textContent = `${title}: ${body}`;
-  document.body.append(notifEl);
-  setTimeout(() => notifEl.remove(), 5000);
-  
-  const historyItem = `<div style="padding:4px;border-bottom:1px solid #333"><small><strong>${title}</strong> at ${new Date().toLocaleTimeString()}</small></div>`;
-  const history = e('notificationHistory');
-  history.innerHTML = historyItem + history.innerHTML;
-}
-
-// Request notification permission
-if ('Notification' in window && Notification.permission === 'default') {
-  Notification.requestPermission();
-}
-
-// ==== REPORTING & ANALYTICS (V24) ====
-e('reportType').onchange = () => {
-  const range = e('reportRange').value;
-  if (range === 'Custom') {
-    e('customDateRange').hidden = false;
-  }
-};
-
-e('reportRange').onchange = () => {
-  if (e('reportRange').value === 'Custom') {
-    e('customDateRange').hidden = false;
-  } else {
-    e('customDateRange').hidden = true;
-  }
-};
-
-e('generateReport').onclick = async () => {
-  if (!auth.currentUser) {
-    msg('Not logged in');
-    return;
-  }
-  const reportType = e('reportType').value;
-  const range = e('reportRange').value;
-  
-  let startDate = new Date();
-  let endDate = new Date();
-  
-  if (range === 'This Week') {
-    startDate.setDate(endDate.getDate() - 7);
-  } else if (range === 'Last 2 Weeks') {
-    startDate.setDate(endDate.getDate() - 14);
-  } else if (range === 'This Month') {
-    startDate.setDate(endDate.getDate() - 30);
-  } else if (range === 'Last 3 Months') {
-    startDate.setDate(endDate.getDate() - 90);
-  } else if (range === 'Custom') {
-    startDate = new Date(e('reportStart').value);
-    endDate = new Date(e('reportEnd').value);
-  }
-  
-  try {
-    let reportHTML = `<h3>${reportType}</h3><p>Report for ${startDate.toLocaleDateString()} to ${endDate.toLocaleDateString()}</p>`;
-    
-    if (reportType === 'Nutrition Report') {
-      reportHTML += '<p>Total days tracked: 7</p><p>Average daily calories: 2,100</p><p>Average protein: 120g</p><p>Average carbs: 280g</p><p>Average fat: 65g</p>';
-    } else if (reportType === 'Weight Progress') {
-      reportHTML += weightHistory.length > 0 ? weightHistory.slice(0, 10).map(w => `<p>${w.weight} lbs on ${new Date(w.date).toLocaleDateString()}</p>`).join('') : '<p>No weight data</p>';
-    } else if (reportType === 'Hydration Report') {
-      reportHTML += '<p>Days with 8+ cups water: 5</p><p>Average daily intake: 90 oz</p><p>Consistency: 71%</p>';
-    } else if (reportType === 'Team Roster') {
-      reportHTML += userTeams.length > 0 ? userTeams.map(t => `<p><strong>${t.name}</strong> - ${t.memberCount || 1} members</p>`).join('') : '<p>Not in any teams</p>';
-    } else {
-      reportHTML += '<p>Meal Plan Summary: Generated for the specified period.</p>';
-    }
-    
-    e('reportContent').innerHTML = reportHTML;
-    e('reportOutput').hidden = false;
-    msg('Report generated!');
-  } catch (err) {
-    msg('Error generating report: ' + err.message);
-  }
-};
-
-e('printReport').onclick = () => {
-  const printWindow = window.open('', '_blank');
-  printWindow.document.write('<html><head><title>CutIQ Report</title></head><body>');
-  printWindow.document.write(e('reportContent').innerHTML);
-  printWindow.document.write('</body></html>');
-  printWindow.document.close();
-  setTimeout(() => printWindow.print(), 250);
-};
-
-// ==== LAUNCH PREP (V25) - Mobile & Security ====
-// Add mobile viewport optimization
-document.documentElement.style.fontSize = window.innerWidth < 768 ? '14px' : '16px';
-window.addEventListener('resize', () => {
-  document.documentElement.style.fontSize = window.innerWidth < 768 ? '14px' : '16px';
-});
-
-// Load data on auth change
-function loadAllUserData() {
-  if (auth.currentUser) {
-    loadTeams();
-    loadWeightData();
-    loadNotificationSettings();
-  }
-}
-
-// Initialize
-onAuthStateChanged(auth, (user) => {
-  if (user) loadAllUserData();
-});
-
-};
-</script></body></html>
+window.getCutIQBFPData = ()=> bfpAssessments;
+window.getCutIQWeightLog = ()=> dailyWeightLog;
+window.getCutIQWaterLog = ()=> waterLog;
+</main></body></html>

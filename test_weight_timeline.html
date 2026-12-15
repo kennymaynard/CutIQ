@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+<head>
+  <title>Weight Timeline Test</title>
+  <style>
+    body { font-family: system-ui; margin: 20px; background: #101210; color: white; }
+    .test-result { padding: 10px; margin: 10px 0; border-radius: 4px; }
+    .pass { background: #0a5f0f; }
+    .fail { background: #5f0a0a; }
+    button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    #output { background: #222; padding: 10px; border-radius: 4px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Weight Timeline Functionality Test</h1>
+  <button onclick="testWeightFunctions()">Run Tests</button>
+  <button onclick="clearResults()">Clear Results</button>
+  <div id="output"></div>
+
+  <script type="module">
+    // Load the main page in an iframe to test its functions
+    const iframe = document.createElement('iframe');
+    iframe.src = 'public/index.html';
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+
+    window.testWeightFunctions = async function() {
+      const output = document.getElementById('output');
+      output.innerHTML = '';
+      
+      let log = (msg) => {
+        output.innerHTML += msg + '\n';
+      };
+      
+      let pass = (msg) => {
+        log('✓ PASS: ' + msg);
+        const div = document.createElement('div');
+        div.className = 'test-result pass';
+        div.textContent = '✓ ' + msg;
+        output.appendChild(div);
+      };
+      
+      let fail = (msg) => {
+        log('✗ FAIL: ' + msg);
+        const div = document.createElement('div');
+        div.className = 'test-result fail';
+        div.textContent = '✗ ' + msg;
+        output.appendChild(div);
+      };
+      
+      await new Promise(r => setTimeout(r, 2000));
+      
+      try {
+        const doc = iframe.contentDocument;
+        const win = iframe.contentWindow;
+        
+        // Test 1: Check if functions exist
+        if(typeof win.saveGoalWeight === 'function') {
+          pass('saveGoalWeight function exists');
+        } else {
+          fail('saveGoalWeight function NOT found');
+        }
+        
+        if(typeof win.generateWeightTimeline === 'function') {
+          pass('generateWealWeightTimeline function exists');
+        } else {
+          fail('generateWeightTimeline function NOT found');
+        }
+        
+        // Test 2: Check if elements exist
+        const elements = ['assessmentWeight', 'goalWeight', 'todayWeight', 'todayDate', 'scheduleBody'];
+        for(const id of elements) {
+          if(doc.getElementById(id)) {
+            pass(`Element ${id} exists`);
+          } else {
+            fail(`Element ${id} NOT found`);
+          }
+        }
+        
+        // Test 3: Try to set goal weight
+        const e = (id) => doc.getElementById(id);
+        e('assessmentWeight').value = '119.8';
+        e('goalWeight').value = '107';
+        
+        win.saveGoalWeight();
+        
+        const goalMsg = e('goalWeightMessage').textContent;
+        if(goalMsg.includes('✓')) {
+          pass('Goal weight saved successfully');
+        } else {
+          fail('Goal weight save failed: ' + goalMsg);
+        }
+        
+        // Test 4: Try to log weight
+        e('todayDate').value = new Date().toISOString().split('T')[0];
+        e('todayWeight').value = '118.5';
+        e('genderSelect').value = 'male';
+        
+        win.e('logTodayWeight').onclick();
+        
+        const logMsg = e('weightLogMessage').textContent;
+        if(logMsg.includes('✓')) {
+          pass('Weight logged successfully');
+        } else {
+          fail('Weight logging failed: ' + logMsg);
+        }
+        
+        // Test 5: Check if timeline was generated
+        const scheduleContainer = e('scheduleContainer');
+        if(!scheduleContainer.hidden) {
+          pass('Weight timeline schedule displayed');
+        } else {
+          fail('Weight timeline schedule NOT displayed');
+        }
+        
+      } catch(err) {
+        fail('Test error: ' + err.message);
+        console.error(err);
+      }
+    };
+    
+    window.clearResults = function() {
+      document.getElementById('output').innerHTML = '';
+    };
+  </script>
+</body>
+</html>
