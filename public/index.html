@@ -593,27 +593,27 @@
   
   // SKIN FOLD CALCULATIONS (Track Wrestling BFP Formula)
   function calculateBFP(gender, scapula, tricep, stomach) {
-    // BFP formula based on gender and three-point skin fold measurement (Jackson-Pollock)
+    // Track Wrestling specific Body Fat % formulas
     const genderLower = gender.toLowerCase();
     if (genderLower === 'male') {
-      // Male: Scapula + Tricep + Stomach
-      const sum = scapula + tricep + (stomach || 0);
-      // Simplified calculation for wrestling (Track Wrestling formula)
-      return Math.max(5, (0.29288 * sum) - (0.0005 * sum * sum) + 0.1957);
+      // Male: 3-site (Scapula + Tricep + Stomach)
+      const sum = scapula + tricep + stomach;
+      // Track Wrestling formula for males
+      return 1.37 * sum - 0.016 * (sum * sum) - 6.4;
     } else {
-      // Female: Scapula + Tricep
+      // Female: 2-site (Scapula + Tricep)
       const sum = scapula + tricep;
-      return Math.max(8, (0.29669 * sum) - (0.00043 * sum * sum) + 1.4072);
+      // Track Wrestling formula for females: 1.35×Σ − 0.012×(Σ²) − 3.4
+      return 1.35 * sum - 0.012 * (sum * sum) - 3.4;
     }
   }
   
   function calculateMinimumWrestlingWeight(assessmentWeight, bfp) {
-    // Track Wrestling formula: 
-    // Lean Body Mass = Weight × (1 - BFP%)
-    // Minimum Weight = Lean Body Mass / (1 - minimum safe BFP%)
-    // Minimum safe BFP for wrestlers = 7%
+    // Track Wrestling formula:
+    // LBM = Weight × (1 - BFP%)
+    // Minimum Weight = LBM / 0.88 (maintaining 12% minimum body fat)
     const lbm = assessmentWeight * (1 - bfp / 100);
-    const minimumWeight = lbm / (1 - 0.07);
+    const minimumWeight = lbm / 0.88;
     return minimumWeight;
   }
   
