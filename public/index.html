@@ -240,22 +240,23 @@
       <button id="logWaterBtn">Save Water</button>
       
       <h3 style="margin-top: 24px;">Weight Timeline</h3>
-      <p style="font-size: 12px; color: #999;">Track Wrestling BFP uses Jackson-Pollock 3-site skin fold formula based on assessment measurements</p>
+      <div style="font-size: 12px; color: #999; margin-bottom: 10px;">
+        <div>Weight Loss per Week: <span id="lossPerWeekDisplay">0</span> lbs</div>
+        <div>Target Date: <span id="targetWeightDateDisplay">-</span></div>
+      </div>
       <div style="overflow-x: auto;">
         <table>
           <thead>
             <tr>
               <th>Date</th>
-              <th>Projected Weight</th>
+              <th>Day</th>
+              <th>Eligible Weight</th>
               <th>Weight Class</th>
-              <th>Assessment BFP%</th>
               <th>Actual Weight</th>
-              <th>Actual Skin Folds</th>
-              <th>Actual BFP%</th>
             </tr>
           </thead>
           <tbody id="weightTimeline">
-            <tr><td colspan="7" style="text-align: center; color: #999;">No data yet</td></tr>
+            <tr><td colspan="5" style="text-align: center; color: #999;">No data yet</td></tr>
           </tbody>
         </table>
       </div>
@@ -641,16 +642,10 @@
     const daysNeeded = (assessment - goal) / (lossPerDay || 1);
     const targetDate = new Date(start);
     targetDate.setDate(targetDate.getDate() + Math.ceil(daysNeeded));
-    e('targetDateDisplay').textContent = targetDate.toLocaleDateString('en-US');
     
-    // Get assessment skin folds (use these for all BFP calculations - Track Wrestling method)
-    const skinFoldsData = userProfile.skinFolds || {};
-    const assessmentScapula = skinFoldsData.scapula || 0;
-    const assessmentTricep = skinFoldsData.tricep || 0;
-    const assessmentStomach = skinFoldsData.stomach || 0;
-    
-    // Calculate assessment BFP (stays constant throughout timeline)
-    const assessmentBFP = calculateBFP(userProfile.gender, assessmentScapula, assessmentTricep, assessmentStomach);
+    // Display info
+    e('lossPerWeekDisplay').textContent = lossPerWeek.toFixed(2);
+    e('targetWeightDateDisplay').textContent = targetDate.toLocaleDateString('en-US');
     
     const rows = [];
     for (let i = 0; i <= 60; i++) {
@@ -661,21 +656,36 @@
       const weightClass = getWeightClass(projected);
       const dateKey = d.toISOString().split('T')[0];
       
-      // Row with projected weight and constant assessment BFP
+      // Day label
+      let dayLabel = '';
+      if (i === 0) {
+        dayLabel = 'Initial Assessment';
+      } else {
+        dayLabel = `Day ${i}`;
+      }
+      
+      // Row with projected weight and actual weight columns
       const row = `<tr>
         <td>${dateStr}</td>
-        <td style="color: #999;">${projected.toFixed(1)}</td>
+        <td>${dayLabel}</td>
+        <td>${projected.toFixed(2)}</td>
         <td>${weightClass}</td>
-        <td style="color: #999;">${assessmentBFP.toFixed(1)}%</td>
-        <td class="actualWeight" data-date="${dateKey}">-</td>
-        <td class="actualSkinFolds" data-date="${dateKey}">-</td>
-        <td class="actualBFP" data-date="${dateKey}">-</td>
+        <td class="actualWeight" data-date="${dateKey}" style="color: #999;">-</td>
       </tr>`;
       rows.push(row);
+      
+      // Add milestone rows at key points
+      if (i === 7) {
+        rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">1 lbs consecutive day allowance</td></tr>`);
+      } else if (i === 21) {
+        rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">2 lbs growth allowance</td></tr>`);
+      } else if (i === 58) {
+        rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">Scratch weight deadline</td></tr>`);
+      }
     }
     tbody.innerHTML = rows.join('');
     
-    // Load actual weights and BFP from Firestore
+    // Load actual weights from Firestore
     loadActualWeights();
   }
   
@@ -689,55 +699,16 @@
       const weightSnap = await getDocs(weightLogsRef);
       
       const weights = {};
-      const skinFolds = {};
       
       weightSnap.forEach(doc => {
         weights[doc.id] = doc.data().weight;
       });
       
-      // Get all skin fold logs (if they exist)
-      const skinFoldLogsRef = collection(db, 'athletes', user.uid, 'skinFoldLog');
-      const skinFoldSnap = await getDocs(skinFoldLogsRef);
-      
-      skinFoldSnap.forEach(doc => {
-        skinFolds[doc.id] = doc.data();
-      });
-      
-      // Update timeline with actual weights and BFP
+      // Update timeline with actual weights
       document.querySelectorAll('tr .actualWeight').forEach(cell => {
         const dateKey = cell.dataset.date;
         if (weights[dateKey]) {
-          cell.textContent = weights[dateKey].toFixed(1);
-          cell.style.color = '#b7ff25';
-          cell.style.fontWeight = 'bold';
-        }
-      });
-      
-      // Update skin folds and BFP columns with calculated values
-      document.querySelectorAll('tr .actualSkinFolds').forEach(cell => {
-        const dateKey = cell.dataset.date;
-        if (skinFolds[dateKey]) {
-          const sf = skinFolds[dateKey];
-          let sfDisplay = '';
-          const genderLower = (userProfile.gender || '').toLowerCase();
-          if (genderLower === 'male') {
-            sfDisplay = `S:${sf.scapula || 0} T:${sf.tricep || 0} St:${sf.stomach || 0}`;
-          } else {
-            sfDisplay = `S:${sf.scapula || 0} T:${sf.tricep || 0}`;
-          }
-          cell.textContent = sfDisplay;
-          cell.style.color = '#b7ff25';
-          cell.style.fontWeight = 'bold';
-          cell.style.fontSize = '0.9em';
-        }
-      });
-      
-      document.querySelectorAll('tr .actualBFP').forEach(cell => {
-        const dateKey = cell.dataset.date;
-        if (skinFolds[dateKey]) {
-          const sf = skinFolds[dateKey];
-          const bfp = calculateBFP(userProfile.gender, sf.scapula || 0, sf.tricep || 0, sf.stomach || 0);
-          cell.textContent = bfp.toFixed(1) + '%';
+          cell.textContent = weights[dateKey].toFixed(2);
           cell.style.color = '#b7ff25';
           cell.style.fontWeight = 'bold';
         }
