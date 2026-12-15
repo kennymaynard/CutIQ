@@ -870,31 +870,6 @@
     }
   };
   
-  // LOG FOOD
-  let totalCals = 0;
-  e('logFoodBtn').onclick = () => {
-    const name = e('foodName').value.trim();
-    const cal = parseFloat(e('foodCalories').value);
-    const pro = parseFloat(e('foodProtein').value);
-    
-    if (!name || !cal) return;
-    
-    const tbody = e('foodLog');
-    if (tbody.firstChild.cells && tbody.firstChild.cells[0].textContent === 'No foods logged') {
-      tbody.innerHTML = '';
-    }
-    
-    const row = tbody.insertRow();
-    row.innerHTML = `<td>${name}</td><td>${cal}</td><td>${pro || 0}</td>`;
-    
-    totalCals += cal;
-    e('totalCalories').textContent = totalCals;
-    
-    e('foodName').value = '';
-    e('foodCalories').value = '';
-    e('foodProtein').value = '';
-  };
-  
   // QUICK LOG (Daily weight, water, time)
   e('quickLogBtn').onclick = async () => {
     const weight = parseFloat(e('quickLogWeightInput').value);
@@ -1029,13 +1004,18 @@
   }
   
   async function generateWeeklyPlan() {
+    console.log('generateWeeklyPlan called');
     try {
       if (!userProfile) {
+        console.log('No userProfile');
         alert('Please complete your profile first');
         return;
       }
       
+      console.log('Getting calorie target');
       const target = updateCalorieTarget();
+      console.log('Target:', target);
+      
       if (!target) {
         alert('Unable to calculate calorie target');
         return;
@@ -1045,6 +1025,7 @@
       const deficitAmount = Math.round(target * (deficit / 100));
       const dailyTarget = target - deficitAmount;
       
+      console.log('Creating meal plan with daily target:', dailyTarget);
       const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
       const plan = {};
       
@@ -1056,6 +1037,8 @@
           snack: getRandomMeal('snacks')
         };
       });
+      
+      console.log('Plan created:', plan);
       
       // Store in component state
       window.currentMealPlan = plan;
@@ -1077,6 +1060,7 @@
         console.log('Firestore save skipped, using local state');
       }
       
+      console.log('Displaying meal plan');
       displayMealPlan(plan, dailyTarget);
     } catch (err) {
       console.error('Error generating meal plan:', err);
@@ -1085,7 +1069,13 @@
   }
   
   function displayMealPlan(plan, dailyTarget) {
+    console.log('displayMealPlan called with:', plan, dailyTarget);
     const container = e('weeklyMeals');
+    if (!container) {
+      console.error('weeklyMeals container not found!');
+      return;
+    }
+    console.log('Container found, clearing');
     container.innerHTML = '';
     
     let html = '';
@@ -1122,6 +1112,7 @@
       `;
     }
     
+    console.log('Generated HTML, setting innerHTML');
     container.innerHTML = html;
     
     // Add event listeners to meal inputs
@@ -1133,8 +1124,10 @@
       };
     });
     
+    console.log('Setting display containers');
     e('mealPlanContainer').style.display = 'block';
     e('noMealPlan').style.display = 'none';
+    console.log('displayMealPlan complete');
   }
   
   async function saveMealPlan() {
