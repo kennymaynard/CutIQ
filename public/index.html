@@ -765,6 +765,11 @@
     // Hide coach edit section by default (unless coach is viewing athlete)
     if (!coachMode) {
       e('coachSkinFoldEditSection').hidden = true;
+      // Disable inputs for extra security
+      e('coachScapulaInput').disabled = true;
+      e('coachTricepInput').disabled = true;
+      e('coachStomachInput').disabled = true;
+      e('coachSaveSkinFoldBtn').disabled = true;
     }
     
     // Timeline
@@ -1771,12 +1776,25 @@
           const editSection = e('coachSkinFoldEditSection');
           editSection.hidden = false;
           
+          // Enable inputs for coach
+          e('coachScapulaInput').disabled = false;
+          e('coachTricepInput').disabled = false;
+          e('coachStomachInput').disabled = false;
+          e('coachSaveSkinFoldBtn').disabled = false;
+          
           // Populate current values
           if (userProfile.skinFolds) {
             e('coachScapulaInput').value = userProfile.skinFolds.scapula || '';
             e('coachTricepInput').value = userProfile.skinFolds.tricep || '';
             e('coachStomachInput').value = userProfile.skinFolds.stomach || '';
           }
+        } else {
+          // Make sure athlete doesn't see edit section
+          e('coachSkinFoldEditSection').hidden = true;
+          e('coachScapulaInput').disabled = true;
+          e('coachTricepInput').disabled = true;
+          e('coachStomachInput').disabled = true;
+          e('coachSaveSkinFoldBtn').disabled = true;
         }
         
         const profileBtn = document.querySelector('[data-page="profile"]');
