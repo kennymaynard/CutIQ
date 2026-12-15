@@ -705,17 +705,23 @@
     e('targetWeightDateDisplay').textContent = targetDate.toLocaleDateString('en-US');
     
     const rows = [];
+    let currentReferenceWeight = assessment;
+    let currentReferenceDay = 0;
+    
     for (let i = 0; i <= 85; i++) {
       const d = new Date(start);
       d.setDate(d.getDate() + i);
-      const projected = assessment - (lossPerDay * i);
+      const dateKey = d.toISOString().split('T')[0];
+      
+      // Calculate projected weight from current reference point
+      const daysSinceReference = i - currentReferenceDay;
+      const projected = currentReferenceWeight - (lossPerDay * daysSinceReference);
       
       // Stop at minimum weight
       const displayWeight = projected < goal ? goal : projected;
       
       const dateStr = d.toLocaleDateString('en-US');
       const weightClass = getWeightClass(displayWeight);
-      const dateKey = d.toISOString().split('T')[0];
       
       // Day label
       let dayLabel = '';
@@ -769,33 +775,105 @@
         weights[doc.id] = doc.data().weight;
       });
       
-      // Update timeline with actual weights
-      document.querySelectorAll('tr .actualWeight').forEach(cell => {
-        const dateKey = cell.dataset.date;
-        if (weights[dateKey]) {
-          cell.textContent = weights[dateKey].toFixed(2);
-          cell.style.color = '#b7ff25';
-          cell.style.fontWeight = 'bold';
+      // Update timeline with actual weights and recalculate if needed
+      const tbody = e('weightTimeline');
+      const rows = tbody.querySelectorAll('tr');
+      let needsRecalculation = false;
+      let recalculationIndex = -1;
+      let recalculationWeight = null;
+      
+      rows.forEach((row, index) => {
+        const actualWeightCell = row.querySelector('.actualWeight');
+        if (actualWeightCell) {
+          const dateKey = actualWeightCell.dataset.date;
+          if (weights[dateKey]) {
+            const actualWeight = weights[dateKey];
+            actualWeightCell.textContent = actualWeight.toFixed(2);
+            actualWeightCell.style.color = '#b7ff25';
+            actualWeightCell.style.fontWeight = 'bold';
+            
+            // Check if actual weight exceeds projected weight
+            const projectedWeightCell = row.querySelector('td:nth-child(3)');
+            const projectedWeight = parseFloat(projectedWeightCell.textContent);
+            
+            if (actualWeight > projectedWeight && !needsRecalculation) {
+              needsRecalculation = true;
+              recalculationIndex = index;
+              recalculationWeight = actualWeight;
+            }
+          }
         }
       });
+      
+      // If actual weight exceeded projected, regenerate timeline with new reference point
+      if (needsRecalculation) {
+        regenerateTimelineWithRecalculation(recalculationIndex, recalculationWeight);
+      }
     } catch (err) {
       console.log('Error loading actual weights:', err);
     }
   }
   
+  function regenerateTimelineWithRecalculation(rowIndex, newReferenceWeight) {
+    const tbody = e('weightTimeline');
+    const goal = userProfile.goalWeight;
+    
+    // Calculate new loss per day based on reference weight
+    const lossPerWeek = newReferenceWeight * 0.015;
+    const lossPerDay = lossPerWeek / 7;
+    
+    // Get the reference date from the row that triggered recalculation
+    const rows = tbody.querySelectorAll('tr');
+    let referenceDay = 0;
+    if (rowIndex < rows.length) {
+      const rowText = rows[rowIndex].textContent;
+      // Extract day number from "Day X" or use 0 for initial assessment
+      const dayMatch = rowText.match(/Day (\d+)/);
+      referenceDay = dayMatch ? parseInt(dayMatch[1]) : 0;
+    }
+    
+    // Regenerate all rows after the reference point
+    for (let i = referenceDay; i <= 85; i++) {
+      const start = new Date();
+      if (userProfile.assessmentDate) {
+        const dateStr = userProfile.assessmentDate;
+        start = new Date(dateStr + 'T00:00:00');
+      }
+      
+      const d = new Date(start);
+      d.setDate(d.getDate() + i);
+      
+      // Calculate projected from new reference weight
+      const daysSinceReference = i - referenceDay;
+      const projected = newReferenceWeight - (lossPerDay * daysSinceReference);
+      const displayWeight = projected < goal ? goal : projected;
+      
+      // Find and update the corresponding row
+      if (i < rows.length) {
+        const row = rows[i];
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 4) {
+          cells[2].textContent = displayWeight.toFixed(2);
+          cells[3].textContent = getWeightClass(displayWeight);
+        }
+      }
+    }
+  }
+  
   function getWeightClass(weight) {
-    if (weight >= 220) return '220';
-    if (weight >= 182) return '182';
-    if (weight >= 170) return '170';
-    if (weight >= 160) return '160';
-    if (weight >= 152) return '152';
-    if (weight >= 145) return '145';
-    if (weight >= 138) return '138';
-    if (weight >= 132) return '132';
-    if (weight >= 126) return '126';
-    if (weight >= 120) return '120';
-    if (weight >= 113) return '113';
-    if (weight >= 106) return '106';
+    // Round up to nearest weight, then find the class
+    const rounded = Math.ceil(weight);
+    
+    if (rounded >= 182) return '182';
+    if (rounded >= 170) return '170';
+    if (rounded >= 160) return '160';
+    if (rounded >= 152) return '152';
+    if (rounded >= 145) return '145';
+    if (rounded >= 138) return '138';
+    if (rounded >= 132) return '132';
+    if (rounded >= 126) return '126';
+    if (rounded >= 120) return '120';
+    if (rounded >= 113) return '113';
     return '106';
   }
   
