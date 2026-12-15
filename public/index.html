@@ -286,6 +286,11 @@
         <button id="savePlanBtn" style="width: 100%; background: #666;">Save Changes</button>
       </div>
       
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
+        <button id="printPlanBtn" style="width: 100%; background: #333; display: none;">📋 Print Plan</button>
+        <button id="filterMealsBtn" style="width: 100%; background: #333; display: none;">⚙️ Meal Filters</button>
+      </div>
+      
       <div id="mealPlanContainer" style="display: none;">
         <h3>Weekly Meals</h3>
         <div id="weeklyMeals" style="display: grid; gap: 16px;">
@@ -1083,31 +1088,58 @@
       const meals = plan[day];
       const totalCals = meals.breakfast.cals + meals.lunch.cals + meals.dinner.cals + meals.snack.cals;
       const totalProtein = meals.breakfast.protein + meals.lunch.protein + meals.dinner.protein + meals.snack.protein;
+      const totalCarbs = meals.breakfast.carbs + meals.lunch.carbs + meals.dinner.carbs + meals.snack.carbs;
+      const totalFat = meals.breakfast.fat + meals.lunch.fat + meals.dinner.fat + meals.snack.fat;
       
       html += `
         <div class="card" style="border: 1px solid #555; border-left: 4px solid #b7ff25;">
-          <h4 style="margin: 0 0 12px 0; color: #b7ff25;">${day}</h4>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h4 style="margin: 0; color: #b7ff25;">${day}</h4>
+            <button class="regenerateDayBtn" data-day="${day}" style="padding: 4px 8px; font-size: 12px; background: #333; border: 1px solid #666;">🔄 Regenerate</button>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
               <strong>Breakfast:</strong>
-              <input type="text" value="${meals.breakfast.name}" class="mealInput" data-day="${day}" data-meal="breakfast" style="font-size: 14px; padding: 8px;">
+              <input type="text" value="${meals.breakfast.name}" class="mealInput" data-day="${day}" data-meal="breakfast" style="font-size: 14px; padding: 8px; width: 100%;">
+              <small style="color: #999;">${meals.breakfast.cals} cal | P:${meals.breakfast.protein}g C:${meals.breakfast.carbs}g F:${meals.breakfast.fat}g</small>
             </div>
+            <button class="swapMealBtn" data-day="${day}" data-meal="breakfast" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
               <strong>Lunch:</strong>
-              <input type="text" value="${meals.lunch.name}" class="mealInput" data-day="${day}" data-meal="lunch" style="font-size: 14px; padding: 8px;">
+              <input type="text" value="${meals.lunch.name}" class="mealInput" data-day="${day}" data-meal="lunch" style="font-size: 14px; padding: 8px; width: 100%;">
+              <small style="color: #999;">${meals.lunch.cals} cal | P:${meals.lunch.protein}g C:${meals.lunch.carbs}g F:${meals.lunch.fat}g</small>
             </div>
+            <button class="swapMealBtn" data-day="${day}" data-meal="lunch" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
               <strong>Dinner:</strong>
-              <input type="text" value="${meals.dinner.name}" class="mealInput" data-day="${day}" data-meal="dinner" style="font-size: 14px; padding: 8px;">
+              <input type="text" value="${meals.dinner.name}" class="mealInput" data-day="${day}" data-meal="dinner" style="font-size: 14px; padding: 8px; width: 100%;">
+              <small style="color: #999;">${meals.dinner.cals} cal | P:${meals.dinner.protein}g C:${meals.dinner.carbs}g F:${meals.dinner.fat}g</small>
             </div>
+            <button class="swapMealBtn" data-day="${day}" data-meal="dinner" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
               <strong>Snack:</strong>
-              <input type="text" value="${meals.snack.name}" class="mealInput" data-day="${day}" data-meal="snack" style="font-size: 14px; padding: 8px;">
+              <input type="text" value="${meals.snack.name}" class="mealInput" data-day="${day}" data-meal="snack" style="font-size: 14px; padding: 8px; width: 100%;">
+              <small style="color: #999;">${meals.snack.cals} cal | P:${meals.snack.protein}g C:${meals.snack.carbs}g F:${meals.snack.fat}g</small>
             </div>
+            <button class="swapMealBtn" data-day="${day}" data-meal="snack" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
           </div>
-          <p style="margin: 8px 0; color: #b7ff25; font-weight: bold;">
-            Total: ${totalCals} cal | Protein: ${totalProtein}g | Target: ${dailyTarget} cal
-          </p>
+          
+          <div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 12px;">
+            <p style="margin: 0; color: #b7ff25; font-weight: bold; font-size: 14px;">
+              Daily Total: ${totalCals} / ${dailyTarget} cal
+            </p>
+            <small style="color: #999;">Protein: ${totalProtein}g | Carbs: ${totalCarbs}g | Fat: ${totalFat}g</small>
+          </div>
         </div>
       `;
     }
@@ -1124,10 +1156,70 @@
       };
     });
     
+    // Add swap meal button handlers
+    document.querySelectorAll('.swapMealBtn').forEach(btn => {
+      btn.onclick = (evt) => {
+        evt.preventDefault();
+        const day = btn.dataset.day;
+        const mealType = btn.dataset.meal;
+        swapMeal(day, mealType);
+      };
+    });
+    
+    // Add regenerate day button handlers
+    document.querySelectorAll('.regenerateDayBtn').forEach(btn => {
+      btn.onclick = (evt) => {
+        evt.preventDefault();
+        const day = btn.dataset.day;
+        regenerateDay(day);
+      };
+    });
+    
     console.log('Setting display containers');
     e('mealPlanContainer').style.display = 'block';
     e('noMealPlan').style.display = 'none';
     console.log('displayMealPlan complete');
+  }
+  
+  function swapMeal(day, mealType) {
+    const meals = mealDatabase[mealType + 's'];
+    const currentMeal = window.currentMealPlan[day][mealType];
+    
+    // Find next meal that's not the current one
+    let nextMeal = currentMeal;
+    let attempts = 0;
+    while (nextMeal === currentMeal && attempts < 20) {
+      nextMeal = meals[Math.floor(Math.random() * meals.length)];
+      attempts++;
+    }
+    
+    window.currentMealPlan[day][mealType] = nextMeal;
+    
+    // Regenerate display
+    const target = updateCalorieTarget();
+    const deficit = e('deficitSlider').value;
+    const deficitAmount = Math.round(target * (deficit / 100));
+    const dailyTarget = target - deficitAmount;
+    displayMealPlan(window.currentMealPlan, dailyTarget);
+  }
+  
+  function regenerateDay(day) {
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    if (!days.includes(day)) return;
+    
+    window.currentMealPlan[day] = {
+      breakfast: getRandomMeal('breakfasts'),
+      lunch: getRandomMeal('lunches'),
+      dinner: getRandomMeal('dinners'),
+      snack: getRandomMeal('snacks')
+    };
+    
+    // Regenerate display
+    const target = updateCalorieTarget();
+    const deficit = e('deficitSlider').value;
+    const deficitAmount = Math.round(target * (deficit / 100));
+    const dailyTarget = target - deficitAmount;
+    displayMealPlan(window.currentMealPlan, dailyTarget);
   }
   
   async function saveMealPlan() {
@@ -1184,6 +1276,45 @@
     }
   }
   
+  function printMealPlan() {
+    if (!window.currentMealPlan) {
+      alert('No meal plan to print');
+      return;
+    }
+    
+    let printContent = 'WEEKLY MEAL PLAN\n';
+    printContent += '================\n\n';
+    
+    for (const day in window.currentMealPlan) {
+      const meals = window.currentMealPlan[day];
+      const totalCals = meals.breakfast.cals + meals.lunch.cals + meals.dinner.cals + meals.snack.cals;
+      const totalProtein = meals.breakfast.protein + meals.lunch.protein + meals.dinner.protein + meals.snack.protein;
+      
+      printContent += `${day.toUpperCase()}\n`;
+      printContent += `Breakfast: ${meals.breakfast.name} (${meals.breakfast.cals} cal)\n`;
+      printContent += `Lunch: ${meals.lunch.name} (${meals.lunch.cals} cal)\n`;
+      printContent += `Dinner: ${meals.dinner.name} (${meals.dinner.cals} cal)\n`;
+      printContent += `Snack: ${meals.snack.name} (${meals.snack.cals} cal)\n`;
+      printContent += `Total: ${totalCals} cal | Protein: ${totalProtein}g\n\n`;
+    }
+    
+    const printWindow = window.open('', '', 'height=600,width=800');
+    printWindow.document.write('<pre>' + printContent + '</pre>');
+    printWindow.document.close();
+    printWindow.print();
+  }
+  
+  function showMealFilters() {
+    const filters = prompt('Filter meals by:\n1 = Low Calorie (<400)\n2 = High Protein (>25g)\n3 = High Carb (>50g)\n4 = Clear filters\n\nEnter number:', '0');
+    
+    if (!filters || filters === '0' || filters === '4') {
+      alert('Filters cleared');
+      return;
+    }
+    
+    alert('Meal filter: ' + (filters === '1' ? 'Low Calorie' : filters === '2' ? 'High Protein' : 'High Carb') + '\nThis feature coming soon!');
+  }
+  
   // Setup meal planner buttons
   if (e('generatePlanBtn')) {
     e('generatePlanBtn').onclick = async (evt) => {
@@ -1191,6 +1322,9 @@
       evt.stopPropagation();
       try {
         await generateWeeklyPlan();
+        // Show additional buttons after plan is generated
+        e('printPlanBtn').style.display = 'block';
+        e('filterMealsBtn').style.display = 'block';
       } catch (err) {
         console.error('Button click error:', err);
         alert('Error: ' + err.message);
@@ -1208,6 +1342,20 @@
         console.error('Button click error:', err);
         alert('Error: ' + err.message);
       }
+    };
+  }
+  
+  if (e('printPlanBtn')) {
+    e('printPlanBtn').onclick = (evt) => {
+      evt.preventDefault();
+      printMealPlan();
+    };
+  }
+  
+  if (e('filterMealsBtn')) {
+    e('filterMealsBtn').onclick = (evt) => {
+      evt.preventDefault();
+      showMealFilters();
     };
   }
 </script>
