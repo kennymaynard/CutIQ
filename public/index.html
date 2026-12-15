@@ -135,6 +135,7 @@
     <button data-page="weight" data-active="false">Weight Calendar</button>
     <button data-page="meals" data-active="false">Meal Planner</button>
     <button data-page="energy" data-active="false">Quick Energy</button>
+    <button data-page="coach" data-active="false">Coach</button>
   </div>
   
   <!-- QUICK DAILY LOG (Always visible) -->
@@ -187,27 +188,6 @@
       <div class="card">
         <p style="margin: 0;">Dislikes: <strong id="profileDislikes">-</strong></p>
       </div>
-    </section>
-    
-    <!-- COACH MANAGEMENT SECTION -->
-    <section id="coachSection" style="display: none;">
-      <h3 style="margin-top: 24px;">Coach Dashboard</h3>
-      <div style="margin-bottom: 20px;">
-        <label style="display: block; margin: 12px 0;">
-          <span style="font-size: 12px; color: #999;">Athlete Email</span>
-          <input id="addAthleteEmail" type="email" placeholder="athlete@example.com" style="width: 100%; padding: 8px; margin-top: 4px;">
-        </label>
-        <button id="addAthleteBtn" style="width: 100%; margin-top: 8px;">Add Athlete</button>
-      </div>
-      
-      <div style="margin-top: 20px;">
-        <h4>Your Athletes</h4>
-        <div id="athletesList" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      </div>
-    </section>
-    
-    <section>
-      <button id="toggleCoachModeBtn" style="width: 100%; margin-top: 16px; padding: 12px; background: #b7ff25; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Enable Coach Mode</button>
     </section>
   </div>
   
@@ -364,6 +344,28 @@
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Honey Water</h3>
           <p style="margin: 0; font-size: 12px;">1 min | ~200 cal | Emergency quick fuel</p>
         </div>
+      </div>
+    </section>
+  </div>
+  
+  <!-- COACH PAGE -->
+  <div id="coachPage" hidden>
+    <section>
+      <h2>Coach Dashboard</h2>
+      <p style="color: #999;">Manage your athletes and their weight loss plans</p>
+      
+      <div style="margin: 20px 0;">
+        <h3>Add Athlete</h3>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Athlete Email</span>
+          <input id="coachAddAthleteEmail" type="email" placeholder="athlete@example.com" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <button id="coachAddAthleteBtn" style="width: 100%; margin-top: 8px; padding: 10px; background: #b7ff25; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Add Athlete</button>
+      </div>
+      
+      <div style="margin-top: 30px;">
+        <h3>Your Athletes</h3>
+        <div id="coachAthletesList" style="display: flex; flex-direction: column; gap: 12px;"></div>
       </div>
     </section>
   </div>
@@ -1516,18 +1518,9 @@
   let coachMode = false;
   let managedAthletes = [];
   
-  e('toggleCoachModeBtn').onclick = async () => {
-    coachMode = !coachMode;
-    e('toggleCoachModeBtn').textContent = coachMode ? 'Disable Coach Mode' : 'Enable Coach Mode';
-    e('coachSection').style.display = coachMode ? 'block' : 'none';
-    
-    if (coachMode) {
-      await loadManagedAthletes();
-    }
-  };
-  
-  e('addAthleteBtn').onclick = async () => {
-    const email = e('addAthleteEmail').value.trim();
+  // Wire up new coach page buttons
+  e('coachAddAthleteBtn').onclick = async () => {
+    const email = e('coachAddAthleteEmail').value.trim();
     if (!email) {
       alert('Enter athlete email');
       return;
@@ -1537,24 +1530,20 @@
       const user = auth.currentUser;
       if (!user) return;
       
-      // Find athlete by email (you would need a user lookup collection for this)
-      // For now, we'll store a request to add athlete
       const coachesRef = collection(db, 'coaches');
       const coachDocRef = doc(coachesRef, user.uid);
       
-      // Get or create coach document
       const coachSnap = await getDoc(coachDocRef);
       let coachData = coachSnap.exists() ? coachSnap.data() : { managedAthletes: [] };
       
-      // Add athlete email to list
       if (!coachData.managedAthletes) coachData.managedAthletes = [];
       if (!coachData.managedAthletes.includes(email)) {
         coachData.managedAthletes.push(email);
         await setDoc(coachDocRef, coachData);
         
-        e('addAthleteEmail').value = '';
-        alert('Athlete email added! They will appear once they create an account.');
-        await loadManagedAthletes();
+        e('coachAddAthleteEmail').value = '';
+        alert('Athlete email added!');
+        await loadCoachAthletes();
       } else {
         alert('Athlete already added');
       }
@@ -1563,7 +1552,7 @@
     }
   };
   
-  async function loadManagedAthletes() {
+  async function loadCoachAthletes() {
     try {
       const user = auth.currentUser;
       if (!user) return;
@@ -1572,7 +1561,7 @@
       const coachSnap = await getDoc(coachDocRef);
       
       managedAthletes = [];
-      const athletesList = e('athletesList');
+      const athletesList = e('coachAthletesList');
       athletesList.innerHTML = '';
       
       if (!coachSnap.exists() || !coachSnap.data().managedAthletes) {
@@ -1582,7 +1571,6 @@
       
       const emails = coachSnap.data().managedAthletes || [];
       
-      // Query athletes collection for matching profiles
       const athletesRef = collection(db, 'athletes');
       const q = query(athletesRef, where('email', 'in', emails.length > 0 ? emails : ['']));
       
@@ -1596,19 +1584,18 @@
         console.log('Query error:', err);
       }
       
-      // Display athletes
       if (managedAthletes.length === 0) {
         athletesList.innerHTML = '<p style="color: #999; font-size: 12px;">Added athletes will appear here once they create accounts</p>';
       } else {
         managedAthletes.forEach(athlete => {
           const athleteCard = document.createElement('div');
-          athleteCard.style.cssText = 'padding: 8px; background: rgba(183,255,37,0.1); border-radius: 4px; display: flex; justify-content: space-between; align-items: center;';
+          athleteCard.style.cssText = 'padding: 12px; background: rgba(183,255,37,0.1); border-radius: 4px; display: flex; justify-content: space-between; align-items: center;';
           athleteCard.innerHTML = `
             <div>
               <strong>${athlete.name || 'Unknown'}</strong>
               <p style="margin: 2px 0; font-size: 12px; color: #999;">Weight: ${athlete.todayWeight || '-'} lbs | Goal: ${athlete.goalWeight || '-'} lbs</p>
             </div>
-            <button style="padding: 4px 8px; font-size: 11px;" onclick="switchToAthlete('${athlete.id}')">View</button>
+            <button style="padding: 6px 12px; font-size: 11px; background: #b7ff25; border: none; border-radius: 4px; cursor: pointer;" onclick="switchToAthleteProfile('${athlete.id}')">View</button>
           `;
           athletesList.appendChild(athleteCard);
         });
@@ -1618,13 +1605,12 @@
     }
   }
   
-  window.switchToAthlete = async (athleteId) => {
+  window.switchToAthleteProfile = async (athleteId) => {
     try {
       const athleteSnap = await getDoc(doc(db, 'athletes', athleteId));
       if (athleteSnap.exists()) {
         userProfile = athleteSnap.data();
         loadDashboard();
-        // Show dashboard
         const profileBtn = document.querySelector('[data-page="profile"]');
         if (profileBtn) profileBtn.click();
         alert('Switched to ' + userProfile.name);
@@ -1633,6 +1619,25 @@
       alert('Error: ' + err.message);
     }
   };
+  
+  // Load coach athletes when coach page is viewed
+  document.querySelectorAll('.nav button').forEach(btn => {
+    if (btn.dataset.page === 'coach') {
+      btn.onclick = () => {
+        const page = 'coach';
+        currentPage = page;
+        
+        document.querySelectorAll('[id$="Page"]').forEach(p => p.hidden = true);
+        document.querySelectorAll('.nav button').forEach(b => b.dataset.active = 'false');
+        
+        e(page + 'Page').hidden = false;
+        btn.dataset.active = 'true';
+        
+        // Load athletes when coach page is shown
+        loadCoachAthletes();
+      };
+    }
+  });
 </script>
 </body>
 </html>
