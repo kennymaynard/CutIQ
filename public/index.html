@@ -2061,7 +2061,11 @@
     else if (goal >= 113) target = 1700;
     else target = 1600;
     
-    e("deficitSlider").value=0; e("deficitSlider").disabled=true; e("deficitDisplay").textContent="No automatic calorie restriction";
+    const birth=new Date(userProfile.dob);const now=new Date();let age=now.getFullYear()-birth.getFullYear();if(now.getMonth()<birth.getMonth()||(now.getMonth()===birth.getMonth()&&now.getDate()<birth.getDate()))age--;
+    const adult=Number.isFinite(age)&&age>=18&&birth<=now;
+    e("deficitSlider").disabled=!adult;
+    if(!adult)e("deficitSlider").value=0;
+    e("deficitDisplay").textContent=adult?e("deficitSlider").value+"% illustrative deficit":"Youth: consult a sports dietitian for individualized fueling";
     e('calorieTarget').textContent = target + ' cal';
     updateCalorieDeficit();
     return target;
@@ -2070,7 +2074,7 @@
   function updateCalorieDeficit() {
     const targetText = e('calorieTarget').textContent;
     const target = parseInt(targetText);
-    const deficit = e('deficitSlider').value;
+    const deficit = e('deficitSlider').disabled ? 0 : e('deficitSlider').value;
     const deficitAmount = Math.round(target * (deficit / 100));
     const withDeficit = target - deficitAmount;
     e('calorieDeficitTarget').textContent = withDeficit + ' cal';
@@ -2429,8 +2433,8 @@
         const data = snap.data();
         window.currentMealPlan = data.plan;
         window.currentMealDailyTarget = data.dailyTarget;
-        e('deficitSlider').value = data.deficit || 0;
-        e('deficitDisplay').textContent = (data.deficit || 0) + '% deficit';
+        e('deficitSlider').value = e('deficitSlider').disabled ? 0 : (data.deficit || 0);
+        e('deficitDisplay').textContent = e('deficitSlider').disabled ? "Youth: consult a sports dietitian for individualized fueling" : e('deficitSlider').value + "% illustrative deficit";
         updateCalorieDeficit();
         displayMealPlan(data.plan, data.dailyTarget);
         await addIngredientsFromMealPlan();
