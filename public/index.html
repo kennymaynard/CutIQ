@@ -394,6 +394,34 @@
       <div id="noMealPlan" style="text-align: center; padding: 32px; color: #999;">
         <p>No meal plan yet. Click "Generate Weekly Plan" to create one.</p>
       </div>
+
+      <section aria-labelledby="usdaFoodSearchHeading" style="margin-top: 24px;">
+        <h3 id="usdaFoodSearchHeading">USDA FoodData Central</h3>
+        <p>Look up Foundation and SR Legacy foods. Nutrition values are per 100 g. Select an amount to add the food’s nutrition to a meal-plan slot.</p>
+        <form id="usdaSearchForm">
+          <label for="usdaSearchInput">Search foods</label>
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;">
+            <input id="usdaSearchInput" type="search" maxlength="80" autocomplete="off" placeholder="e.g., rolled oats" required>
+            <button id="usdaSearchButton" type="submit" style="margin: 8px 0;">Search</button>
+          </div>
+        </form>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <label for="usdaPlanDay">Add to day
+            <select id="usdaPlanDay">
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+            </select>
+          </label>
+          <label for="usdaPlanMeal">Add to meal
+            <select id="usdaPlanMeal">
+              <option value="breakfast">Breakfast</option><option value="lunch">Lunch</option>
+              <option value="dinner">Dinner</option><option value="snack">Snack</option>
+            </select>
+          </label>
+        </div>
+        <p id="usdaSearchStatus" role="status" aria-live="polite"></p>
+        <div id="usdaSearchResults"></div>
+      </section>
     </section>
   </div>
   
@@ -609,6 +637,7 @@
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
   import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
   
   const app = initializeApp({
     apiKey: "AIzaSyA0lOlKLAE2Es39BTbvmLaHHSei6opb2ak",
@@ -621,6 +650,7 @@
   
   const auth = getAuth(app);
   const db = getFirestore(app);
+  const searchUsdaFoods = httpsCallable(getFunctions(app, 'us-central1'), 'searchUsdaFoods');
   const e = id => document.getElementById(id);
   
   let userProfile = null;
@@ -2148,6 +2178,16 @@
     }
   }
   
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+  }
+
   function displayMealPlan(plan, dailyTarget) {
     console.log('displayMealPlan called with:', plan, dailyTarget);
     const container = e('weeklyMeals');
@@ -2169,18 +2209,18 @@
       html += `
         <div class="card" style="border: 1px solid #555; border-left: 4px solid #b7ff25;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <h4 style="margin: 0; color: #b7ff25;">${day}</h4>
+            <h4 style="margin: 0; color: #b7ff25;">${escapeHtml(day)}</h4>
             <button class="regenerateDayBtn" data-day="${day}" style="padding: 4px 8px; font-size: 12px; background: #333; border: 1px solid #666;">🔄 Regenerate</button>
           </div>
           
           <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
               <strong style="color: #b7ff25;">🍳 Breakfast</strong>
-              <input type="text" value="${meals.breakfast.name}" class="mealInput" data-day="${day}" data-meal="breakfast" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
+              <input type="text" value="${escapeHtml(meals.breakfast.name)}" class="mealInput" data-day="${day}" data-meal="breakfast" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
               <small style="color: #999;">💪 ${meals.breakfast.cals} cal | P:${meals.breakfast.protein}g | C:${meals.breakfast.carbs}g | F:${meals.breakfast.fat}g</small>
               ${meals.breakfast.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
                 <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
-                <small style="color: #ccc;">${Object.entries(meals.breakfast.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
+                <small style="color: #ccc;">${Object.entries(meals.breakfast.portions).map(([k, v]) => `<div>• ${escapeHtml(k)}: <strong>${escapeHtml(v)}</strong></div>`).join('')}</small>
               </div>` : ''}
             </div>
             <button class="swapMealBtn" data-day="${day}" data-meal="breakfast" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
@@ -2189,11 +2229,11 @@
           <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
               <strong style="color: #b7ff25;">🍗 Lunch</strong>
-              <input type="text" value="${meals.lunch.name}" class="mealInput" data-day="${day}" data-meal="lunch" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
+              <input type="text" value="${escapeHtml(meals.lunch.name)}" class="mealInput" data-day="${day}" data-meal="lunch" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
               <small style="color: #999;">💪 ${meals.lunch.cals} cal | P:${meals.lunch.protein}g | C:${meals.lunch.carbs}g | F:${meals.lunch.fat}g</small>
               ${meals.lunch.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
                 <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
-                <small style="color: #ccc;">${Object.entries(meals.lunch.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
+                <small style="color: #ccc;">${Object.entries(meals.lunch.portions).map(([k, v]) => `<div>• ${escapeHtml(k)}: <strong>${escapeHtml(v)}</strong></div>`).join('')}</small>
               </div>` : ''}
             </div>
             <button class="swapMealBtn" data-day="${day}" data-meal="lunch" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
@@ -2202,11 +2242,11 @@
           <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
               <strong style="color: #b7ff25;">🍽️ Dinner</strong>
-              <input type="text" value="${meals.dinner.name}" class="mealInput" data-day="${day}" data-meal="dinner" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
+              <input type="text" value="${escapeHtml(meals.dinner.name)}" class="mealInput" data-day="${day}" data-meal="dinner" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
               <small style="color: #999;">💪 ${meals.dinner.cals} cal | P:${meals.dinner.protein}g | C:${meals.dinner.carbs}g | F:${meals.dinner.fat}g</small>
               ${meals.dinner.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
                 <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
-                <small style="color: #ccc;">${Object.entries(meals.dinner.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
+                <small style="color: #ccc;">${Object.entries(meals.dinner.portions).map(([k, v]) => `<div>• ${escapeHtml(k)}: <strong>${escapeHtml(v)}</strong></div>`).join('')}</small>
               </div>` : ''}
             </div>
             <button class="swapMealBtn" data-day="${day}" data-meal="dinner" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
@@ -2215,11 +2255,11 @@
           <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
               <strong style="color: #b7ff25;">🍎 Snack</strong>
-              <input type="text" value="${meals.snack.name}" class="mealInput" data-day="${day}" data-meal="snack" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
+              <input type="text" value="${escapeHtml(meals.snack.name)}" class="mealInput" data-day="${day}" data-meal="snack" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
               <small style="color: #999;">💪 ${meals.snack.cals} cal | P:${meals.snack.protein}g | C:${meals.snack.carbs}g | F:${meals.snack.fat}g</small>
               ${meals.snack.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
                 <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
-                <small style="color: #ccc;">${Object.entries(meals.snack.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
+                <small style="color: #ccc;">${Object.entries(meals.snack.portions).map(([k, v]) => `<div>• ${escapeHtml(k)}: <strong>${escapeHtml(v)}</strong></div>`).join('')}</small>
               </div>` : ''}
             </div>
             <button class="swapMealBtn" data-day="${day}" data-meal="snack" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
@@ -2411,6 +2451,123 @@
     
     alert('Meal filter: ' + (filters === '1' ? 'Low Calorie' : filters === '2' ? 'High Protein' : 'High Carb') + '\nThis feature coming soon!');
   }
+
+  function renderUsdaFood(food) {
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    const heading = document.createElement('h4');
+    heading.textContent = food.description;
+    card.append(heading);
+
+    const labels = [
+      ['calories', 'Calories'],
+      ['protein', 'Protein'],
+      ['carbs', 'Carbs'],
+      ['fat', 'Fat']
+    ];
+    const completeNutrition = labels.every(([key]) => Number.isFinite(food.nutrients[key]));
+    const nutrition = document.createElement('p');
+    nutrition.textContent = `Per 100 g: ${labels.map(([key, label]) => {
+      const value = food.nutrients[key];
+      return `${label} ${Number.isFinite(value) ? `${Number(value.toFixed(1))}${key === 'calories' ? ' kcal' : ' g'}` : '—'}`;
+    }).join(' | ')}`;
+    card.append(nutrition);
+
+    const source = document.createElement('small');
+    source.textContent = `USDA FoodData Central · ${food.dataType} · FDC ID ${food.fdcId}`;
+    card.append(source);
+
+    const controls = document.createElement('div');
+    controls.style.cssText = 'display: grid; grid-template-columns: minmax(100px, 1fr) auto; gap: 8px; align-items: center; margin-top: 8px;';
+    const amountLabel = document.createElement('label');
+    amountLabel.textContent = 'Amount (g)';
+    const amountInput = document.createElement('input');
+    amountInput.type = 'number';
+    amountInput.min = '1';
+    amountInput.max = '2000';
+    amountInput.step = '1';
+    amountInput.value = '100';
+    amountInput.setAttribute('aria-label', `Amount in grams for ${food.description}`);
+    amountLabel.append(amountInput);
+    controls.append(amountLabel);
+
+    const addButton = document.createElement('button');
+    addButton.type = 'button';
+    addButton.textContent = 'Add to meal plan';
+    addButton.disabled = !completeNutrition;
+    addButton.title = completeNutrition ? '' : 'USDA did not provide all four nutrition values for this food.';
+    controls.append(addButton);
+    card.append(controls);
+
+    addButton.onclick = () => {
+      const grams = Number(amountInput.value);
+      if (!Number.isFinite(grams) || grams < 1 || grams > 2000) {
+        e('usdaSearchStatus').textContent = 'Enter an amount between 1 and 2000 grams.';
+        amountInput.focus();
+        return;
+      }
+
+      const day = e('usdaPlanDay').value;
+      const mealType = e('usdaPlanMeal').value;
+      const meal = window.currentMealPlan?.[day]?.[mealType];
+      if (!meal) {
+        e('usdaSearchStatus').textContent = 'Generate or load a weekly meal plan before adding foods.';
+        return;
+      }
+
+      const amountFactor = grams / 100;
+      const roundToOneDecimal = value => Math.round(value * 10) / 10;
+      const updatedMeal = {
+        ...meal,
+        name: `${meal.name} + ${food.description} (${grams} g)`,
+        ingredients: [meal.ingredients, food.description].filter(Boolean).join(', '),
+        portions: { ...(meal.portions || {}), [food.description]: `${grams} g` },
+        cals: Math.round((Number(meal.cals) || 0) + food.nutrients.calories * amountFactor),
+        protein: roundToOneDecimal((Number(meal.protein) || 0) + food.nutrients.protein * amountFactor),
+        carbs: roundToOneDecimal((Number(meal.carbs) || 0) + food.nutrients.carbs * amountFactor),
+        fat: roundToOneDecimal((Number(meal.fat) || 0) + food.nutrients.fat * amountFactor)
+      };
+
+      window.currentMealPlan[day][mealType] = updatedMeal;
+      displayMealPlan(window.currentMealPlan, window.currentMealDailyTarget || updateCalorieTarget());
+      e('usdaSearchStatus').textContent = `Added ${food.description} (${grams} g) to ${day} ${mealType}. Click Save Changes to keep it.`;
+    };
+
+    return card;
+  }
+
+  e('usdaSearchForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const query = e('usdaSearchInput').value.trim();
+    if (query.length < 2) {
+      e('usdaSearchStatus').textContent = 'Enter at least 2 characters to search.';
+      return;
+    }
+
+    const button = e('usdaSearchButton');
+    button.disabled = true;
+    e('usdaSearchStatus').textContent = 'Searching USDA FoodData Central...';
+    e('usdaSearchResults').replaceChildren();
+
+    try {
+      const response = await searchUsdaFoods({ query });
+      const foods = response.data.foods;
+      if (!Array.isArray(foods) || foods.length === 0) {
+        e('usdaSearchStatus').textContent = 'No USDA foods matched that search.';
+        return;
+      }
+
+      const results = e('usdaSearchResults');
+      foods.forEach(food => results.append(renderUsdaFood(food)));
+      e('usdaSearchStatus').textContent = `${foods.length} USDA foods found. Nutrition is shown per 100 g.`;
+    } catch (error) {
+      console.error('USDA food search failed:', error);
+      e('usdaSearchStatus').textContent = error.message || 'Food search failed. Try again shortly.';
+    } finally {
+      button.disabled = false;
+    }
+  });
   
   // Setup meal planner buttons
   if (e('generatePlanBtn')) {
