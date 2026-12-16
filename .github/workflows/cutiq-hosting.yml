@@ -1,0 +1,35 @@
+name: CutIQ Hosting
+on:
+  push:
+    branches: [recovery-latest-cutiq]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cutiq-hosting
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CUTIQ_A8494 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check application JavaScript
+        run: |
+          python -c 'import re,pathlib; s=pathlib.Path("public/index.html").read_text(); scripts=re.findall(r"<script[^>]*>(.*?)</script>",s,re.S); assert scripts; pathlib.Path("/tmp/cutiq.mjs").write_text("\n".join(scripts))'
+          node --check /tmp/cutiq.mjs
+      - name: Check deployment credentials
+        run: |
+          if [ -z "$FIREBASE_CREDENTIALS" ]; then
+            echo "::error::Configure FIREBASE_SERVICE_ACCOUNT_CUTIQ_A8494 in repository Actions secrets."
+            exit 1
+          fi
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CUTIQ_A8494 }}
+          projectId: cutiq-a8494
+          channelId: live
