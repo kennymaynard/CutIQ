@@ -246,9 +246,9 @@
         <p style="color: #999; font-size: 14px; margin-bottom: 12px;">If your coach gave you a join code, enter it here to connect with them.</p>
         <div style="display: flex; gap: 8px;">
           <input id="joinCoachCode" type="text" placeholder="Enter coach's team code" style="flex: 1; padding: 10px;">
-          <button id="joinCoachBtn" style="padding: 10px 20px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">Join Team</button>
+          <button id="joinCoachBtn" style="padding: 10px 20px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">Request to Join</button>
         </div>
-        <p id="joinCoachMessage" style="margin-top: 8px; min-height: 20px; font-size: 12px;"></p>
+        <button id="refreshTeamsBtn">Refresh my teams</button><div id="myTeamList"></div><p id="joinCoachMessage" style="margin-top: 8px; min-height: 20px; font-size: 12px;"></p>
       </div>
       
       <div style="margin-top: 24px; padding: 16px; background: rgba(183,255,37,0.1); border-radius: 8px; border: 2px solid #b7ff25;">
@@ -535,13 +535,13 @@
         <h3 style="margin-top: 0; color: #b7ff25;">📋 Team Join Code</h3>
         <p style="color: #999; margin: 8px 0;">Share this code with athletes to let them join your team:</p>
         <div style="display: flex; gap: 12px; align-items: center;">
-          <input id="coachJoinCode" type="text" readonly style="flex: 1; background: #222; color: #b7ff25; font-weight: bold; font-size: 18px; letter-spacing: 2px; text-align: center; padding: 12px;">
+          <input id="coachTeamName" maxlength="100" placeholder="Team name"><input id="coachJoinCode" type="text" maxlength="24" placeholder="Choose team code" style="flex: 1; background: #222; color: #b7ff25; font-weight: bold; font-size: 18px; letter-spacing: 2px; text-align: center; padding: 12px;">
           <button id="coachCopyCodeBtn" style="padding: 12px 20px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">Copy</button>
-          <button id="coachRegenerateCodeBtn" style="padding: 12px 20px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">New</button>
+          <button id="coachRegenerateCodeBtn" style="padding: 12px 20px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">Save Code</button>
         </div>
       </div>
       
-      <!-- Athletes List -->
+      <h3>Pending join requests</h3><button id="refreshCoachTeamsBtn">Refresh requests and roster</button><div id="pendingTeamRequests"></div><!-- Athletes List -->
       <div style="margin-top: 30px;">
         <h3>👥 Your Athletes (<span id="athleteCount">0</span>)</h3>
         <div id="coachAthletesList" style="display: grid; gap: 16px;"></div>
@@ -598,7 +598,7 @@
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-  import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc, deleteDoc, runTransaction } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
   
   const app = initializeApp({
     apiKey: "AIzaSyA0lOlKLAE2Es39BTbvmLaHHSei6opb2ak",
@@ -1162,6 +1162,7 @@
   
   // LOAD DASHBOARD
   async function loadDashboard() {
+    if(!coachMode)loadMyTeams();
     if (!userProfile) return;
     
     e('dashboardName').textContent = userProfile.name || 'Athlete';
@@ -2551,298 +2552,64 @@
   let managedAthletes = [];
   let currentAthleteId = null;
   
-  // Wire up new coach page buttons
-  // GENERATE RANDOM CODE
-  function generateJoinCode() {
-    return Math.random().toString(36).substring(2, 8).toUpperCase();
+  // Team membership: explicit athlete request and coach approval.
+  const teamCodeValid = code => /^[A-Z0-9]{6,24}$/.test(code);
+  function teamRow(parent, label, actions) {
+    const row=document.createElement('div');row.className='card';
+    const p=document.createElement('p');p.textContent=label;row.appendChild(p);
+    for(const [title,fn] of actions){const btn=document.createElement('button');btn.textContent=title;btn.onclick=async()=>{btn.disabled=true;try{await fn();}catch(err){alert(err.message);}finally{btn.disabled=false;}};row.appendChild(btn);}
+    parent.appendChild(row);
   }
-  
-  // COACH JOIN CODE HANDLERS
-  async function initializeCoachJoinCode() {
-    const user = auth.currentUser;
-    if (!user || !coachMode) return;
-    
-    try {
-      const coachSnap = await getDoc(doc(db, 'coaches', user.uid));
-      const coachData = coachSnap.data() || {};
-      
-      // If no join code exists, generate one
-      if (!coachData.joinCode) {
-        const newCode = generateJoinCode();
-        await updateDoc(doc(db, 'coaches', user.uid), { joinCode: newCode });
-        e('coachJoinCode').value = newCode;
-      } else {
-        e('coachJoinCode').value = coachData.joinCode;
-      }
-    } catch (err) {
-      console.error('Error initializing join code:', err);
-    }
+  async function loadMyTeams(){
+    const u=auth.currentUser;if(!u||coachMode)return;
+    const list=e('myTeamList');list.replaceChildren();
+    try{
+      const snap=await getDocs(query(collection(db,'teamMemberships'),where('athleteId','==',u.uid)));
+      snap.forEach(item=>{const m=item.data();teamRow(list,m.teamName+' — '+m.status, [['Leave / cancel',async()=>{await deleteDoc(item.ref);await loadMyTeams();}]]);});
+      if(snap.empty)list.textContent='No team requests yet.';
+    }catch(err){list.textContent=err.message;}
   }
-  
-  // Copy join code
-  if (e('coachCopyCodeBtn')) {
-    e('coachCopyCodeBtn').onclick = () => {
-      const code = e('coachJoinCode').value;
-      if (code) {
-        navigator.clipboard.writeText(code);
-        const btn = e('coachCopyCodeBtn');
-        const originalText = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.textContent = originalText, 2000);
-      }
-    };
+  e('joinCoachBtn').onclick=async()=>{
+    const u=auth.currentUser,code=e('joinCoachCode').value.trim().toUpperCase(),msg=e('joinCoachMessage');
+    if(!u||coachMode||!teamCodeValid(code)){msg.textContent='Enter a valid team code (6–24 letters or numbers).';return;}
+    e('joinCoachBtn').disabled=true;
+    try{
+      const invite=await getDoc(doc(db,'teamInvites',code));if(!invite.exists())throw Error('Team code not found.');
+      const t=invite.data(),ref=doc(db,'teamMemberships',t.coachId+'_'+u.uid);
+      const old=await getDoc(ref);if(old.exists())throw Error('A request or membership already exists.');
+      await setDoc(ref,{coachId:t.coachId,athleteId:u.uid,code,teamName:t.teamName,athleteName:String(userProfile?.name||'Athlete').slice(0,100),status:'pending'});
+      msg.textContent='Request sent. Waiting for coach approval.';await loadMyTeams();
+    }catch(err){msg.textContent=err.message;}finally{e('joinCoachBtn').disabled=false;}
+  };
+  e('coachRegenerateCodeBtn').onclick=async()=>{
+    const u=auth.currentUser,code=e('coachJoinCode').value.trim().toUpperCase(),teamName=e('coachTeamName').value.trim();
+    if(!u||!coachMode||!teamCodeValid(code)||!teamName||teamName.length>100){alert('Enter a team name and a code of 6–24 letters or numbers.');return;}
+    try{
+      await runTransaction(db,async tx=>{
+        const coachRef=doc(db,'coaches',u.uid),inviteRef=doc(db,'teamInvites',code);
+        const c=await tx.get(coachRef),existing=await tx.get(inviteRef);
+        if(existing.exists()&&existing.data().coachId!==u.uid)throw Error('Code already taken.');
+        const old=c.data()?.activeTeamCode;
+        if(old&&old!==code)tx.delete(doc(db,'teamInvites',old));
+        tx.set(inviteRef,{coachId:u.uid,teamName});
+        tx.update(coachRef,{activeTeamCode:code,teamName});
+      });await loadCoachAthletes();
+    }catch(err){alert(err.message);}
+  };
+  e('coachCopyCodeBtn').onclick=async()=>{try{await navigator.clipboard.writeText(e('coachJoinCode').value);}catch(err){alert('Copy the code manually.');}};
+  async function loadCoachAthletes(){
+    const u=auth.currentUser;if(!u||!coachMode)return;
+    const list=e('coachAthletesList'),pending=e('pendingTeamRequests');list.replaceChildren();pending.replaceChildren();
+    try{
+      const c=await getDoc(doc(db,'coaches',u.uid));e('coachJoinCode').value=c.data()?.activeTeamCode||'';e('coachTeamName').value=c.data()?.teamName||'';
+      const snap=await getDocs(query(collection(db,'teamMemberships'),where('coachId','==',u.uid)));
+      let count=0;
+      snap.forEach(item=>{const m=item.data();if(m.status==='pending')teamRow(pending,m.athleteName,[['Accept',async()=>{await updateDoc(item.ref,{status:'approved'});await loadCoachAthletes();}],['Decline',async()=>{await updateDoc(item.ref,{status:'declined'});await loadCoachAthletes();}]]);else if(m.status==='approved'){count++;teamRow(list,m.athleteName,[['Remove',async()=>{await deleteDoc(item.ref);await loadCoachAthletes();}]]);}});
+      e('athleteCount').textContent=count;e('noAthletes').style.display=count?'none':'block';if(!pending.children.length)pending.textContent='No pending requests.';
+    }catch(err){pending.textContent=err.message;}
   }
-  
-  // Regenerate join code
-  if (e('coachRegenerateCodeBtn')) {
-    e('coachRegenerateCodeBtn').onclick = async () => {
-      const user = auth.currentUser;
-      if (!user) return;
-      
-      const confirmed = confirm('Generate a new join code? The old code will stop working.');
-      if (!confirmed) return;
-      
-      try {
-        const newCode = generateJoinCode();
-        await updateDoc(doc(db, 'coaches', user.uid), { joinCode: newCode });
-        e('coachJoinCode').value = newCode;
-        alert('New join code generated!');
-      } catch (err) {
-        alert('Error: ' + err.message);
-      }
-    };
-  }
-  
-  // ATHLETE JOIN COACH TEAM
-  if (e('joinCoachBtn')) {
-    e('joinCoachBtn').onclick = async () => {
-      const code = e('joinCoachCode').value.trim().toUpperCase();
-      const msgEl = e('joinCoachMessage');
-      
-      if (!code) {
-        msgEl.textContent = 'Enter a join code';
-        msgEl.style.color = '#ff6b6b';
-        return;
-      }
-      
-      if (!auth.currentUser) {
-        msgEl.textContent = 'Not logged in';
-        msgEl.style.color = '#ff6b6b';
-        return;
-      }
-      
-      try {
-        e('joinCoachBtn').disabled = true;
-        
-        // Find coach with this join code
-        const coachesRef = collection(db, 'coaches');
-        const q = query(coachesRef, where('joinCode', '==', code));
-        const coachSnap = await getDocs(q);
-        
-        if (coachSnap.empty) {
-          msgEl.textContent = 'Invalid join code';
-          msgEl.style.color = '#ff6b6b';
-          e('joinCoachBtn').disabled = false;
-          return;
-        }
-        
-        const coachDoc = coachSnap.docs[0];
-        const coachId = coachDoc.id;
-        const coachData = coachDoc.data();
-        
-        // Add athlete email to coach's managedAthletes
-        const athleteEmail = auth.currentUser.email;
-        let managedAthletes = coachData.managedAthletes || [];
-        
-        if (managedAthletes.includes(athleteEmail)) {
-          msgEl.textContent = 'Already joined this team!';
-          msgEl.style.color = '#999';
-          e('joinCoachBtn').disabled = false;
-          return;
-        }
-        
-        managedAthletes.push(athleteEmail);
-        await updateDoc(doc(db, 'coaches', coachId), { managedAthletes });
-        
-        // Also store coach info on athlete profile for reference
-        await updateDoc(doc(db, 'athletes', auth.currentUser.uid), { 
-          coachId: coachId,
-          joinedAt: new Date()
-        });
-        
-        msgEl.textContent = '✅ Successfully joined team!';
-        msgEl.style.color = '#b7ff25';
-        e('joinCoachCode').value = '';
-        
-        setTimeout(() => {
-          msgEl.textContent = '';
-        }, 3000);
-        
-      } catch (err) {
-        msgEl.textContent = 'Error: ' + err.message;
-        msgEl.style.color = '#ff6b6b';
-      } finally {
-        e('joinCoachBtn').disabled = false;
-      }
-    };
-  }
-
-  // OLD CODE - COACH ADD ATHLETE BY EMAIL (keeping for now but may remove)
-  if (e('coachAddAthleteBtn')) {
-    e('coachAddAthleteBtn').onclick = async () => {
-      const email = e('coachAddAthleteEmail').value.trim();
-      if (!email) {
-        alert('Enter athlete email');
-        return;
-      }
-      
-      try {
-        const user = auth.currentUser;
-        if (!user) return;
-        
-        const coachesRef = collection(db, 'coaches');
-        const coachDocRef = doc(coachesRef, user.uid);
-        
-        const coachSnap = await getDoc(coachDocRef);
-        let coachData = coachSnap.exists() ? coachSnap.data() : { managedAthletes: [] };
-        
-        if (!coachData.managedAthletes) coachData.managedAthletes = [];
-        if (!coachData.managedAthletes.includes(email)) {
-          coachData.managedAthletes.push(email);
-          await setDoc(coachDocRef, coachData);
-          
-          e('coachAddAthleteEmail').value = '';
-          alert('Athlete email added!');
-          await loadCoachAthletes();
-        } else {
-          alert('Athlete already added');
-        }
-      } catch (err) {
-        alert('Error: ' + err.message);
-      }
-    };
-  }
-
-  // COACH SAVE SKIN FOLD MEASUREMENTS
-  if (e('coachSaveSkinFoldBtn')) {
-    e('coachSaveSkinFoldBtn').onclick = async () => {
-      try {
-        const scapula = parseFloat(e('coachScapulaInput').value) || 0;
-        const tricep = parseFloat(e('coachTricepInput').value) || 0;
-        const stomach = parseFloat(e('coachStomachInput').value) || 0;
-
-        if (!scapula || !tricep) {
-          alert('Enter scapula and tricep measurements');
-          return;
-        }
-
-        // Update skin folds in user profile
-        if (!userProfile.skinFolds) userProfile.skinFolds = {};
-        userProfile.skinFolds.scapula = scapula;
-        userProfile.skinFolds.tricep = tricep;
-        userProfile.skinFolds.stomach = stomach;
-
-        // Save to Firebase using updateDoc to preserve other data
-        await updateDoc(doc(db, 'athletes', currentAthleteId), {
-          skinFolds: userProfile.skinFolds
-        });
-
-        // Refresh the display
-        displaySkinFolds();
-        alert('Skin fold measurements saved!');
-      } catch (err) {
-        alert('Error saving: ' + err.message);
-      }
-    };
-  }
-  
-  async function loadCoachAthletes() {
-    try {
-      const user = auth.currentUser;
-      if (!user) return;
-      
-      // Initialize join code
-      await initializeCoachJoinCode();
-      
-      const coachDocRef = doc(db, 'coaches', user.uid);
-      const coachSnap = await getDoc(coachDocRef);
-      
-      managedAthletes = [];
-      const athletesList = e('coachAthletesList');
-      const noAthletes = e('noAthletes');
-      athletesList.innerHTML = '';
-      
-      if (!coachSnap.exists() || !coachSnap.data().managedAthletes) {
-        noAthletes.style.display = 'block';
-        e('athleteCount').textContent = '0';
-        return;
-      }
-      
-      const emails = coachSnap.data().managedAthletes || [];
-      
-      const athletesRef = collection(db, 'athletes');
-      const q = query(athletesRef, where('email', 'in', emails.length > 0 ? emails : ['']));
-      
-      try {
-        const athletesSnap = await getDocs(q);
-        athletesSnap.forEach(doc => {
-          const athlete = doc.data();
-          managedAthletes.push({ id: doc.id, ...athlete });
-        });
-      } catch (err) {
-        console.log('Query error:', err);
-      }
-      
-      e('athleteCount').textContent = managedAthletes.length;
-      
-      if (managedAthletes.length === 0) {
-        noAthletes.style.display = 'block';
-      } else {
-        noAthletes.style.display = 'none';
-        managedAthletes.forEach(athlete => {
-          const weightDiff = (athlete.todayWeight - athlete.goalWeight).toFixed(1);
-          const isOnTrack = athlete.todayWeight <= athlete.goalWeight;
-          const statusColor = isOnTrack ? '#4ade80' : '#ff6b6b';
-          
-          const athleteCard = document.createElement('div');
-          athleteCard.style.cssText = `
-            padding: 16px; 
-            background: #222; 
-            border-radius: 8px; 
-            border-left: 4px solid ${statusColor};
-            display: grid;
-            gap: 8px;
-          `;
-          athleteCard.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: start;">
-              <div>
-                <strong style="font-size: 16px;">${athlete.name || 'Unknown'}</strong>
-                <p style="margin: 4px 0 0 0; font-size: 12px; color: #999;">${athlete.email}</p>
-              </div>
-              <button style="padding: 6px 12px; font-size: 11px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;" onclick="switchToAthleteProfile('${athlete.id}')">View Profile</button>
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; font-size: 12px;">
-              <div>
-                <p style="margin: 0; color: #999;">Current Weight</p>
-                <p style="margin: 0; color: #b7ff25; font-weight: bold;">${athlete.todayWeight || '-'} lbs</p>
-              </div>
-              <div>
-                <p style="margin: 0; color: #999;">Goal Weight</p>
-                <p style="margin: 0; color: #b7ff25; font-weight: bold;">${athlete.goalWeight || '-'} lbs</p>
-              </div>
-              <div>
-                <p style="margin: 0; color: #999;">Remaining</p>
-                <p style="margin: 0; color: ${statusColor}; font-weight: bold;">${isOnTrack ? '✅ ' : ''}${Math.abs(weightDiff)} lbs</p>
-              </div>
-            </div>
-          `;
-          athletesList.appendChild(athleteCard);
-        });
-      }
-    } catch (err) {
-      console.log('Error loading athletes:', err);
-    }
-  }
+  e('refreshTeamsBtn').onclick=loadMyTeams;
+  e('refreshCoachTeamsBtn').onclick=loadCoachAthletes;
   
   window.switchToAthleteProfile = async (athleteId) => {
     try {
