@@ -4,6 +4,25 @@ service cloud.firestore {
     function authed() { return request.auth != null; }
     function own(uid) { return authed() && request.auth.uid == uid; }
     
+
+    match /coaches/{uid} {
+      allow read, create, update, delete: if own(uid);
+    }
+    match /teamInvites/{code} {
+      allow get: if authed();
+      allow list: if false;
+      allow create: if authed() && code.matches('[A-Z0-9]{6,24}') && exists(/databases/$(database)/documents/coaches/$(request.auth.uid)) && request.resource.data.keys().hasOnly(['coachId','teamName']) && request.resource.data.coachId == request.auth.uid && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 100;
+      allow update: if own(resource.data.coachId) && request.resource.data.coachId == resource.data.coachId && request.resource.data.keys().hasOnly(['coachId','teamName']) && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 100;
+      allow delete: if own(resource.data.coachId);
+    }
+    match /teamMemberships/{id} {
+      allow get: if authed() && (resource == null || request.auth.uid == resource.data.athleteId || request.auth.uid == resource.data.coachId);
+      allow list: if authed() && (request.auth.uid == resource.data.athleteId || request.auth.uid == resource.data.coachId);
+      allow create: if authed() && request.resource.data.keys().hasOnly(['coachId','athleteId','code','teamName','athleteName','status']) && request.resource.data.athleteId == request.auth.uid && request.resource.data.coachId != request.auth.uid && id == request.resource.data.coachId + '_' + request.auth.uid && request.resource.data.status == 'pending' && request.resource.data.athleteName is string && request.resource.data.athleteName.size() <= 100 && exists(/databases/$(database)/documents/athletes/$(request.auth.uid)) && get(/databases/$(database)/documents/teamInvites/$(request.resource.data.code)).data.coachId == request.resource.data.coachId && get(/databases/$(database)/documents/teamInvites/$(request.resource.data.code)).data.teamName == request.resource.data.teamName;
+      allow update: if own(resource.data.coachId) && resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['approved','declined'];
+      allow delete: if own(resource.data.athleteId) || own(resource.data.coachId);
+    }
+
     // Athletes - main user profiles
     match /athletes/{uid} {
       allow read, write: if own(uid);
@@ -23,6 +42,9 @@ service cloud.firestore {
         allow read, write: if own(uid);
       }
       
+      match /groceryList/{document=**} {
+        allow read, write: if own(uid);
+      }
       // Meal plans
       match /mealPlans/{document=**} {
         allow read, write: if own(uid);
