@@ -69,17 +69,21 @@
   
   <div id="signUpView" hidden>
     <h2 style="font-size: 20px; margin-top: 0;">Create Account</h2>
-    <label style="display: block; margin: 12px 0;">
-      <span style="font-size: 12px; color: #999; display: block; margin-bottom: 4px;">Account Type</span>
-      <select id="signupAccountType" style="width: 100%; padding: 8px; margin: 0; background: #1a1a1a; color: #fff; border: 1px solid #414841; border-radius: 4px;" required>
-        <option value="">-- Select Account Type --</option>
-        <option value="athlete">Athlete</option>
-        <option value="coach">Coach</option>
-      </select>
-    </label>
-    <input id="signupEmail" type="email" placeholder="Email">
-    <input id="signupPassword" type="password" placeholder="Password (8+ chars)">
-    <input id="signupPasswordConfirm" type="password" placeholder="Confirm Password">
+    
+    <div style="background: rgba(183,255,37,0.1); padding: 12px; border-radius: 4px; margin-bottom: 16px; border: 2px solid #b7ff25;">
+      <label style="display: block;">
+        <span style="font-size: 13px; color: #b7ff25; font-weight: bold; display: block; margin-bottom: 8px;">👤 Account Type (required)</span>
+        <select id="signupAccountType" style="width: 100%; padding: 10px; margin: 0; background: #1a1a1a; color: #fff; border: 1px solid #555; border-radius: 4px; font-size: 14px; font-weight: bold;" required>
+          <option value="">-- Select Account Type --</option>
+          <option value="athlete">🏋️ ATHLETE - Track your weight & nutrition</option>
+          <option value="coach">🎯 COACH - Manage your athletes</option>
+        </select>
+      </label>
+    </div>
+    
+    <input id="signupEmail" type="email" placeholder="Email" required>
+    <input id="signupPassword" type="password" placeholder="Password (8+ chars)" required>
+    <input id="signupPasswordConfirm" type="password" placeholder="Confirm Password" required>
     <button id="signUpBtn">Create Account</button>
     <p style="text-align: center; margin-top: 16px;">
       <button id="signInToggle" style="background: none; color: #b7ff25; padding: 0; border: none;">Sign in instead</button>
@@ -91,8 +95,11 @@
 <!-- ONBOARDING MODAL -->
 <div id="onboardingModal" hidden>
   <div>
-    <h1 style="text-align: center; margin-top: 0; font-size: 28px;">Complete Your Profile</h1>
-    <p style="text-align: center;">Enter your info to get started</p>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h1 style="margin: 0; font-size: 28px;">Complete Your Profile</h1>
+      <button id="onbLogoutBtn" style="padding: 6px 12px; background: #333; border: 1px solid #666; color: #fff; cursor: pointer; border-radius: 4px; font-size: 12px;">← Back to Login</button>
+    </div>
+    <p style="text-align: center; margin-top: 0;">Enter your info to get started</p>
     
     <label style="display: block; margin: 12px 0;">Full Name<input id="onbName" type="text" required></label>
     <label style="display: block; margin: 12px 0;">Date of Birth<input id="onbDOB" type="date" required></label>
@@ -332,19 +339,19 @@
   
   <!-- QUICK ENERGY PAGE -->
   <div id="energyPage" hidden>
-    <section>
+    <section style="overflow: visible; min-height: auto;">
       <h2>Quick Energy Options</h2>
       <p style="color: #999;">Post-weigh-in quick fueling recipes</p>
       
-      <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 4px; margin-bottom: 20px;">
+      <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 4px; margin-bottom: 20px; border: 2px solid #b7ff25;">
         <label style="display: block;">
-          <span style="font-size: 12px; color: #999;">First Match Time (optional)</span>
-          <input id="firstMatchTime" type="time" placeholder="HH:MM" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; background: #222; color: white; border: 1px solid #555; display: block;">
+          <span style="font-size: 14px; color: #b7ff25; font-weight: bold;">First Match Time (optional)</span>
+          <input id="firstMatchTime" type="time" placeholder="HH:MM" style="width: 100%; padding: 10px; margin-top: 8px; box-sizing: border-box; background: #222; color: #b7ff25; border: 1px solid #555; display: block; font-size: 16px;">
         </label>
-        <p id="matchTimeDisplay" style="margin: 8px 0 0 0; font-size: 11px; color: #b7ff25; min-height: 16px;"></p>
+        <p id="matchTimeDisplay" style="margin: 8px 0 0 0; font-size: 12px; color: #b7ff25; min-height: 20px;"></p>
       </div>
       
-      <div style="display: grid; gap: 12px;">
+      <div style="display: grid; gap: 12px; grid-template-columns: 1fr; width: 100%;" id="energyCardsContainer">
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">PB&J Sandwich</h3>
           <p style="margin: 0; font-size: 12px;">2-3 min | ~400 cal | Easy digestion</p>
@@ -486,6 +493,12 @@
     }
   };
   
+  // BACK TO LOGIN FROM ONBOARDING
+  e('onbLogoutBtn').onclick = async () => {
+    await signOut(auth);
+    location.reload();
+  };
+  
   // AUTH UI TOGGLE
   e('signUpToggle').onclick = () => {
     e('signInView').hidden = true;
@@ -524,6 +537,7 @@
       if (accountType === 'coach') {
         await setDoc(doc(db, 'coaches', userCred.user.uid), { 
           email: email, 
+          accountType: 'coach',
           createdAt: new Date(),
           managedAthletes: []
         });
@@ -531,7 +545,8 @@
         await setDoc(doc(db, 'athletes', userCred.user.uid), { 
           email: email, 
           accountType: 'athlete',
-          createdAt: new Date()
+          createdAt: new Date(),
+          completedOnboarding: false
         });
       }
       
@@ -589,6 +604,8 @@
             }
           });
           
+          // Set coach name
+          e('dashboardName').textContent = 'Coach';
           loadCoachAthletes();
         } else {
           // Check if they're an athlete
@@ -612,8 +629,14 @@
             });
             
             loadDashboard();
+          } else if (athleteSnap.exists() && !athleteSnap.data().completedOnboarding) {
+            // Athlete profile exists but incomplete - show onboarding
+            coachMode = false;
+            e('authScreen').hidden = true;
+            e('mainDashboard').hidden = true;
+            e('onboardingModal').hidden = false;
           } else {
-            // No athlete profile or incomplete - show onboarding
+            // No profile at all - this shouldn't happen after signup, but show onboarding just in case
             coachMode = false;
             e('authScreen').hidden = true;
             e('mainDashboard').hidden = true;
@@ -1855,6 +1878,75 @@
       alert('Error: ' + err.message);
     }
   };
+  
+  // Initialize Energy Cards - Customized by Profile
+  function initializeEnergyCards() {
+    const container = e('energyCardsContainer');
+    if (!container) return;
+    
+    // Base energy options with macros
+    const baseEnergyOptions = [
+      { name: 'PB&J Sandwich', time: '2-3 min', baseCals: 400, protein: 12, carbs: 42, fat: 20, desc: 'Easy digestion', best: '1-2 hours', ingredients: '2 slices bread, 2 tbsp PB, 1 tbsp jelly', dislikes: ['peanuts', 'bread'] },
+      { name: 'Honey & Banana', time: '1-2 min', baseCals: 300, protein: 3, carbs: 76, fat: 0, desc: 'Quick carbs', best: '30-60 min', ingredients: '1 medium banana, 1 tbsp honey', dislikes: ['bananas'] },
+      { name: 'Rice Cakes & Almond Butter', time: '2 min', baseCals: 350, protein: 10, carbs: 30, fat: 20, desc: 'Good balance', best: '1-1.5 hours', ingredients: '2 rice cakes, 2 tbsp almond butter', dislikes: ['nuts', 'rice'] },
+      { name: 'Sports Drink + Bagel', time: '5 min', baseCals: 400, protein: 10, carbs: 70, fat: 2, desc: 'Hydration + energy', best: '2 hours', ingredients: '1 bagel, 1 sports drink (20oz)', dislikes: ['bagels', 'dairy'] },
+      { name: 'Honey Water', time: '1 min', baseCals: 200, protein: 0, carbs: 54, fat: 0, desc: 'Emergency quick fuel', best: '10-15 min', ingredients: '8 oz water, 2 tbsp honey', dislikes: [] },
+      { name: 'White Bread + Jelly', time: '2 min', baseCals: 350, protein: 5, carbs: 72, fat: 2, desc: 'Simple carbs', best: '1-1.5 hours', ingredients: '2 slices white bread, 2 tbsp jelly', dislikes: ['bread', 'jelly'] },
+      { name: 'Apple & Peanut Butter', time: '2 min', baseCals: 300, protein: 8, carbs: 30, fat: 15, desc: 'Protein + carbs', best: '1.5-2 hours', ingredients: '1 medium apple, 1.5 tbsp peanut butter', dislikes: ['apples', 'peanuts'] },
+      { name: 'Granola Bar + Water', time: '1 min', baseCals: 250, protein: 7, carbs: 36, fat: 8, desc: 'Portable', best: '45-60 min', ingredients: '1 granola bar, 8 oz water', dislikes: ['granola', 'oats'] },
+      { name: 'Orange Juice + Saltines', time: '2-3 min', baseCals: 350, protein: 3, carbs: 78, fat: 1, desc: 'Hydration + carbs', best: '1-1.5 hours', ingredients: '8 oz OJ, 6 saltine crackers', dislikes: ['oranges', 'citrus'] },
+      { name: 'Peanut Butter & Crackers', time: '2 min', baseCals: 400, protein: 15, carbs: 36, fat: 22, desc: 'Protein-rich', best: '1.5-2 hours', ingredients: '2 tbsp peanut butter, 8 whole grain crackers', dislikes: ['peanuts', 'nuts'] },
+      { name: 'Sports Gel + Water', time: '1 min', baseCals: 125, protein: 0, carbs: 31, fat: 0, desc: 'Liquid energy', best: '5-10 min', ingredients: '1 gel pack, 8 oz water', dislikes: ['gels', 'artificial'] },
+      { name: 'Pretzel + Cheese Spread', time: '3-4 min', baseCals: 350, protein: 8, carbs: 44, fat: 15, desc: 'Salty carbs', best: '1-1.5 hours', ingredients: '1 oz pretzels, 2 tbsp cheese spread', dislikes: ['pretzels', 'dairy', 'salt'] },
+      { name: 'Dates & Almonds', time: '1-2 min', baseCals: 300, protein: 8, carbs: 36, fat: 15, desc: 'Natural sugars', best: '45-60 min', ingredients: '5 pitted dates, 1 oz almonds', dislikes: ['nuts', 'dates'] }
+    ];
+    
+    // Filter based on dislikes and calculate portions
+    const dislikes = userProfile?.dislikes || [];
+    const dailyTarget = window.currentMealDailyTarget || 2000;
+    const assessmentWeight = userProfile?.assessmentWeight || 150;
+    const todayWeight = userProfile?.todayWeight || assessmentWeight;
+    const goalWeight = userProfile?.goalWeight || assessmentWeight - 5;
+    
+    // Calculate portion adjustment based on current weight and goals
+    // Lighter athletes need smaller portions
+    const portionRatio = todayWeight / 150; // 150 lbs as baseline
+    
+    const filteredOptions = baseEnergyOptions.filter(option => {
+      // Skip if any disliked ingredient matches
+      return !option.dislikes.some(dislike => 
+        dislikes.some(userDislike => userDislike.toLowerCase().includes(dislike.toLowerCase()))
+      );
+    });
+    
+    filteredOptions.forEach(option => {
+      // Adjust calories based on athlete's weight
+      const adjustedCals = Math.round(option.baseCals * portionRatio);
+      const adjustedProtein = Math.round(option.protein * portionRatio);
+      const adjustedCarbs = Math.round(option.carbs * portionRatio);
+      const adjustedFat = Math.round(option.fat * portionRatio);
+      
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <h3 style="margin: 0 0 8px 0; font-size: 16px;">${option.name}</h3>
+        <p style="margin: 0; font-size: 12px;">${option.time} | ${adjustedCals} cal | ${option.desc}</p>
+        <small style="margin: 4px 0; color: #aaa; font-size: 10px;">P:${adjustedProtein}g | C:${adjustedCarbs}g | F:${adjustedFat}g</small>
+        <small style="margin: 4px 0; color: #999; font-size: 10px; display: block;">${option.ingredients}</small>
+        <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: ${option.best} before match</p>
+      `;
+      container.appendChild(card);
+    });
+    
+    console.log(`Loaded ${filteredOptions.length} energy options for ${todayWeight} lbs athlete`);
+  }
+  
+  // Call on page load
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeEnergyCards);
+  } else {
+    initializeEnergyCards();
+  }
 </script>
 </body>
 </html>
