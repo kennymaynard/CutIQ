@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>CutIQ - Wrestling Weight Management</title>
+  <title>CutIQ - v1797398640 - Wrestling Weight Management</title>
   <style>
     * { box-sizing: border-box; }
     body { background: #101210; color: #fff; font: 16px system-ui; margin: 0; }
@@ -150,7 +150,9 @@
     <button data-page="weight" data-active="false">Weight Calendar</button>
     <button data-page="meals" data-active="false">Meal Planner</button>
     <button data-page="energy" data-active="false">Quick Energy</button>
+    <button data-page="grocery" data-active="false">🛒 Grocery List</button>
     <button data-page="coach" data-active="false">Coach</button>
+    <button data-page="settings" data-active="false">⚙️ Settings</button>
   </div>
   
   <!-- QUICK DAILY LOG (Always visible) -->
@@ -184,24 +186,69 @@
   <!-- PROFILE PAGE -->
   <div id="profilePage" hidden>
     <section>
-      <h2>Your Profile</h2>
-      <div class="card">
-        <p style="margin: 0;">Name: <strong id="profileName">-</strong></p>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0;">Your Profile</h2>
+        <button id="editProfileBtn" style="padding: 8px 16px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Edit Profile</button>
       </div>
-      <div class="card">
-        <p style="margin: 0;">Age: <strong id="profileAge">-</strong></p>
+      
+      <div id="profileViewMode">
+        <div class="card">
+          <p style="margin: 0;">Name: <strong id="profileName">-</strong></p>
+        </div>
+        <div class="card">
+          <p style="margin: 0;">Age: <strong id="profileAge">-</strong></p>
+        </div>
+        <div class="card">
+          <p style="margin: 0;">Height: <strong id="profileHeight">-</strong> inches</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0;">Assessment Weight: <strong id="profileAssessment">-</strong> lbs</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0;">Goal Weight: <strong id="profileGoal">-</strong> lbs</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0;">Dislikes: <strong id="profileDislikes">-</strong></p>
+        </div>
       </div>
-      <div class="card">
-        <p style="margin: 0;">Height: <strong id="profileHeight">-</strong> inches</p>
+      
+      <div id="profileEditMode" hidden style="background: #222; padding: 20px; border-radius: 8px; margin: 16px 0;">
+        <h3 style="margin-top: 0; color: #b7ff25;">Edit Your Information</h3>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Name</span>
+          <input id="editName" type="text" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Date of Birth</span>
+          <input id="editDOB" type="date" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Height (inches)</span>
+          <input id="editHeight" type="number" min="40" max="84" step="0.5" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Goal Weight (lbs)</span>
+          <input id="editGoalWeight" type="number" min="80" max="285" step="0.5" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Dislikes (comma separated)</span>
+          <input id="editDislikes" type="text" placeholder="e.g. broccoli, fish" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;">
+          <button id="saveProfileBtn" style="padding: 12px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Save Changes</button>
+          <button id="cancelEditBtn" style="padding: 12px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; cursor: pointer; font-weight: bold;">Cancel</button>
+        </div>
+        <p id="editMessage" style="color: #999; margin-top: 12px; min-height: 20px; text-align: center;"></p>
       </div>
-      <div class="card">
-        <p style="margin: 0;">Assessment Weight: <strong id="profileAssessment">-</strong> lbs</p>
-      </div>
-      <div class="card">
-        <p style="margin: 0;">Goal Weight: <strong id="profileGoal">-</strong> lbs</p>
-      </div>
-      <div class="card">
-        <p style="margin: 0;">Dislikes: <strong id="profileDislikes">-</strong></p>
+      
+      <div style="margin-top: 24px; padding: 16px; background: rgba(183,255,37,0.1); border-radius: 8px; border: 2px solid #b7ff25;">
+        <h3 style="margin-top: 0; color: #b7ff25;">👥 Join a Coach's Team</h3>
+        <p style="color: #999; font-size: 14px; margin-bottom: 12px;">If your coach gave you a join code, enter it here to connect with them.</p>
+        <div style="display: flex; gap: 8px;">
+          <input id="joinCoachCode" type="text" placeholder="Enter coach's team code" style="flex: 1; padding: 10px;">
+          <button id="joinCoachBtn" style="padding: 10px 20px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">Join Team</button>
+        </div>
+        <p id="joinCoachMessage" style="margin-top: 8px; min-height: 20px; font-size: 12px;"></p>
       </div>
       
       <div style="margin-top: 24px; padding: 16px; background: rgba(183,255,37,0.1); border-radius: 8px; border: 2px solid #b7ff25;">
@@ -241,6 +288,12 @@
           <p style="margin: 0; font-size: 12px;">Target Date</p>
           <p id="targetDateDisplay" class="card-value">-</p>
         </div>
+      </div>
+      
+      <!-- Weight Progress Chart -->
+      <div id="weightChartSection" style="background: #222; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #b7ff25; display: none;">
+        <h3 style="margin: 0 0 12px 0; color: #b7ff25;">📊 Weight Progress (Last 7 Days)</h3>
+        <div id="weightChart" style="font-family: monospace; font-size: 11px; color: #999; overflow-x: auto; white-space: pre; line-height: 1.2;">Loading chart...</div>
       </div>
       
       <div id="skinFoldSection" style="display: none; background: #222; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #b7ff25;">
@@ -439,24 +492,111 @@
     </section>
   </div>
   
+  <!-- GROCERY LIST PAGE -->
+  <div id="groceryPage" hidden>
+    <section>
+      <h2>🛒 Grocery List</h2>
+      <p style="color: #999;">Ingredients from your meal plans + custom items with meal prep tracking</p>
+      
+      <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 8px; border: 2px solid #b7ff25; margin: 20px 0;">
+        <h3 style="margin-top: 0; color: #b7ff25;">Add Custom Item</h3>
+        <div style="display: flex; gap: 8px;">
+          <input id="groceryItemInput" type="text" placeholder="e.g., Milk, Chicken, Rice..." style="flex: 1;">
+          <button id="groceryAddBtn" style="padding: 12px 24px; white-space: nowrap;">Add</button>
+        </div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 20px;">
+        <div style="background: #222; border-radius: 8px; padding: 20px; border: 1px solid #555;">
+          <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">📋 Meal Plan Ingredients</h3>
+          <p style="color: #999; font-size: 12px; margin: 0 0 12px 0;">With portions for meal prep</p>
+          <div id="groceryMealIngredientsContainer" style="display: flex; flex-direction: column; gap: 8px;">
+            <p style="color: #999; font-size: 14px;">Generate a meal plan to see ingredients</p>
+          </div>
+        </div>
+        
+        <div style="background: #222; border-radius: 8px; padding: 20px; border: 1px solid #555;">
+          <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">🛍️ Shopping Checklist</h3>
+          <p style="color: #999; font-size: 12px; margin: 0 0 12px 0; display: flex; justify-content: space-between;">
+            <span>Item</span>
+            <span style="display: flex; gap: 8px; font-size: 10px;"><span title="Bought">✓</span> <span title="Meal Prep">📌</span></span>
+          </p>
+          <div id="groceryChecklistContainer" style="display: flex; flex-direction: column; gap: 10px;">
+            <p style="color: #999; font-size: 14px;">Add items to build your shopping list</p>
+          </div>
+          <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #555;">
+            <button id="groceryClearCheckedBtn" style="width: 100%; background: #333; color: #fff; border: 1px solid #666;">Clear Checked Items</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  
   <!-- COACH PAGE -->
   <div id="coachPage" hidden>
     <section>
       <h2>Coach Dashboard</h2>
       <p style="color: #999;">Manage your athletes and their weight loss plans</p>
       
-      <div style="margin: 20px 0;">
-        <h3>Add Athlete</h3>
-        <label style="display: block; margin: 12px 0;">
-          <span style="font-size: 12px; color: #999;">Athlete Email</span>
-          <input id="coachAddAthleteEmail" type="email" placeholder="athlete@example.com" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
-        </label>
-        <button id="coachAddAthleteBtn" style="width: 100%; margin-top: 8px; padding: 10px; background: #b7ff25; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Add Athlete</button>
+      <!-- Team Join Code Section -->
+      <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 8px; border: 2px solid #b7ff25; margin: 20px 0;">
+        <h3 style="margin-top: 0; color: #b7ff25;">📋 Team Join Code</h3>
+        <p style="color: #999; margin: 8px 0;">Share this code with athletes to let them join your team:</p>
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <input id="coachJoinCode" type="text" readonly style="flex: 1; background: #222; color: #b7ff25; font-weight: bold; font-size: 18px; letter-spacing: 2px; text-align: center; padding: 12px;">
+          <button id="coachCopyCodeBtn" style="padding: 12px 20px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">Copy</button>
+          <button id="coachRegenerateCodeBtn" style="padding: 12px 20px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">New</button>
+        </div>
       </div>
       
+      <!-- Athletes List -->
       <div style="margin-top: 30px;">
-        <h3>Your Athletes</h3>
-        <div id="coachAthletesList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+        <h3>👥 Your Athletes (<span id="athleteCount">0</span>)</h3>
+        <div id="coachAthletesList" style="display: grid; gap: 16px;"></div>
+        <div id="noAthletes" style="text-align: center; padding: 40px; color: #666;">
+          <p>No athletes yet. Share your join code to get started!</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+  <!-- SETTINGS PAGE -->
+  <div id="settingsPage" hidden>
+    <section>
+      <h2>Settings</h2>
+      
+      <!-- Account Info -->
+      <div style="background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #b7ff25; margin: 16px 0;">
+        <h3 style="margin-top: 0; color: #b7ff25;">Account Information</h3>
+        <div style="margin: 12px 0;">
+          <p style="margin: 0; color: #999; font-size: 12px;">Email</p>
+          <p style="margin: 4px 0 0 0; font-weight: bold;" id="settingsEmail">-</p>
+        </div>
+        <div style="margin: 12px 0;">
+          <p style="margin: 0; color: #999; font-size: 12px;">Account Type</p>
+          <p style="margin: 4px 0 0 0; font-weight: bold;" id="settingsAccountType">Athlete</p>
+        </div>
+        <div style="margin: 12px 0;">
+          <p style="margin: 0; color: #999; font-size: 12px;">Member Since</p>
+          <p style="margin: 4px 0 0 0; font-weight: bold;" id="settingsMemberSince">-</p>
+        </div>
+      </div>
+      
+      <!-- Preferences -->
+      <div style="background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #b7ff25; margin: 16px 0;">
+        <h3 style="margin-top: 0; color: #b7ff25;">Preferences</h3>
+        <label style="display: flex; align-items: center; gap: 12px; margin: 12px 0; cursor: pointer;">
+          <input id="darkModeToggle" type="checkbox" checked style="cursor: pointer;">
+          <span>Dark Mode (always enabled)</span>
+        </label>
+      </div>
+      
+      <!-- Danger Zone -->
+      <div style="background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #ff6b6b; margin: 16px 0;">
+        <h3 style="margin-top: 0; color: #ff6b6b;">⚠️ Danger Zone</h3>
+        <p style="color: #999; font-size: 12px; margin-bottom: 12px;">These actions cannot be undone.</p>
+        <button id="signOutBtn" style="width: 100%; padding: 12px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 8px 0;">Sign Out</button>
+        <button id="deleteAccountBtn" style="width: 100%; padding: 12px; background: #ff6b6b; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 8px 0;">Delete Account</button>
       </div>
     </section>
   </div>
@@ -466,7 +606,7 @@
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-  import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
   
   const app = initializeApp({
     apiKey: "AIzaSyA0lOlKLAE2Es39BTbvmLaHHSei6opb2ak",
@@ -583,89 +723,123 @@
   
   // AUTH STATE LISTENER
   onAuthStateChanged(auth, async (user) => {
+    console.log('AUTH STATE CHANGED:', user ? 'LOGGED IN' : 'LOGGED OUT');
     if (!user) {
       // Not logged in - show sign in screen
+      console.log('No user - showing auth screen');
       e('authScreen').hidden = false;
       e('mainDashboard').hidden = true;
       e('onboardingModal').hidden = true;
+      e('authStatus').textContent = '';
     } else {
+      console.log('User logged in, checking profile type...');
       // Logged in - check if user is a coach or athlete
       try {
-        // First check if they're a coach - MUST HAPPEN FIRST
-        const coachSnap = await getDoc(doc(db, 'coaches', user.uid));
-        console.log('Coach check:', coachSnap.exists() ? 'COACH FOUND' : 'No coach document');
+        // Set a timeout for the auth check - if it takes too long, show an error
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Auth check timeout')), 10000)
+        );
         
-        if (coachSnap.exists()) {
-          // User is a coach - show coach dashboard (no onboarding needed)
-          console.log('Loading coach dashboard');
-          coachMode = true;
-          
-          // ALWAYS hide onboarding for coaches
-          e('onboardingModal').hidden = true;
-          e('authScreen').hidden = true;
-          e('mainDashboard').hidden = false;
-          
-          // Show only coach-relevant tabs
-          document.querySelectorAll('.nav button').forEach(btn => {
-            const page = btn.dataset.page;
-            if (page === 'coach') {
-              btn.style.display = 'block';
-            } else {
-              btn.style.display = 'none';
+        const authCheckPromise = (async () => {
+          try {
+            // First check if they're a coach - MUST HAPPEN FIRST
+            console.log('Checking coach status...');
+            const coachSnap = await getDoc(doc(db, 'coaches', user.uid));
+            console.log('Coach check:', coachSnap.exists() ? 'COACH FOUND' : 'No coach document');
+            
+            if (coachSnap.exists()) {
+              // User is a coach - show coach dashboard (no onboarding needed)
+              console.log('Loading coach dashboard');
+              coachMode = true;
+              
+              // ALWAYS hide onboarding for coaches
+              e('onboardingModal').hidden = true;
+              e('authScreen').hidden = true;
+              e('mainDashboard').hidden = false;
+              e('authStatus').textContent = '';
+              
+              // Show only coach-relevant tabs
+              document.querySelectorAll('.nav button').forEach(btn => {
+                const page = btn.dataset.page;
+                if (page === 'coach') {
+                  btn.style.display = 'block';
+                } else {
+                  btn.style.display = 'none';
+                }
+              });
+              
+              // Set coach name
+              e('dashboardName').textContent = 'Coach';
+              loadCoachAthletes();
+              return;  // Exit early - coach is set up, don't check for athlete
             }
-          });
-          
-          // Set coach name
-          e('dashboardName').textContent = 'Coach';
-          loadCoachAthletes();
-          return;  // Exit early - coach is set up, don't check for athlete
-        }
-        
-        // Not a coach - check if they're an athlete
-        const athleteSnap = await getDoc(doc(db, 'athletes', user.uid));
-        console.log('Athlete check:', athleteSnap.exists() ? 'ATHLETE FOUND' : 'No athlete document');
-        
-        if (athleteSnap.exists() && athleteSnap.data().completedOnboarding) {
-          // Profile exists and completed - load dashboard
-          console.log('Loading athlete dashboard');
-          userProfile = athleteSnap.data();
-          coachMode = false;
-          e('authScreen').hidden = true;
-          e('onboardingModal').hidden = true;
-          e('mainDashboard').hidden = false;
-          
-          // Show all athlete tabs except coach
-          document.querySelectorAll('.nav button').forEach(btn => {
-            const page = btn.dataset.page;
-            if (page === 'coach') {
-              btn.style.display = 'none';
+            
+            // Not a coach - check if they're an athlete
+            console.log('Not a coach, checking athlete status...');
+            const athleteSnap = await getDoc(doc(db, 'athletes', user.uid));
+            console.log('Athlete check:', athleteSnap.exists() ? 'ATHLETE FOUND' : 'No athlete document');
+            
+            if (athleteSnap.exists()) {
+              const athleteData = athleteSnap.data();
+              console.log('Athlete data:', athleteData);
+              
+              if (athleteData.completedOnboarding) {
+                // Profile exists and completed - load dashboard
+                console.log('Loading athlete dashboard');
+                userProfile = athleteData;
+                coachMode = false;
+                e('authScreen').hidden = true;
+                e('onboardingModal').hidden = true;
+                e('mainDashboard').hidden = false;
+                e('authStatus').textContent = '';
+                
+                // Show all athlete tabs except coach
+                document.querySelectorAll('.nav button').forEach(btn => {
+                  const page = btn.dataset.page;
+                  if (page === 'coach') {
+                    btn.style.display = 'none';
+                  } else {
+                    btn.style.display = 'block';
+                  }
+                });
+                
+                // Load dashboard with error handling
+                loadDashboard().catch(err => {
+                  console.error('Error loading dashboard:', err);
+                  e('authStatus').textContent = 'Loaded profile successfully!';
+                });
+              } else {
+                // Athlete profile exists but incomplete - show onboarding
+                console.log('Showing athlete onboarding');
+                coachMode = false;
+                e('authScreen').hidden = true;
+                e('mainDashboard').hidden = true;
+                e('onboardingModal').hidden = false;
+                e('authStatus').textContent = '';
+              }
             } else {
-              btn.style.display = 'block';
+              // No profile at all - this shouldn't happen after signup, but show onboarding just in case
+              console.log('No athlete document found - showing onboarding');
+              coachMode = false;
+              e('authScreen').hidden = true;
+              e('mainDashboard').hidden = true;
+              e('onboardingModal').hidden = false;
+              e('authStatus').textContent = '';
             }
-          });
-          
-          loadDashboard();
-        } else if (athleteSnap.exists() && !athleteSnap.data().completedOnboarding) {
-          // Athlete profile exists but incomplete - show onboarding
-          console.log('Showing athlete onboarding');
-          coachMode = false;
-          e('authScreen').hidden = true;
-          e('mainDashboard').hidden = true;
-          e('onboardingModal').hidden = false;
-        } else {
-          // No profile at all - this shouldn't happen after signup, but show onboarding just in case
-          console.log('No athlete document found - showing onboarding');
-          coachMode = false;
-          e('authScreen').hidden = true;
-          e('mainDashboard').hidden = true;
-          e('onboardingModal').hidden = false;
-        }
+          } catch (innerErr) {
+            console.error('Inner auth check error:', innerErr);
+            throw innerErr;
+          }
+        })();
+        
+        await Promise.race([authCheckPromise, timeoutPromise]);
       } catch (err) {
-        console.log('Auth check error:', err);
-        // Error loading - show auth screen, NOT onboarding
+        console.error('Auth check failed:', err.message);
+        // On error, show the sign in screen again (user can retry)
         e('authScreen').hidden = false;
         e('mainDashboard').hidden = true;
         e('onboardingModal').hidden = true;
+        e('authStatus').textContent = 'Error: ' + err.message + ' - Please try again';
       }
     }
   });
@@ -751,7 +925,10 @@
         }
       });
       
-      loadDashboard();
+      loadDashboard().catch(err => {
+        console.error('Error loading dashboard after onboarding:', err);
+        e('onbMessage').textContent = 'Profile saved, but error loading dashboard: ' + err.message;
+      });
     } catch (err) {
       e('onbMessage').textContent = err.message;
     }
@@ -759,6 +936,72 @@
   
   // LOGOUT
   e('logoutBtn').onclick = () => signOut(auth);
+  
+  // SETTINGS PAGE HANDLERS
+  function loadSettings() {
+    if (!auth.currentUser) return;
+    
+    e('settingsEmail').textContent = auth.currentUser.email || '-';
+    
+    if (userProfile) {
+      const created = userProfile.createdAt;
+      let dateStr = '-';
+      if (created) {
+        const date = new Date(created.toDate ? created.toDate() : created);
+        dateStr = date.toLocaleDateString();
+      }
+      e('settingsMemberSince').textContent = dateStr;
+    }
+    
+    e('settingsAccountType').textContent = coachMode ? 'Coach' : 'Athlete';
+  }
+  
+  if (e('signOutBtn')) {
+    e('signOutBtn').onclick = () => signOut(auth);
+  }
+  
+  if (e('deleteAccountBtn')) {
+    e('deleteAccountBtn').onclick = async () => {
+      const confirmed = confirm('⚠️ WARNING: This will permanently delete your account and all your data. This cannot be undone. Are you sure?');
+      if (!confirmed) return;
+      
+      const confirmed2 = confirm('Really delete everything? Type your email to confirm:\n\n' + (auth.currentUser?.email || 'unknown'));
+      if (!confirmed2) return;
+      
+      try {
+        const user = auth.currentUser;
+        if (!user) return;
+        
+        // Delete user data first
+        if (coachMode) {
+          // Delete coach document
+          await deleteDoc(doc(db, 'coaches', user.uid));
+        } else {
+          // Delete athlete document
+          await deleteDoc(doc(db, 'athletes', user.uid));
+        }
+        
+        // Delete Firebase auth user
+        await user.delete();
+        
+        alert('Account deleted. Redirecting to login...');
+        location.reload();
+      } catch (err) {
+        alert('Error deleting account: ' + err.message);
+      }
+    };
+  }
+  
+  // Load settings when settings page is shown
+  document.querySelectorAll('.nav button').forEach(btn => {
+    if (btn.dataset.page === 'settings') {
+      const originalClick = btn.onclick;
+      btn.onclick = function() {
+        loadSettings();
+        if (originalClick) originalClick.call(this);
+      };
+    }
+  });
   
   // SWITCH TO COACH MODE
   e('switchToCoachBtn').onclick = async () => {
@@ -798,8 +1041,103 @@
     }
   };
   
+  // PROFILE EDITING
+  if (e('editProfileBtn')) {
+    e('editProfileBtn').onclick = () => {
+      if (!userProfile) return;
+      
+      // Populate edit form
+      e('editName').value = userProfile.name || '';
+      e('editDOB').value = userProfile.dob || '';
+      e('editHeight').value = userProfile.height || '';
+      e('editGoalWeight').value = userProfile.goalWeight || '';
+      e('editDislikes').value = (userProfile.dislikes || []).join(', ');
+      
+      // Switch to edit mode
+      e('profileViewMode').hidden = true;
+      e('profileEditMode').hidden = false;
+      e('editMessage').textContent = '';
+    };
+  }
+  
+  if (e('cancelEditBtn')) {
+    e('cancelEditBtn').onclick = () => {
+      e('profileViewMode').hidden = false;
+      e('profileEditMode').hidden = true;
+      e('editMessage').textContent = '';
+    };
+  }
+  
+  if (e('saveProfileBtn')) {
+    e('saveProfileBtn').onclick = async () => {
+      const msgEl = e('editMessage');
+      
+      if (!auth.currentUser) {
+        msgEl.textContent = 'Not logged in';
+        return;
+      }
+      
+      const name = e('editName').value.trim();
+      const dob = e('editDOB').value;
+      const height = parseFloat(e('editHeight').value);
+      const goalWeight = parseFloat(e('editGoalWeight').value);
+      const dislikes = e('editDislikes').value.split(',').map(x => x.trim()).filter(x => x);
+      
+      if (!name || !dob || !height || !goalWeight) {
+        msgEl.textContent = 'Please fill all required fields';
+        msgEl.style.color = '#ff6b6b';
+        return;
+      }
+      
+      try {
+        e('saveProfileBtn').disabled = true;
+        msgEl.textContent = 'Saving...';
+        msgEl.style.color = '#b7ff25';
+        
+        // Update profile
+        userProfile.name = name;
+        userProfile.dob = dob;
+        userProfile.height = height;
+        userProfile.goalWeight = goalWeight;
+        userProfile.dislikes = dislikes;
+        
+        await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
+          name,
+          dob,
+          height,
+          goalWeight,
+          dislikes
+        });
+        
+        msgEl.textContent = '✅ Profile updated!';
+        msgEl.style.color = '#4ade80';
+        
+        // Refresh profile display
+        e('profileName').textContent = name;
+        const age = Math.floor((new Date() - new Date(dob)) / (365.25 * 24 * 60 * 60 * 1000));
+        e('profileAge').textContent = age;
+        e('profileHeight').textContent = height;
+        e('profileGoal').textContent = goalWeight;
+        e('profileDislikes').textContent = dislikes.join(', ') || 'None';
+        
+        // Switch back to view mode
+        setTimeout(() => {
+          e('profileViewMode').hidden = false;
+          e('profileEditMode').hidden = true;
+          e('editMessage').textContent = '';
+        }, 1500);
+        
+      } catch (err) {
+        msgEl.textContent = 'Error: ' + err.message;
+        msgEl.style.color = '#ff6b6b';
+      } finally {
+        e('saveProfileBtn').disabled = false;
+      }
+    };
+  }
+  
   // LOAD DASHBOARD
-  function loadDashboard() {
+  async function loadDashboard() {
     if (!userProfile) return;
     
     e('dashboardName').textContent = userProfile.name || 'Athlete';
@@ -835,10 +1173,25 @@
     // Calorie target - now handled by updateCalorieTarget in meal planner section
     updateCalorieTarget();
     updateCalorieDeficit();
-    loadMealPlan();
+    
+    try {
+      await loadMealPlan();
+    } catch (err) {
+      console.log('Error loading meal plan:', err);
+      // Don't fail the whole dashboard if meal plan fails
+      e('mealPlanContainer').style.display = 'none';
+      e('noMealPlan').style.display = 'block';
+    }
     
     // Load skin fold data and display
     displaySkinFolds();
+    
+    // Load weight chart
+    try {
+      await displayWeightChart();
+    } catch (err) {
+      console.log('Error loading weight chart:', err);
+    }
     
     // Load match time if saved
     console.log('Loading dashboard - firstMatchTime:', userProfile.firstMatchTime);
@@ -899,6 +1252,84 @@
     }
   }
   
+  async function displayWeightChart() {
+    try {
+      if (!userProfile || !auth.currentUser) return;
+      
+      const user = auth.currentUser;
+      const athleteId = currentAthleteId || user.uid;
+      
+      // Get weight log entries from last 7 days
+      const today = new Date();
+      const sevenDaysAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+      
+      const weightLogsRef = collection(db, 'athletes', athleteId, 'weightLog');
+      const q = query(
+        weightLogsRef,
+        where('date', '>=', sevenDaysAgo.toISOString().split('T')[0]),
+        orderBy('date', 'asc')
+      );
+      
+      const logsSnap = await getDocs(q);
+      const weights = [];
+      
+      logsSnap.forEach(doc => {
+        const data = doc.data();
+        weights.push({ date: data.date, weight: data.weight });
+      });
+      
+      if (weights.length === 0) {
+        e('weightChartSection').style.display = 'none';
+        return;
+      }
+      
+      // Build ASCII chart
+      const minWeight = Math.min(...weights.map(w => w.weight));
+      const maxWeight = Math.max(...weights.map(w => w.weight));
+      const range = Math.max(maxWeight - minWeight, 1);
+      const height = 8;
+      
+      let chart = '  Weight (lbs)\n';
+      chart += '  ' + maxWeight.toFixed(0) + ' ┤ ';
+      
+      // Create chart grid
+      const grid = [];
+      for (let row = 0; row < height; row++) {
+        grid[row] = [];
+        for (let col = 0; col < weights.length; col++) {
+          grid[row][col] = ' ';
+        }
+      }
+      
+      // Plot points
+      weights.forEach((w, i) => {
+        const normalized = (w.weight - minWeight) / range;
+        const row = Math.round((1 - normalized) * (height - 1));
+        grid[row][i] = '●';
+      });
+      
+      // Print grid
+      for (let row = 0; row < height; row++) {
+        const percent = ((height - row - 1) / (height - 1) * 100).toFixed(0);
+        const val = (minWeight + (percent / 100) * range).toFixed(0);
+        
+        if (row > 0) chart += '  ' + val.padStart(3) + ' ┤ ';
+        chart += grid[row].join('');
+        chart += '\n';
+      }
+      
+      chart += '  ' + minWeight.toFixed(0) + ' ┤ ';
+      chart += '─'.repeat(weights.length) + '\n';
+      chart += '    ' + weights.map((w, i) => i % 2 === 0 ? (i + 1) : ' ').join('');
+      
+      e('weightChart').textContent = chart;
+      e('weightChartSection').style.display = 'block';
+    } catch (err) {
+      console.log('Error displaying weight chart:', err);
+      e('weightChartSection').style.display = 'none';
+    }
+  }
+
   function displaySkinFolds() {
     if (!userProfile || !userProfile.skinFolds) return;
     
@@ -1137,6 +1568,256 @@
     return '106';
   }
   
+  // GROCERY LIST FUNCTIONS
+  async function addIngredientsFromMealPlan() {
+    const user = auth.currentUser;
+    if (!user || !window.currentMealPlan) {
+      console.log('Cannot add ingredients - user:', !!user, 'mealPlan:', !!window.currentMealPlan);
+      return;
+    }
+    
+    try {
+      console.log('Adding ingredients from meal plan to grocery list');
+      console.log('currentMealPlan structure:', window.currentMealPlan);
+      
+      // Extract all ingredients from the meal plan with their portions
+      const ingrToAdd = new Map(); // ingredient name -> portions map
+      
+      for (const day in window.currentMealPlan) {
+        const meals = window.currentMealPlan[day];
+        console.log(`Processing day ${day}:`, meals);
+        for (const mealType in meals) {
+          const meal = meals[mealType];
+          console.log(`  ${mealType}:`, meal.name, 'has ingredients:', !!meal.ingredients, 'has portions:', !!meal.portions);
+          if (meal && meal.ingredients && meal.portions) {
+            meal.ingredients.split(',').forEach(ing => {
+              const ingredient = ing.trim();
+              if (!ingrToAdd.has(ingredient)) {
+                // Find matching portion - try exact match first, then case-insensitive
+                let portion = meal.portions[ingredient];
+                
+                if (!portion) {
+                  // Try case-insensitive match
+                  const portionKeys = Object.keys(meal.portions);
+                  const matchedKey = portionKeys.find(key => 
+                    key.toLowerCase().trim() === ingredient.toLowerCase().trim()
+                  );
+                  portion = matchedKey ? meal.portions[matchedKey] : '';
+                }
+                
+                console.log(`Ingredient: "${ingredient}" => Portion: "${portion}"`);
+                ingrToAdd.set(ingredient, portion);
+              }
+            });
+          }
+        }
+      }
+      
+      console.log('Total unique ingredients to add:', ingrToAdd.size);
+      console.log('Ingredients:', Array.from(ingrToAdd.keys()).join(', '));
+      
+      let addedCount = 0;
+      let skippedCount = 0;
+      
+      // Add each ingredient to Firestore if not already there
+      for (const [ingredient, portion] of ingrToAdd) {
+        const itemId = ingredient.toLowerCase().replace(/\s+/g, '-');
+        const docRef = doc(db, 'athletes', user.uid, 'groceryList', itemId);
+        
+        try {
+          // Check if ingredient already exists
+          try {
+            const existing = await getDoc(docRef);
+            if (existing.exists()) {
+              console.log('Ingredient already exists, updating portion:', ingredient, 'portion:', portion || '(empty)');
+              // Update the portion for existing ingredients
+              await updateDoc(docRef, {
+                portion: portion || '', // Update with new portion
+                fromMealPlan: true
+              });
+              console.log('✓ Updated ingredient:', ingredient, 'portion:', portion || '(empty)');
+              addedCount++;
+              continue;
+            }
+          } catch (checkErr) {
+            // If we can't check if it exists, still try to add it
+            console.log('Could not check if ingredient exists:', ingredient, checkErr.message);
+          }
+          
+          // Add the ingredient with portion info
+          await setDoc(docRef, {
+            name: ingredient,
+            portion: portion || '', // Ensure portion is always a string
+            checked: false,
+            mealPrep: false,
+            createdAt: new Date(),
+            fromMealPlan: true
+          });
+          console.log('✓ Added ingredient:', ingredient, 'portion:', portion || '(empty)');
+          addedCount++;
+        } catch (err) {
+          console.error('✗ Error adding ingredient ' + ingredient + ':', err.message);
+        }
+      }
+      
+      console.log('Finished adding ingredients. Added/Updated:', addedCount, 'Skipped:', skippedCount);
+      console.log('Now loading grocery list to display updates');
+      // Reload grocery list to show updates
+      await loadGroceryList();
+      console.log('Grocery list loaded and displayed');
+    } catch (err) {
+      console.error('Error adding ingredients:', err);
+    }
+  }
+  
+  async function loadGroceryList() {
+    const user = auth.currentUser;
+    if (!user) {
+      console.log('loadGroceryList: no user logged in');
+      return;
+    }
+    
+    try {
+      console.log('loadGroceryList called for user:', user.uid);
+      
+      // Load user's grocery items from Firestore
+      const groceryRef = collection(db, 'athletes', user.uid, 'groceryList');
+      const snap = await getDocs(groceryRef);
+      
+      let items = [];
+      snap.forEach(doc => {
+        items.push({ id: doc.id, ...doc.data() });
+      });
+      
+      console.log('Grocery items loaded:', items.length);
+      items.forEach(item => {
+        console.log('  - ' + item.name + ' (fromMealPlan: ' + item.fromMealPlan + ', portion: "' + (item.portion || 'MISSING') + '")');
+      });
+      
+      // Display shopping checklist
+      const checklistContainer = e('groceryChecklistContainer');
+      if (!checklistContainer) {
+        console.log('ERROR: Grocery checklist container not found!');
+        // Don't return - the container should exist
+      }
+      
+      if (checklistContainer && items.length > 0) {
+        checklistContainer.innerHTML = '';
+        items.forEach(item => {
+          const div = document.createElement('div');
+          div.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 10px; background: #333; border-radius: 4px;';
+          
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = item.checked || false;
+          checkbox.style.cssText = 'cursor: pointer; width: 18px; height: 18px;';
+          checkbox.onchange = async () => {
+            await updateDoc(doc(db, 'athletes', user.uid, 'groceryList', item.id), { checked: checkbox.checked });
+            loadGroceryList();
+          };
+          
+          const text = document.createElement('span');
+          text.style.cssText = 'flex: 1; ' + (item.checked ? 'text-decoration: line-through; opacity: 0.5;' : '');
+          
+          // Create container for name and portion
+          const nameContainer = document.createElement('div');
+          nameContainer.style.cssText = 'display: flex; flex-direction: column; gap: 2px;';
+          
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = item.name;
+          nameSpan.style.cssText = 'font-weight: 500;';
+          nameContainer.appendChild(nameSpan);
+          
+          // Add portion (always show, even if empty)
+          const portionSpan = document.createElement('small');
+          const portionText = item.portion && item.portion.trim() ? item.portion : '(no portion info)';
+          portionSpan.textContent = '📏 ' + portionText;
+          portionSpan.style.cssText = 'color: ' + (item.portion && item.portion.trim() ? '#aaa' : '#888') + '; font-size: 12px;';
+          nameContainer.appendChild(portionSpan);
+          
+          text.appendChild(nameContainer);
+          
+          // Meal prep checkbox
+          const mealPrepCheckbox = document.createElement('input');
+          mealPrepCheckbox.type = 'checkbox';
+          mealPrepCheckbox.checked = item.mealPrep || false;
+          mealPrepCheckbox.style.cssText = 'cursor: pointer; width: 16px; height: 16px;';
+          mealPrepCheckbox.title = 'Mark for meal prep';
+          mealPrepCheckbox.onchange = async () => {
+            await updateDoc(doc(db, 'athletes', user.uid, 'groceryList', item.id), { mealPrep: mealPrepCheckbox.checked });
+            loadGroceryList();
+          };
+          
+          const deleteBtn = document.createElement('button');
+          deleteBtn.textContent = '✕';
+          deleteBtn.style.cssText = 'background: #555; color: #fff; border: none; padding: 4px 8px; border-radius: 2px; cursor: pointer; font-size: 12px;';
+          deleteBtn.onclick = async (e) => {
+            e.preventDefault();
+            await deleteDoc(doc(db, 'athletes', user.uid, 'groceryList', item.id));
+            loadGroceryList();
+          };
+          
+          div.appendChild(checkbox);
+          div.appendChild(text);
+          div.appendChild(mealPrepCheckbox);
+          div.appendChild(deleteBtn);
+          checklistContainer.appendChild(div);
+        });
+      } else if (checklistContainer) {
+        checklistContainer.innerHTML = '<p style="color: #999; font-size: 14px;">Generate a meal plan to auto-populate ingredients, or add items manually</p>';
+      }
+    } catch (err) {
+      console.error('Error loading grocery list:', err);
+    }
+  }
+  
+  // Add grocery item
+  if (e('groceryAddBtn')) {
+    e('groceryAddBtn').onclick = async () => {
+      const input = e('groceryItemInput');
+      const item = input.value.trim();
+      
+      if (!item) {
+        alert('Enter an item name');
+        return;
+      }
+      
+      const user = auth.currentUser;
+      if (!user) return;
+      
+      try {
+        const itemId = new Date().getTime().toString();
+        await setDoc(doc(db, 'athletes', user.uid, 'groceryList', itemId), {
+          name: item,
+          checked: false,
+          createdAt: new Date()
+        });
+        input.value = '';
+        loadGroceryList();
+      } catch (err) {
+        console.error('Error adding item:', err);
+        alert('Error: ' + err.message);
+      }
+    };
+  }
+  
+  // Clear checked items
+  if (e('groceryClearCheckedBtn')) {
+    e('groceryClearCheckedBtn').onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      
+      const groceryRef = collection(db, 'athletes', user.uid, 'groceryList');
+      const snap = await getDocs(query(groceryRef, where('checked', '==', true)));
+      
+      snap.forEach(doc => {
+        deleteDoc(doc.ref);
+      });
+      
+      loadGroceryList();
+    };
+  }
+  
   // PAGE NAVIGATION
   document.querySelectorAll('.nav button').forEach(btn => {
     btn.onclick = () => {
@@ -1152,6 +1833,11 @@
       // Load coach athletes when coach page is shown
       if (page === 'coach') {
         loadCoachAthletes();
+      }
+      
+      // Load grocery list when grocery page is shown
+      if (page === 'grocery') {
+        loadGroceryList();
       }
     };
   });
@@ -1369,50 +2055,58 @@
   // MEAL GENERATION
   const mealDatabase = {
     breakfasts: [
-      { name: 'Oatmeal w/ Berries', cals: 300, protein: 10, carbs: 50, fat: 5 },
-      { name: 'Eggs & Toast', cals: 350, protein: 20, carbs: 30, fat: 15 },
-      { name: 'Greek Yogurt & Granola', cals: 280, protein: 15, carbs: 40, fat: 6 },
-      { name: 'Chicken Sausage & Hash Browns', cals: 400, protein: 25, carbs: 35, fat: 15 },
-      { name: 'Protein Pancakes', cals: 320, protein: 30, carbs: 25, fat: 8 },
-      { name: 'Smoothie Bowl', cals: 310, protein: 12, carbs: 50, fat: 5 },
-      { name: 'Avocado Toast', cals: 280, protein: 12, carbs: 30, fat: 14 },
-      { name: 'Bacon & Eggs', cals: 380, protein: 22, carbs: 15, fat: 20 }
+      { name: 'Oatmeal w/ Berries', cals: 300, protein: 10, carbs: 50, fat: 5, ingredients: 'oats, berries, milk, honey', portions: { oats: '1 cup', berries: '1 cup', milk: '1 cup', honey: '1 tbsp' } },
+      { name: 'Eggs & Toast', cals: 350, protein: 20, carbs: 30, fat: 15, ingredients: 'eggs, bread, butter', portions: { eggs: '3', bread: '2 slices', butter: '1 tbsp' } },
+      { name: 'Greek Yogurt & Granola', cals: 280, protein: 15, carbs: 40, fat: 6, ingredients: 'greek yogurt, granola, berries', portions: { 'greek yogurt': '1.5 cups', granola: '0.5 cup', berries: '0.5 cup' } },
+      { name: 'Chicken Sausage & Hash Browns', cals: 400, protein: 25, carbs: 35, fat: 15, ingredients: 'chicken sausage, potatoes, oil', portions: { 'chicken sausage': '2 links', potatoes: '1 medium', oil: '1 tbsp' } },
+      { name: 'Protein Pancakes', cals: 320, protein: 30, carbs: 25, fat: 8, ingredients: 'eggs, oat flour, protein powder, maple syrup', portions: { eggs: '2', 'oat flour': '0.5 cup', 'protein powder': '1 scoop', 'maple syrup': '2 tbsp' } },
+      { name: 'Smoothie Bowl', cals: 310, protein: 12, carbs: 50, fat: 5, ingredients: 'banana, berries, yogurt, granola, coconut', portions: { banana: '1 medium', berries: '1 cup', yogurt: '1 cup', granola: '0.5 cup', coconut: '2 tbsp' } },
+      { name: 'Avocado Toast', cals: 280, protein: 12, carbs: 30, fat: 14, ingredients: 'bread, avocado, eggs, tomato', portions: { bread: '2 slices', avocado: '0.5', eggs: '2', tomato: '0.5 medium' } },
+      { name: 'Bacon & Eggs', cals: 380, protein: 22, carbs: 15, fat: 20, ingredients: 'bacon, eggs, bread, butter', portions: { bacon: '4 slices', eggs: '3', bread: '1 slice', butter: '1 tbsp' } },
+      { name: 'Smoked Chicken Drumsticks & Hash', cals: 420, protein: 35, carbs: 35, fat: 14, ingredients: 'chicken drumsticks, potatoes, onion, garlic', portions: { 'chicken drumsticks': '3 (8 oz)', potatoes: '1 cup', onion: '0.5 cup', garlic: '2 cloves' } },
+      { name: 'Honey Garlic Chicken Thighs', cals: 440, protein: 38, carbs: 32, fat: 16, ingredients: 'chicken thighs, honey, garlic, toast, butter', portions: { 'chicken thighs': '2 (8 oz)', honey: '1 tbsp', garlic: '3 cloves', toast: '2 slices', butter: '1 tbsp' } }
     ],
     lunches: [
-      { name: 'Grilled Chicken Breast w/ Rice', cals: 450, protein: 40, carbs: 50, fat: 8 },
-      { name: 'Turkey & Avocado Wrap', cals: 420, protein: 30, carbs: 40, fat: 15 },
-      { name: 'Tuna Salad', cals: 320, protein: 35, carbs: 20, fat: 12 },
-      { name: 'Beef & Broccoli', cals: 480, protein: 45, carbs: 40, fat: 12 },
-      { name: 'Salmon & Sweet Potato', cals: 520, protein: 38, carbs: 50, fat: 16 },
-      { name: 'Chicken & Pasta Primavera', cals: 490, protein: 42, carbs: 55, fat: 10 },
-      { name: 'Turkey Meatball Sub', cals: 410, protein: 35, carbs: 45, fat: 12 },
-      { name: 'Steak & Potatoes', cals: 550, protein: 48, carbs: 55, fat: 15 }
+      { name: 'Grilled Chicken Breast w/ Rice', cals: 450, protein: 40, carbs: 50, fat: 8, ingredients: 'chicken breast, rice, broccoli, olive oil', portions: { 'chicken breast': '6 oz', rice: '1 cup cooked', broccoli: '2 cups', 'olive oil': '1 tbsp' } },
+      { name: 'Turkey & Avocado Wrap', cals: 420, protein: 30, carbs: 40, fat: 15, ingredients: 'turkey, tortilla wrap, avocado, lettuce, tomato', portions: { turkey: '6 oz', 'tortilla wrap': '1', avocado: '0.5', lettuce: '2 cups', tomato: '0.5 medium' } },
+      { name: 'Tuna Salad', cals: 320, protein: 35, carbs: 20, fat: 12, ingredients: 'canned tuna, mixed greens, mayo, celery', portions: { 'canned tuna': '2 cans (5oz)', 'mixed greens': '3 cups', mayo: '2 tbsp', celery: '1 cup' } },
+      { name: 'Beef & Broccoli', cals: 480, protein: 45, carbs: 40, fat: 12, ingredients: 'lean ground beef, broccoli, brown rice, soy sauce', portions: { 'lean ground beef': '6 oz', broccoli: '3 cups', 'brown rice': '0.75 cup cooked', 'soy sauce': '2 tbsp' } },
+      { name: 'Salmon & Sweet Potato', cals: 520, protein: 38, carbs: 50, fat: 16, ingredients: 'salmon fillet, sweet potato, asparagus, olive oil', portions: { 'salmon fillet': '6 oz', 'sweet potato': '1 medium', asparagus: '1 cup', 'olive oil': '1 tbsp' } },
+      { name: 'Chicken & Pasta Primavera', cals: 490, protein: 42, carbs: 55, fat: 10, ingredients: 'chicken breast, pasta, zucchini, tomato, garlic', portions: { 'chicken breast': '6 oz', pasta: '1.5 cups cooked', zucchini: '1 cup', tomato: '1 medium', garlic: '2 cloves' } },
+      { name: 'Turkey Meatball Sub', cals: 410, protein: 35, carbs: 45, fat: 12, ingredients: 'ground turkey, sub roll, marinara sauce, cheese', portions: { 'ground turkey': '5 oz', 'sub roll': '1 (6 inch)', 'marinara sauce': '0.5 cup', cheese: '1 oz' } },
+      { name: 'Steak & Potatoes', cals: 550, protein: 48, carbs: 55, fat: 15, ingredients: 'sirloin steak, potatoes, green beans, butter', portions: { 'sirloin steak': '7 oz', potatoes: '1 large', 'green beans': '1.5 cups', butter: '1 tbsp' } },
+      { name: 'Smoked Prime Rib w/ Loaded Potatoes', cals: 580, protein: 52, carbs: 48, fat: 18, ingredients: 'prime rib, baked potato, sour cream, cheese, bacon', portions: { 'prime rib': '7 oz', 'baked potato': '1 large', 'sour cream': '2 tbsp', cheese: '0.5 oz', bacon: '2 slices' } },
+      { name: 'Cowboy Butter Chicken w/ Rice', cals: 510, protein: 44, carbs: 52, fat: 14, ingredients: 'chicken breast, butter, garlic, rice, bell peppers', portions: { 'chicken breast': '6 oz', butter: '2 tbsp', garlic: '3 cloves', rice: '1 cup cooked', 'bell peppers': '0.5 cup' } }
     ],
     dinners: [
-      { name: 'Grilled Salmon w/ Veggies', cals: 480, protein: 42, carbs: 35, fat: 18 },
-      { name: 'Lean Ground Turkey Tacos', cals: 420, protein: 38, carbs: 40, fat: 12 },
-      { name: 'Chicken Fajitas', cals: 450, protein: 40, carbs: 45, fat: 12 },
-      { name: 'Baked Tilapia w/ Rice', cals: 400, protein: 38, carbs: 45, fat: 8 },
-      { name: 'Sirloin Steak w/ Asparagus', cals: 520, protein: 48, carbs: 30, fat: 20 },
-      { name: 'Herb Roasted Chicken', cals: 400, protein: 42, carbs: 35, fat: 10 },
-      { name: 'Shrimp Pad Thai', cals: 460, protein: 32, carbs: 55, fat: 12 },
-      { name: 'Meatloaf w/ Sweet Potato', cals: 490, protein: 45, carbs: 50, fat: 12 }
+      { name: 'Grilled Salmon w/ Veggies', cals: 480, protein: 42, carbs: 35, fat: 18, ingredients: 'salmon fillet, bell peppers, broccoli, olive oil, garlic', portions: { 'salmon fillet': '6 oz', 'bell peppers': '1 cup', broccoli: '2 cups', 'olive oil': '1 tbsp', garlic: '2 cloves' } },
+      { name: 'Lean Ground Turkey Tacos', cals: 420, protein: 38, carbs: 40, fat: 12, ingredients: 'ground turkey, taco shells, lettuce, tomato, cheese', portions: { 'ground turkey': '6 oz', 'taco shells': '3', lettuce: '1 cup', tomato: '1 medium', cheese: '0.5 cup' } },
+      { name: 'Chicken Fajitas', cals: 450, protein: 40, carbs: 45, fat: 12, ingredients: 'chicken breast, bell peppers, onion, tortillas, olive oil', portions: { 'chicken breast': '6 oz', 'bell peppers': '1 large', onion: '0.5 large', tortillas: '3', 'olive oil': '1 tbsp' } },
+      { name: 'Baked Tilapia w/ Rice', cals: 400, protein: 38, carbs: 45, fat: 8, ingredients: 'tilapia fillet, brown rice, zucchini, lemon', portions: { 'tilapia fillet': '7 oz', 'brown rice': '1 cup cooked', zucchini: '1 cup', lemon: '0.5' } },
+      { name: 'Sirloin Steak w/ Asparagus', cals: 520, protein: 48, carbs: 30, fat: 20, ingredients: 'sirloin steak, asparagus, baked potato, butter', portions: { 'sirloin steak': '7 oz', asparagus: '1.5 cups', 'baked potato': '1 large', butter: '1 tbsp' } },
+      { name: 'Herb Roasted Chicken', cals: 400, protein: 42, carbs: 35, fat: 10, ingredients: 'chicken breast, rosemary, thyme, roasted vegetables, olive oil', portions: { 'chicken breast': '6 oz', rosemary: '1 tsp', thyme: '1 tsp', 'roasted vegetables': '2 cups', 'olive oil': '1 tbsp' } },
+      { name: 'Shrimp Pad Thai', cals: 460, protein: 32, carbs: 55, fat: 12, ingredients: 'shrimp, rice noodles, peanuts, egg, bell peppers', portions: { shrimp: '6 oz', 'rice noodles': '1.5 cups cooked', peanuts: '0.25 cup', egg: '1', 'bell peppers': '1 cup' } },
+      { name: 'Meatloaf w/ Sweet Potato', cals: 490, protein: 45, carbs: 50, fat: 12, ingredients: 'ground beef, breadcrumbs, egg, ketchup, sweet potato', portions: { 'ground beef': '6 oz', breadcrumbs: '0.25 cup', egg: '1', ketchup: '2 tbsp', 'sweet potato': '1 large' } },
+      { name: 'Smoked Beef Tenderloin w/ Loaded Potato', cals: 620, protein: 55, carbs: 50, fat: 18, ingredients: 'beef tenderloin, baked potato, butter, sour cream, bacon, cheese', portions: { 'beef tenderloin': '8 oz', 'baked potato': '1 large', butter: '1 tbsp', 'sour cream': '2 tbsp', bacon: '2 slices', cheese: '0.5 oz' } },
+      { name: 'Garlic Butter Scallops w/ Pasta', cals: 480, protein: 36, carbs: 48, fat: 14, ingredients: 'scallops, butter, garlic, pasta, parmesan cheese', portions: { scallops: '8 oz', butter: '2 tbsp', garlic: '4 cloves', pasta: '1.5 cups cooked', 'parmesan cheese': '0.5 oz' } }
     ],
     snacks: [
-      { name: 'Protein Bar', cals: 200, protein: 20, carbs: 20, fat: 6 },
-      { name: 'Mixed Nuts', cals: 180, protein: 6, carbs: 10, fat: 16 },
-      { name: 'Greek Yogurt', cals: 120, protein: 15, carbs: 8, fat: 2 },
-      { name: 'Apple w/ Almond Butter', cals: 200, protein: 7, carbs: 25, fat: 10 },
-      { name: 'Cheese & Crackers', cals: 180, protein: 8, carbs: 20, fat: 9 },
-      { name: 'Protein Shake', cals: 150, protein: 25, carbs: 10, fat: 2 },
-      { name: 'Beef Jerky', cals: 140, protein: 20, carbs: 5, fat: 4 },
-      { name: 'Cottage Cheese', cals: 110, protein: 14, carbs: 5, fat: 5 }
+      { name: 'Protein Bar', cals: 200, protein: 20, carbs: 20, fat: 6, ingredients: 'whey protein, oats, almonds, chocolate', portions: { 'whey protein': '1 scoop', oats: '0.5 cup', almonds: '0.25 cup', chocolate: '1 tbsp' } },
+      { name: 'Mixed Nuts', cals: 180, protein: 6, carbs: 10, fat: 16, ingredients: 'almonds, cashews, walnuts, peanuts', portions: { almonds: '0.33 oz', cashews: '0.33 oz', walnuts: '0.33 oz', peanuts: '0.33 oz' } },
+      { name: 'Greek Yogurt', cals: 120, protein: 15, carbs: 8, fat: 2, ingredients: 'greek yogurt', portions: { 'greek yogurt': '1 cup' } },
+      { name: 'Apple w/ Almond Butter', cals: 200, protein: 7, carbs: 25, fat: 10, ingredients: 'apple, almond butter', portions: { apple: '1 medium', 'almond butter': '1.5 tbsp' } },
+      { name: 'Cheese & Crackers', cals: 180, protein: 8, carbs: 20, fat: 9, ingredients: 'cheddar cheese, whole grain crackers', portions: { 'cheddar cheese': '1 oz', 'whole grain crackers': '10' } },
+      { name: 'Protein Shake', cals: 150, protein: 25, carbs: 10, fat: 2, ingredients: 'whey protein powder, milk', portions: { 'whey protein powder': '1 scoop', milk: '1 cup' } },
+      { name: 'Beef Jerky', cals: 140, protein: 20, carbs: 5, fat: 4, ingredients: 'beef jerky', portions: { 'beef jerky': '2 oz' } },
+      { name: 'Cottage Cheese', cals: 110, protein: 14, carbs: 5, fat: 5, ingredients: 'cottage cheese', portions: { 'cottage cheese': '1 cup' } }
     ]
   };
   
   function getRandomMeal(category) {
     const meals = mealDatabase[category];
-    return meals[Math.floor(Math.random() * meals.length)];
+    const meal = meals[Math.floor(Math.random() * meals.length)];
+    console.log('getRandomMeal selected:', meal.name, 'has portions:', !!meal.portions, 'portions keys:', meal.portions ? Object.keys(meal.portions) : 'N/A');
+    return meal;
   }
   
   async function generateWeeklyPlan() {
@@ -1467,9 +2161,14 @@
             deficit,
             createdAt: new Date()
           });
+          
+          // Add meal plan ingredients to grocery list
+          await addIngredientsFromMealPlan();
         }
       } catch (err) {
         console.log('Firestore save skipped, using local state');
+        // Still try to add ingredients even if Firestore save fails
+        await addIngredientsFromMealPlan();
       }
       
       console.log('Displaying meal plan');
@@ -1507,36 +2206,52 @@
           
           <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
-              <strong>Breakfast:</strong>
-              <input type="text" value="${meals.breakfast.name}" class="mealInput" data-day="${day}" data-meal="breakfast" style="font-size: 14px; padding: 8px; width: 100%;">
-              <small style="color: #999;">${meals.breakfast.cals} cal | P:${meals.breakfast.protein}g C:${meals.breakfast.carbs}g F:${meals.breakfast.fat}g</small>
+              <strong style="color: #b7ff25;">🍳 Breakfast</strong>
+              <input type="text" value="${meals.breakfast.name}" class="mealInput" data-day="${day}" data-meal="breakfast" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
+              <small style="color: #999;">💪 ${meals.breakfast.cals} cal | P:${meals.breakfast.protein}g | C:${meals.breakfast.carbs}g | F:${meals.breakfast.fat}g</small>
+              ${meals.breakfast.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
+                <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
+                <small style="color: #ccc;">${Object.entries(meals.breakfast.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
+              </div>` : ''}
             </div>
             <button class="swapMealBtn" data-day="${day}" data-meal="breakfast" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
           </div>
           
           <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
-              <strong>Lunch:</strong>
-              <input type="text" value="${meals.lunch.name}" class="mealInput" data-day="${day}" data-meal="lunch" style="font-size: 14px; padding: 8px; width: 100%;">
-              <small style="color: #999;">${meals.lunch.cals} cal | P:${meals.lunch.protein}g C:${meals.lunch.carbs}g F:${meals.lunch.fat}g</small>
+              <strong style="color: #b7ff25;">🍗 Lunch</strong>
+              <input type="text" value="${meals.lunch.name}" class="mealInput" data-day="${day}" data-meal="lunch" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
+              <small style="color: #999;">💪 ${meals.lunch.cals} cal | P:${meals.lunch.protein}g | C:${meals.lunch.carbs}g | F:${meals.lunch.fat}g</small>
+              ${meals.lunch.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
+                <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
+                <small style="color: #ccc;">${Object.entries(meals.lunch.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
+              </div>` : ''}
             </div>
             <button class="swapMealBtn" data-day="${day}" data-meal="lunch" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
           </div>
           
           <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
-              <strong>Dinner:</strong>
-              <input type="text" value="${meals.dinner.name}" class="mealInput" data-day="${day}" data-meal="dinner" style="font-size: 14px; padding: 8px; width: 100%;">
-              <small style="color: #999;">${meals.dinner.cals} cal | P:${meals.dinner.protein}g C:${meals.dinner.carbs}g F:${meals.dinner.fat}g</small>
+              <strong style="color: #b7ff25;">🍽️ Dinner</strong>
+              <input type="text" value="${meals.dinner.name}" class="mealInput" data-day="${day}" data-meal="dinner" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
+              <small style="color: #999;">💪 ${meals.dinner.cals} cal | P:${meals.dinner.protein}g | C:${meals.dinner.carbs}g | F:${meals.dinner.fat}g</small>
+              ${meals.dinner.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
+                <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
+                <small style="color: #ccc;">${Object.entries(meals.dinner.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
+              </div>` : ''}
             </div>
             <button class="swapMealBtn" data-day="${day}" data-meal="dinner" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
           </div>
           
           <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
             <div>
-              <strong>Snack:</strong>
-              <input type="text" value="${meals.snack.name}" class="mealInput" data-day="${day}" data-meal="snack" style="font-size: 14px; padding: 8px; width: 100%;">
-              <small style="color: #999;">${meals.snack.cals} cal | P:${meals.snack.protein}g C:${meals.snack.carbs}g F:${meals.snack.fat}g</small>
+              <strong style="color: #b7ff25;">🍎 Snack</strong>
+              <input type="text" value="${meals.snack.name}" class="mealInput" data-day="${day}" data-meal="snack" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
+              <small style="color: #999;">💪 ${meals.snack.cals} cal | P:${meals.snack.protein}g | C:${meals.snack.carbs}g | F:${meals.snack.fat}g</small>
+              ${meals.snack.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
+                <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
+                <small style="color: #ccc;">${Object.entries(meals.snack.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
+              </div>` : ''}
             </div>
             <button class="swapMealBtn" data-day="${day}" data-meal="snack" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
           </div>
@@ -1651,6 +2366,11 @@
       });
       
       alert('Meal plan saved!');
+      
+      // Update grocery list with new meal ingredients
+      if (typeof loadGroceryList === 'function') {
+        loadGroceryList();
+      }
     } catch (err) {
       alert('Error saving: ' + err.message);
     }
@@ -1772,38 +2492,176 @@
   let currentAthleteId = null;
   
   // Wire up new coach page buttons
-  e('coachAddAthleteBtn').onclick = async () => {
-    const email = e('coachAddAthleteEmail').value.trim();
-    if (!email) {
-      alert('Enter athlete email');
-      return;
-    }
+  // GENERATE RANDOM CODE
+  function generateJoinCode() {
+    return Math.random().toString(36).substring(2, 8).toUpperCase();
+  }
+  
+  // COACH JOIN CODE HANDLERS
+  async function initializeCoachJoinCode() {
+    const user = auth.currentUser;
+    if (!user || !coachMode) return;
     
     try {
+      const coachSnap = await getDoc(doc(db, 'coaches', user.uid));
+      const coachData = coachSnap.data() || {};
+      
+      // If no join code exists, generate one
+      if (!coachData.joinCode) {
+        const newCode = generateJoinCode();
+        await updateDoc(doc(db, 'coaches', user.uid), { joinCode: newCode });
+        e('coachJoinCode').value = newCode;
+      } else {
+        e('coachJoinCode').value = coachData.joinCode;
+      }
+    } catch (err) {
+      console.error('Error initializing join code:', err);
+    }
+  }
+  
+  // Copy join code
+  if (e('coachCopyCodeBtn')) {
+    e('coachCopyCodeBtn').onclick = () => {
+      const code = e('coachJoinCode').value;
+      if (code) {
+        navigator.clipboard.writeText(code);
+        const btn = e('coachCopyCodeBtn');
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = originalText, 2000);
+      }
+    };
+  }
+  
+  // Regenerate join code
+  if (e('coachRegenerateCodeBtn')) {
+    e('coachRegenerateCodeBtn').onclick = async () => {
       const user = auth.currentUser;
       if (!user) return;
       
-      const coachesRef = collection(db, 'coaches');
-      const coachDocRef = doc(coachesRef, user.uid);
+      const confirmed = confirm('Generate a new join code? The old code will stop working.');
+      if (!confirmed) return;
       
-      const coachSnap = await getDoc(coachDocRef);
-      let coachData = coachSnap.exists() ? coachSnap.data() : { managedAthletes: [] };
-      
-      if (!coachData.managedAthletes) coachData.managedAthletes = [];
-      if (!coachData.managedAthletes.includes(email)) {
-        coachData.managedAthletes.push(email);
-        await setDoc(coachDocRef, coachData);
-        
-        e('coachAddAthleteEmail').value = '';
-        alert('Athlete email added!');
-        await loadCoachAthletes();
-      } else {
-        alert('Athlete already added');
+      try {
+        const newCode = generateJoinCode();
+        await updateDoc(doc(db, 'coaches', user.uid), { joinCode: newCode });
+        e('coachJoinCode').value = newCode;
+        alert('New join code generated!');
+      } catch (err) {
+        alert('Error: ' + err.message);
       }
-    } catch (err) {
-      alert('Error: ' + err.message);
-    }
-  };
+    };
+  }
+  
+  // ATHLETE JOIN COACH TEAM
+  if (e('joinCoachBtn')) {
+    e('joinCoachBtn').onclick = async () => {
+      const code = e('joinCoachCode').value.trim().toUpperCase();
+      const msgEl = e('joinCoachMessage');
+      
+      if (!code) {
+        msgEl.textContent = 'Enter a join code';
+        msgEl.style.color = '#ff6b6b';
+        return;
+      }
+      
+      if (!auth.currentUser) {
+        msgEl.textContent = 'Not logged in';
+        msgEl.style.color = '#ff6b6b';
+        return;
+      }
+      
+      try {
+        e('joinCoachBtn').disabled = true;
+        
+        // Find coach with this join code
+        const coachesRef = collection(db, 'coaches');
+        const q = query(coachesRef, where('joinCode', '==', code));
+        const coachSnap = await getDocs(q);
+        
+        if (coachSnap.empty) {
+          msgEl.textContent = 'Invalid join code';
+          msgEl.style.color = '#ff6b6b';
+          e('joinCoachBtn').disabled = false;
+          return;
+        }
+        
+        const coachDoc = coachSnap.docs[0];
+        const coachId = coachDoc.id;
+        const coachData = coachDoc.data();
+        
+        // Add athlete email to coach's managedAthletes
+        const athleteEmail = auth.currentUser.email;
+        let managedAthletes = coachData.managedAthletes || [];
+        
+        if (managedAthletes.includes(athleteEmail)) {
+          msgEl.textContent = 'Already joined this team!';
+          msgEl.style.color = '#999';
+          e('joinCoachBtn').disabled = false;
+          return;
+        }
+        
+        managedAthletes.push(athleteEmail);
+        await updateDoc(doc(db, 'coaches', coachId), { managedAthletes });
+        
+        // Also store coach info on athlete profile for reference
+        await updateDoc(doc(db, 'athletes', auth.currentUser.uid), { 
+          coachId: coachId,
+          joinedAt: new Date()
+        });
+        
+        msgEl.textContent = '✅ Successfully joined team!';
+        msgEl.style.color = '#b7ff25';
+        e('joinCoachCode').value = '';
+        
+        setTimeout(() => {
+          msgEl.textContent = '';
+        }, 3000);
+        
+      } catch (err) {
+        msgEl.textContent = 'Error: ' + err.message;
+        msgEl.style.color = '#ff6b6b';
+      } finally {
+        e('joinCoachBtn').disabled = false;
+      }
+    };
+  }
+
+  // OLD CODE - COACH ADD ATHLETE BY EMAIL (keeping for now but may remove)
+  if (e('coachAddAthleteBtn')) {
+    e('coachAddAthleteBtn').onclick = async () => {
+      const email = e('coachAddAthleteEmail').value.trim();
+      if (!email) {
+        alert('Enter athlete email');
+        return;
+      }
+      
+      try {
+        const user = auth.currentUser;
+        if (!user) return;
+        
+        const coachesRef = collection(db, 'coaches');
+        const coachDocRef = doc(coachesRef, user.uid);
+        
+        const coachSnap = await getDoc(coachDocRef);
+        let coachData = coachSnap.exists() ? coachSnap.data() : { managedAthletes: [] };
+        
+        if (!coachData.managedAthletes) coachData.managedAthletes = [];
+        if (!coachData.managedAthletes.includes(email)) {
+          coachData.managedAthletes.push(email);
+          await setDoc(coachDocRef, coachData);
+          
+          e('coachAddAthleteEmail').value = '';
+          alert('Athlete email added!');
+          await loadCoachAthletes();
+        } else {
+          alert('Athlete already added');
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    };
+  }
 
   // COACH SAVE SKIN FOLD MEASUREMENTS
   if (e('coachSaveSkinFoldBtn')) {
@@ -1843,15 +2701,20 @@
       const user = auth.currentUser;
       if (!user) return;
       
+      // Initialize join code
+      await initializeCoachJoinCode();
+      
       const coachDocRef = doc(db, 'coaches', user.uid);
       const coachSnap = await getDoc(coachDocRef);
       
       managedAthletes = [];
       const athletesList = e('coachAthletesList');
+      const noAthletes = e('noAthletes');
       athletesList.innerHTML = '';
       
       if (!coachSnap.exists() || !coachSnap.data().managedAthletes) {
-        athletesList.innerHTML = '<p style="color: #999; font-size: 12px;">No athletes added yet</p>';
+        noAthletes.style.display = 'block';
+        e('athleteCount').textContent = '0';
         return;
       }
       
@@ -1870,18 +2733,48 @@
         console.log('Query error:', err);
       }
       
+      e('athleteCount').textContent = managedAthletes.length;
+      
       if (managedAthletes.length === 0) {
-        athletesList.innerHTML = '<p style="color: #999; font-size: 12px;">Added athletes will appear here once they create accounts</p>';
+        noAthletes.style.display = 'block';
       } else {
+        noAthletes.style.display = 'none';
         managedAthletes.forEach(athlete => {
+          const weightDiff = (athlete.todayWeight - athlete.goalWeight).toFixed(1);
+          const isOnTrack = athlete.todayWeight <= athlete.goalWeight;
+          const statusColor = isOnTrack ? '#4ade80' : '#ff6b6b';
+          
           const athleteCard = document.createElement('div');
-          athleteCard.style.cssText = 'padding: 12px; background: rgba(183,255,37,0.1); border-radius: 4px; display: flex; justify-content: space-between; align-items: center;';
+          athleteCard.style.cssText = `
+            padding: 16px; 
+            background: #222; 
+            border-radius: 8px; 
+            border-left: 4px solid ${statusColor};
+            display: grid;
+            gap: 8px;
+          `;
           athleteCard.innerHTML = `
-            <div>
-              <strong>${athlete.name || 'Unknown'}</strong>
-              <p style="margin: 2px 0; font-size: 12px; color: #999;">Weight: ${athlete.todayWeight || '-'} lbs | Goal: ${athlete.goalWeight || '-'} lbs</p>
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div>
+                <strong style="font-size: 16px;">${athlete.name || 'Unknown'}</strong>
+                <p style="margin: 4px 0 0 0; font-size: 12px; color: #999;">${athlete.email}</p>
+              </div>
+              <button style="padding: 6px 12px; font-size: 11px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;" onclick="switchToAthleteProfile('${athlete.id}')">View Profile</button>
             </div>
-            <button style="padding: 6px 12px; font-size: 11px; background: #b7ff25; border: none; border-radius: 4px; cursor: pointer;" onclick="switchToAthleteProfile('${athlete.id}')">View</button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; font-size: 12px;">
+              <div>
+                <p style="margin: 0; color: #999;">Current Weight</p>
+                <p style="margin: 0; color: #b7ff25; font-weight: bold;">${athlete.todayWeight || '-'} lbs</p>
+              </div>
+              <div>
+                <p style="margin: 0; color: #999;">Goal Weight</p>
+                <p style="margin: 0; color: #b7ff25; font-weight: bold;">${athlete.goalWeight || '-'} lbs</p>
+              </div>
+              <div>
+                <p style="margin: 0; color: #999;">Remaining</p>
+                <p style="margin: 0; color: ${statusColor}; font-weight: bold;">${isOnTrack ? '✅ ' : ''}${Math.abs(weightDiff)} lbs</p>
+              </div>
+            </div>
           `;
           athletesList.appendChild(athleteCard);
         });
@@ -1897,7 +2790,9 @@
       if (athleteSnap.exists()) {
         userProfile = athleteSnap.data();
         currentAthleteId = athleteId;
-        loadDashboard();
+        await loadDashboard().catch(err => {
+          console.error('Error loading athlete dashboard:', err);
+        });
         
         // Show coach skin fold edit section if coach is viewing athlete
         if (coachMode) {

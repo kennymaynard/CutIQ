@@ -1,0 +1,2839 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>CutIQ - v1797398640 - Wrestling Weight Management</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #101210; color: #fff; font: 16px system-ui; margin: 0; }
+    [hidden] { display: none !important; }
+    main { max-width: 1100px; margin: 0 auto; padding: 32px; }
+    h1 { font-size: 48px; letter-spacing: -2px; margin: 0 0 8px 0; color: #b7ff25; }
+    h2 { font-size: 24px; color: #b7ff25; margin: 24px 0 12px 0; }
+    p { color: #bbb; margin: 8px 0; }
+    input, button, select, textarea { box-sizing: border-box; padding: 12px; margin: 8px 0; border-radius: 8px; font: inherit; }
+    input, select, textarea { background: #222; color: white; border: 1px solid #555; width: 100%; }
+    button { background: #b7ff25; color: #111; border: 0; font-weight: bold; cursor: pointer; }
+    button:hover { background: #c4ff4d; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    section { background: #191c19; border: 1px solid #353b35; border-radius: 12px; padding: 24px; margin: 16px 0; }
+    .nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 24px 0; }
+    .nav button { margin: 0; padding: 12px; }
+    .nav button[data-active="true"] { background: #b7ff25; color: #111; }
+    .nav button[data-active="false"] { background: #252925; color: #fff; border: 1px solid #414841; }
+    
+    /* Auth Screen */
+    #authScreen { background: #191c19; border: 2px solid #b7ff25; border-radius: 12px; padding: 32px; max-width: 400px; margin: 10vh auto; }
+    
+    /* Onboarding Modal */
+    #onboardingModal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    #onboardingModal > div { background: #191c19; border: 2px solid #b7ff25; border-radius: 12px; padding: 32px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th, td { border: 1px solid #555; padding: 12px; text-align: left; }
+    th { background: #222; color: #b7ff25; font-weight: bold; }
+    
+    /* Cards */
+    .card { background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #b7ff25; margin: 12px 0; }
+    .card-value { font-size: 20px; font-weight: bold; color: #b7ff25; }
+    
+    @media (max-width: 600px) {
+      main { padding: 16px; }
+      .nav { grid-template-columns: repeat(2, 1fr); }
+      h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <h1 style="text-align: center;">CutIQ</h1>
+  <p style="text-align: center; color: #999;">Wrestling Weight Management</p>
+  
+  <div id="signInView">
+    <h2 style="font-size: 20px; margin-top: 0;">Sign In</h2>
+    <input id="authEmail" type="email" placeholder="Email">
+    <input id="authPassword" type="password" placeholder="Password">
+    <button id="signInBtn">Sign In</button>
+    <p style="text-align: center; margin-top: 16px;">
+      <button id="signUpToggle" style="background: none; color: #b7ff25; padding: 0; border: none;">Create account</button>
+    </p>
+    <p id="authStatus" style="color: #ff6b6b; text-align: center; min-height: 20px;"></p>
+  </div>
+  
+  <div id="signUpView" hidden>
+    <h2 style="font-size: 20px; margin-top: 0;">Create Account</h2>
+    
+    <div style="background: rgba(183,255,37,0.1); padding: 12px; border-radius: 4px; margin-bottom: 16px; border: 2px solid #b7ff25;">
+      <label style="display: block;">
+        <span style="font-size: 13px; color: #b7ff25; font-weight: bold; display: block; margin-bottom: 8px;">👤 Account Type (required)</span>
+        <select id="signupAccountType" style="width: 100%; padding: 10px; margin: 0; background: #1a1a1a; color: #fff; border: 1px solid #555; border-radius: 4px; font-size: 14px; font-weight: bold;" required>
+          <option value="">-- Select Account Type --</option>
+          <option value="athlete">🏋️ ATHLETE - Track your weight & nutrition</option>
+          <option value="coach">🎯 COACH - Manage your athletes</option>
+        </select>
+      </label>
+    </div>
+    
+    <input id="signupEmail" type="email" placeholder="Email" required>
+    <input id="signupPassword" type="password" placeholder="Password (8+ chars)" required>
+    <input id="signupPasswordConfirm" type="password" placeholder="Confirm Password" required>
+    <button id="signUpBtn">Create Account</button>
+    <p style="text-align: center; margin-top: 16px;">
+      <button id="signInToggle" style="background: none; color: #b7ff25; padding: 0; border: none;">Sign in instead</button>
+    </p>
+    <p id="signupStatus" style="color: #ff6b6b; text-align: center; min-height: 20px;"></p>
+  </div>
+</div>
+
+<!-- ONBOARDING MODAL -->
+<div id="onboardingModal" hidden>
+  <div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h1 style="margin: 0; font-size: 28px;">Complete Your Profile</h1>
+      <button id="onbLogoutBtn" style="padding: 6px 12px; background: #333; border: 1px solid #666; color: #fff; cursor: pointer; border-radius: 4px; font-size: 12px;">← Back to Login</button>
+    </div>
+    <p style="text-align: center; margin-top: 0;">Enter your info to get started</p>
+    
+    <label style="display: block; margin: 12px 0;">Full Name<input id="onbName" type="text" required></label>
+    <label style="display: block; margin: 12px 0;">Date of Birth<input id="onbDOB" type="date" required></label>
+    <label style="display: block; margin: 12px 0;">Gender
+      <select id="onbGender" style="width: 100%; padding: 8px; margin: 8px 0;" required>
+        <option value="">-- Select --</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+    </label>
+    <label style="display: block; margin: 12px 0;">Height (inches)<input id="onbHeight" type="number" min="30" max="100" step="0.1" required></label>
+    <label style="display: block; margin: 12px 0;">Assessment Date<input id="onbAssessmentDate" type="date" required></label>
+    <label style="display: block; margin: 12px 0;">Assessment Weight (lbs)<input id="onbAssessmentWeight" type="number" min="80" max="285" step="0.1" required></label>
+    <label style="display: block; margin: 12px 0;">Today's Weight (lbs)<input id="onbTodayWeight" type="number" min="80" max="285" step="0.1" required></label>
+    
+    <!-- MALE SKIN FOLDS -->
+    <div id="maleSkinfolds">
+      <p style="font-weight: bold; color: #b7ff25; margin-top: 16px;">Skin Fold Measurements (mm)</p>
+      <label style="display: block; margin: 12px 0;">Scapula (mm)<input id="onbScapula" type="number" min="0" step="0.1" required></label>
+      <label style="display: block; margin: 12px 0;">Tricep (mm)<input id="onbTricep" type="number" min="0" step="0.1" required></label>
+      <label style="display: block; margin: 12px 0;">Stomach (mm)<input id="onbStomach" type="number" min="0" step="0.1" required></label>
+    </div>
+    
+    <!-- FEMALE SKIN FOLDS -->
+    <div id="femaleSkinfolds" hidden>
+      <p style="font-weight: bold; color: #b7ff25; margin-top: 16px;">Skin Fold Measurements (mm)</p>
+      <label style="display: block; margin: 12px 0;">Scapula (mm)<input id="onbScapulaF" type="number" min="0" step="0.1" required></label>
+      <label style="display: block; margin: 12px 0;">Tricep (mm)<input id="onbTricepF" type="number" min="0" step="0.1"></label>
+    </div>
+    
+    <label style="display: block; margin: 12px 0;">Food Dislikes (comma-separated)<textarea id="onbDislikes" placeholder="e.g., peanuts, dairy"></textarea></label>
+    
+    <p id="onbMessage" style="text-align: center; color: #ff6b6b; min-height: 20px;"></p>
+    <button id="onbSubmit" style="width: 100%; margin-top: 16px;">Save Profile</button>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<main id="mainDashboard" hidden>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h1>Welcome, <span id="dashboardName">Athlete</span>!</h1>
+    <button id="logoutBtn" style="padding: 8px 16px;">Logout</button>
+  </div>
+  
+  <!-- NAVIGATION -->
+  <div class="nav">
+    <button data-page="profile" data-active="false">Profile</button>
+    <button data-page="weight" data-active="false">Weight Calendar</button>
+    <button data-page="meals" data-active="false">Meal Planner</button>
+    <button data-page="energy" data-active="false">Quick Energy</button>
+    <button data-page="grocery" data-active="false">🛒 Grocery List</button>
+    <button data-page="coach" data-active="false">Coach</button>
+    <button data-page="settings" data-active="false">⚙️ Settings</button>
+  </div>
+  
+  <!-- QUICK DAILY LOG (Always visible) -->
+  <section>
+    <h2>Today's Quick Log</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <label style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-size: 12px; color: #999;">Daily Weight (lbs)</span>
+          <input id="quickLogWeightInput" type="number" min="80" max="285" step="0.1" placeholder="Weight">
+        </label>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <label style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-size: 12px; color: #999;">Water Intake (oz)</span>
+          <input id="quickLogWaterInput" type="number" min="0" step="0.5" placeholder="Water">
+        </label>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <label style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-size: 12px; color: #999;">Time of Day</span>
+          <input id="quickLogTimeInput" type="time">
+        </label>
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button id="quickLogBtn" style="width: 100%; margin: 0;">Log</button>
+      </div>
+    </div>
+  </section>
+  
+  <!-- PROFILE PAGE -->
+  <div id="profilePage" hidden>
+    <section>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0;">Your Profile</h2>
+        <button id="editProfileBtn" style="padding: 8px 16px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Edit Profile</button>
+      </div>
+      
+      <div id="profileViewMode">
+        <div class="card">
+          <p style="margin: 0;">Name: <strong id="profileName">-</strong></p>
+        </div>
+        <div class="card">
+          <p style="margin: 0;">Age: <strong id="profileAge">-</strong></p>
+        </div>
+        <div class="card">
+          <p style="margin: 0;">Height: <strong id="profileHeight">-</strong> inches</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0;">Assessment Weight: <strong id="profileAssessment">-</strong> lbs</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0;">Goal Weight: <strong id="profileGoal">-</strong> lbs</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0;">Dislikes: <strong id="profileDislikes">-</strong></p>
+        </div>
+      </div>
+      
+      <div id="profileEditMode" hidden style="background: #222; padding: 20px; border-radius: 8px; margin: 16px 0;">
+        <h3 style="margin-top: 0; color: #b7ff25;">Edit Your Information</h3>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Name</span>
+          <input id="editName" type="text" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Date of Birth</span>
+          <input id="editDOB" type="date" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Height (inches)</span>
+          <input id="editHeight" type="number" min="40" max="84" step="0.5" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Goal Weight (lbs)</span>
+          <input id="editGoalWeight" type="number" min="80" max="285" step="0.5" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 12px 0;">
+          <span style="font-size: 12px; color: #999;">Dislikes (comma separated)</span>
+          <input id="editDislikes" type="text" placeholder="e.g. broccoli, fish" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;">
+          <button id="saveProfileBtn" style="padding: 12px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Save Changes</button>
+          <button id="cancelEditBtn" style="padding: 12px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; cursor: pointer; font-weight: bold;">Cancel</button>
+        </div>
+        <p id="editMessage" style="color: #999; margin-top: 12px; min-height: 20px; text-align: center;"></p>
+      </div>
+      
+      <div style="margin-top: 24px; padding: 16px; background: rgba(183,255,37,0.1); border-radius: 8px; border: 2px solid #b7ff25;">
+        <h3 style="margin-top: 0; color: #b7ff25;">👥 Join a Coach's Team</h3>
+        <p style="color: #999; font-size: 14px; margin-bottom: 12px;">If your coach gave you a join code, enter it here to connect with them.</p>
+        <div style="display: flex; gap: 8px;">
+          <input id="joinCoachCode" type="text" placeholder="Enter coach's team code" style="flex: 1; padding: 10px;">
+          <button id="joinCoachBtn" style="padding: 10px 20px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">Join Team</button>
+        </div>
+        <p id="joinCoachMessage" style="margin-top: 8px; min-height: 20px; font-size: 12px;"></p>
+      </div>
+      
+      <div style="margin-top: 24px; padding: 16px; background: rgba(183,255,37,0.1); border-radius: 8px; border: 2px solid #b7ff25;">
+        <h3 style="margin-top: 0; color: #b7ff25;">Switch to Coach Mode</h3>
+        <p style="color: #999; font-size: 14px;">Want to manage athletes instead? Switch your account to coach mode and add your team.</p>
+        <button id="switchToCoachBtn" style="width: 100%; padding: 12px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 8px;">Switch to Coach Mode</button>
+      </div>
+    </section>
+  </div>
+  
+  <!-- WEIGHT CALENDAR PAGE -->
+  <div id="weightPage" hidden>
+    <section>
+      <h2>Weight Loss Calendar</h2>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
+        <div class="card">
+          <p style="margin: 0; font-size: 12px;">Current Weight</p>
+          <p id="currentWeightDisplay" class="card-value">-</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0; font-size: 12px;">Current BFP</p>
+          <p id="currentBFPDisplay" class="card-value">-</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0; font-size: 12px;">Goal Weight</p>
+          <p id="goalWeightDisplay" class="card-value">-</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0; font-size: 12px;">Weight Loss Rate</p>
+          <p id="lossRateDisplay" class="card-value">-</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0; font-size: 12px;">Current Class</p>
+          <p id="currentClassDisplay" class="card-value">-</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0; font-size: 12px;">Target Date</p>
+          <p id="targetDateDisplay" class="card-value">-</p>
+        </div>
+      </div>
+      
+      <!-- Weight Progress Chart -->
+      <div id="weightChartSection" style="background: #222; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #b7ff25; display: none;">
+        <h3 style="margin: 0 0 12px 0; color: #b7ff25;">📊 Weight Progress (Last 7 Days)</h3>
+        <div id="weightChart" style="font-family: monospace; font-size: 11px; color: #999; overflow-x: auto; white-space: pre; line-height: 1.2;">Loading chart...</div>
+      </div>
+      
+      <div id="skinFoldSection" style="display: none; background: #222; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #b7ff25;">
+        <h3 style="margin: 0 0 12px 0; color: #b7ff25;">Current Skin Fold Measurements</h3>
+        <div id="skinFoldDisplay" style="display: grid; gap: 8px; font-size: 14px;">
+          <!-- Skin fold measurements will be displayed here -->
+        </div>
+      </div>
+
+      <div id="coachSkinFoldEditSection" hidden style="background: #222; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #b7ff25;">
+        <h3 style="margin: 0 0 12px 0; color: #b7ff25;">Edit Skin Fold Measurements</h3>
+        <label style="display: block; margin: 8px 0;">
+          <span style="font-size: 12px; color: #999;">Scapula (mm)</span>
+          <input id="coachScapulaInput" type="number" min="0" step="0.5" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 8px 0;">
+          <span style="font-size: 12px; color: #999;">Tricep (mm)</span>
+          <input id="coachTricepInput" type="number" min="0" step="0.5" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <label style="display: block; margin: 8px 0;">
+          <span style="font-size: 12px; color: #999;">Stomach (mm) - Males only</span>
+          <input id="coachStomachInput" type="number" min="0" step="0.5" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
+        </label>
+        <button id="coachSaveSkinFoldBtn" style="width: 100%; margin-top: 12px;">Save Measurements</button>
+      </div>
+      
+      <label style="display: block; margin: 16px 0;">Log Today's Weight<input id="logWeightInput" type="number" min="80" max="285" step="0.1"></label>
+      <button id="logWeightBtn">Save Weight</button>
+      
+      <label style="display: block; margin: 16px 0;">Water Intake (oz)<input id="logWaterInput" type="number" min="0" step="0.5"></label>
+      <button id="logWaterBtn">Save Water</button>
+      
+      <h3 style="margin-top: 24px;">Weight Timeline</h3>
+      <div style="font-size: 12px; color: #999; margin-bottom: 10px;">
+        <div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs 
+          <button id="editAssessmentBtn" style="padding: 4px 8px; font-size: 11px; margin-left: 8px; cursor: pointer; background: #b7ff25; border: 1px solid #999; border-radius: 4px;">Edit</button>
+          <input id="assessmentWeightInput" type="number" min="80" max="285" step="0.1" style="display: none; width: 80px; padding: 4px;">
+        </div>
+        <div>Weight Loss per Week: <span id="lossPercentDisplay">1.5</span>% (<span id="lossPerWeekDisplay">0</span> lbs)</div>
+        <div>Target Date: <span id="targetWeightDateDisplay">-</span></div>
+      </div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Day</th>
+              <th>Eligible Weight</th>
+              <th>Weight Class</th>
+              <th>Actual Weight</th>
+            </tr>
+          </thead>
+          <tbody id="weightTimeline">
+            <tr><td colspan="5" style="text-align: center; color: #999;">No data yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  
+  <!-- MEAL PLANNER PAGE -->
+  <div id="mealsPage" hidden>
+    <section>
+      <h2>Weekly Meal Planner</h2>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
+        <div class="card">
+          <p style="margin: 0; font-size: 12px;">Daily Calorie Target</p>
+          <p id="calorieTarget" class="card-value">-</p>
+        </div>
+        <div class="card">
+          <p style="margin: 0; font-size: 12px;">With Deficit</p>
+          <p id="calorieDeficitTarget" class="card-value">-</p>
+        </div>
+      </div>
+      
+      <label style="display: block; margin: 16px 0;">Calorie Deficit (%)<input id="deficitSlider" type="range" min="0" max="20" step="1" value="0"></label>
+      <p id="deficitDisplay" style="text-align: center; font-weight: bold;">0% deficit</p>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
+        <button id="generatePlanBtn" style="width: 100%;">Generate Weekly Plan</button>
+        <button id="savePlanBtn" style="width: 100%; background: #666;">Save Changes</button>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
+        <button id="printPlanBtn" style="width: 100%; background: #333; display: none;">📋 Print Plan</button>
+        <button id="filterMealsBtn" style="width: 100%; background: #333; display: none;">⚙️ Meal Filters</button>
+      </div>
+      
+      <div id="mealPlanContainer" style="display: none;">
+        <h3>Weekly Meals</h3>
+        <div id="weeklyMeals" style="display: grid; gap: 16px;">
+          <!-- Generated meals will go here -->
+        </div>
+      </div>
+      
+      <div id="noMealPlan" style="text-align: center; padding: 32px; color: #999;">
+        <p>No meal plan yet. Click "Generate Weekly Plan" to create one.</p>
+      </div>
+    </section>
+  </div>
+  
+  <!-- QUICK ENERGY PAGE -->
+  <div id="energyPage" hidden>
+    <section style="overflow: visible; min-height: auto;">
+      <h2>Quick Energy Options</h2>
+      <p style="color: #999;">Post-weigh-in quick fueling recipes</p>
+      
+      <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 4px; margin-bottom: 20px; border: 2px solid #b7ff25;">
+        <label style="display: block;">
+          <span style="font-size: 14px; color: #b7ff25; font-weight: bold;">First Match Time (optional)</span>
+          <input id="firstMatchTime" type="time" placeholder="HH:MM" style="width: 100%; padding: 10px; margin-top: 8px; box-sizing: border-box; background: #222; color: #b7ff25; border: 1px solid #555; display: block; font-size: 16px;">
+        </label>
+        <p id="matchTimeDisplay" style="margin: 8px 0 0 0; font-size: 12px; color: #b7ff25; min-height: 20px;"></p>
+      </div>
+      
+      <div style="display: grid; gap: 12px; grid-template-columns: 1fr; width: 100%;" id="energyCardsContainer">
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">PB&J Sandwich</h3>
+          <p style="margin: 0; font-size: 12px;">2-3 min | ~400 cal | Easy digestion</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1-2 hours before match</p>
+        </div>
+        
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Honey & Banana</h3>
+          <p style="margin: 0; font-size: 12px;">1-2 min | ~300 cal | Quick carbs</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 30-60 min before match</p>
+        </div>
+        
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Rice Cakes & Almond Butter</h3>
+          <p style="margin: 0; font-size: 12px;">2 min | ~350 cal | Good balance</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1-1.5 hours before match</p>
+        </div>
+        
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Sports Drink + Bagel</h3>
+          <p style="margin: 0; font-size: 12px;">5 min | ~400 cal | Hydration + energy</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 2 hours before match</p>
+        </div>
+        
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Honey Water</h3>
+          <p style="margin: 0; font-size: 12px;">1 min | ~200 cal | Emergency quick fuel</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 10-15 min before match</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">White Bread + Jelly</h3>
+          <p style="margin: 0; font-size: 12px;">2 min | ~350 cal | Simple carbs</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1-1.5 hours before match</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Apple & Peanut Butter</h3>
+          <p style="margin: 0; font-size: 12px;">2 min | ~300 cal | Protein + carbs</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1.5-2 hours before match</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Granola Bar + Water</h3>
+          <p style="margin: 0; font-size: 12px;">1 min | ~200-300 cal | Portable</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 45-60 min before match</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Orange Juice + Saltines</h3>
+          <p style="margin: 0; font-size: 12px;">2-3 min | ~350 cal | Hydration + carbs</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1-1.5 hours before match</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Peanut Butter & Crackers</h3>
+          <p style="margin: 0; font-size: 12px;">2 min | ~400 cal | Protein-rich</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1.5-2 hours before match</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Sports Gel + Water</h3>
+          <p style="margin: 0; font-size: 12px;">1 min | ~100-150 cal | Liquid energy</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 5-10 min before match</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Pretzel + Cheese Spread</h3>
+          <p style="margin: 0; font-size: 12px;">3-4 min | ~350 cal | Salty carbs</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1-1.5 hours before match</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">Dates & Almonds</h3>
+          <p style="margin: 0; font-size: 12px;">1-2 min | ~300 cal | Natural sugars</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 45-60 min before match</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+  <!-- GROCERY LIST PAGE -->
+  <div id="groceryPage" hidden>
+    <section>
+      <h2>🛒 Grocery List</h2>
+      <p style="color: #999;">Ingredients from your meal plans + custom items with meal prep tracking</p>
+      
+      <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 8px; border: 2px solid #b7ff25; margin: 20px 0;">
+        <h3 style="margin-top: 0; color: #b7ff25;">Add Custom Item</h3>
+        <div style="display: flex; gap: 8px;">
+          <input id="groceryItemInput" type="text" placeholder="e.g., Milk, Chicken, Rice..." style="flex: 1;">
+          <button id="groceryAddBtn" style="padding: 12px 24px; white-space: nowrap;">Add</button>
+        </div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 20px;">
+        <div style="background: #222; border-radius: 8px; padding: 20px; border: 1px solid #555;">
+          <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">📋 Meal Plan Ingredients</h3>
+          <p style="color: #999; font-size: 12px; margin: 0 0 12px 0;">With portions for meal prep</p>
+          <div id="groceryMealIngredientsContainer" style="display: flex; flex-direction: column; gap: 8px;">
+            <p style="color: #999; font-size: 14px;">Generate a meal plan to see ingredients</p>
+          </div>
+        </div>
+        
+        <div style="background: #222; border-radius: 8px; padding: 20px; border: 1px solid #555;">
+          <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">🛍️ Shopping Checklist</h3>
+          <p style="color: #999; font-size: 12px; margin: 0 0 12px 0; display: flex; justify-content: space-between;">
+            <span>Item</span>
+            <span style="display: flex; gap: 8px; font-size: 10px;"><span title="Bought">✓</span> <span title="Meal Prep">📌</span></span>
+          </p>
+          <div id="groceryChecklistContainer" style="display: flex; flex-direction: column; gap: 10px;">
+            <p style="color: #999; font-size: 14px;">Add items to build your shopping list</p>
+          </div>
+          <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #555;">
+            <button id="groceryClearCheckedBtn" style="width: 100%; background: #333; color: #fff; border: 1px solid #666;">Clear Checked Items</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+  <!-- COACH PAGE -->
+  <div id="coachPage" hidden>
+    <section>
+      <h2>Coach Dashboard</h2>
+      <p style="color: #999;">Manage your athletes and their weight loss plans</p>
+      
+      <!-- Team Join Code Section -->
+      <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 8px; border: 2px solid #b7ff25; margin: 20px 0;">
+        <h3 style="margin-top: 0; color: #b7ff25;">📋 Team Join Code</h3>
+        <p style="color: #999; margin: 8px 0;">Share this code with athletes to let them join your team:</p>
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <input id="coachJoinCode" type="text" readonly style="flex: 1; background: #222; color: #b7ff25; font-weight: bold; font-size: 18px; letter-spacing: 2px; text-align: center; padding: 12px;">
+          <button id="coachCopyCodeBtn" style="padding: 12px 20px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">Copy</button>
+          <button id="coachRegenerateCodeBtn" style="padding: 12px 20px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">New</button>
+        </div>
+      </div>
+      
+      <!-- Athletes List -->
+      <div style="margin-top: 30px;">
+        <h3>👥 Your Athletes (<span id="athleteCount">0</span>)</h3>
+        <div id="coachAthletesList" style="display: grid; gap: 16px;"></div>
+        <div id="noAthletes" style="text-align: center; padding: 40px; color: #666;">
+          <p>No athletes yet. Share your join code to get started!</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+  <!-- SETTINGS PAGE -->
+  <div id="settingsPage" hidden>
+    <section>
+      <h2>Settings</h2>
+      
+      <!-- Account Info -->
+      <div style="background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #b7ff25; margin: 16px 0;">
+        <h3 style="margin-top: 0; color: #b7ff25;">Account Information</h3>
+        <div style="margin: 12px 0;">
+          <p style="margin: 0; color: #999; font-size: 12px;">Email</p>
+          <p style="margin: 4px 0 0 0; font-weight: bold;" id="settingsEmail">-</p>
+        </div>
+        <div style="margin: 12px 0;">
+          <p style="margin: 0; color: #999; font-size: 12px;">Account Type</p>
+          <p style="margin: 4px 0 0 0; font-weight: bold;" id="settingsAccountType">Athlete</p>
+        </div>
+        <div style="margin: 12px 0;">
+          <p style="margin: 0; color: #999; font-size: 12px;">Member Since</p>
+          <p style="margin: 4px 0 0 0; font-weight: bold;" id="settingsMemberSince">-</p>
+        </div>
+      </div>
+      
+      <!-- Preferences -->
+      <div style="background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #b7ff25; margin: 16px 0;">
+        <h3 style="margin-top: 0; color: #b7ff25;">Preferences</h3>
+        <label style="display: flex; align-items: center; gap: 12px; margin: 12px 0; cursor: pointer;">
+          <input id="darkModeToggle" type="checkbox" checked style="cursor: pointer;">
+          <span>Dark Mode (always enabled)</span>
+        </label>
+      </div>
+      
+      <!-- Danger Zone -->
+      <div style="background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #ff6b6b; margin: 16px 0;">
+        <h3 style="margin-top: 0; color: #ff6b6b;">⚠️ Danger Zone</h3>
+        <p style="color: #999; font-size: 12px; margin-bottom: 12px;">These actions cannot be undone.</p>
+        <button id="signOutBtn" style="width: 100%; padding: 12px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 8px 0;">Sign Out</button>
+        <button id="deleteAccountBtn" style="width: 100%; padding: 12px; background: #ff6b6b; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 8px 0;">Delete Account</button>
+      </div>
+    </section>
+  </div>
+  
+</main>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  
+  const app = initializeApp({
+    apiKey: "AIzaSyA0lOlKLAE2Es39BTbvmLaHHSei6opb2ak",
+    authDomain: "cutiq-a8494.firebaseapp.com",
+    projectId: "cutiq-a8494",
+    storageBucket: "cutiq-a8494.firebasestorage.app",
+    messagingSenderId: "1329832778",
+    appId: "1:1329832778:web:2a977162f78d14f2e2d7b3"
+  });
+  
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const e = id => document.getElementById(id);
+  
+  let userProfile = null;
+  let currentPage = 'profile';
+  
+  // GENDER TOGGLE FOR SKIN FOLDS
+  e('onbGender').onchange = () => {
+    const gender = e('onbGender').value;
+    if (gender === 'male') {
+      e('maleSkinfolds').hidden = false;
+      e('femaleSkinfolds').hidden = true;
+    } else if (gender === 'female') {
+      e('maleSkinfolds').hidden = true;
+      e('femaleSkinfolds').hidden = false;
+    } else {
+      e('maleSkinfolds').hidden = true;
+      e('femaleSkinfolds').hidden = true;
+    }
+  };
+  
+  // BACK TO LOGIN FROM ONBOARDING
+  e('onbLogoutBtn').onclick = async () => {
+    await signOut(auth);
+    location.reload();
+  };
+  
+  // AUTH UI TOGGLE
+  e('signUpToggle').onclick = () => {
+    e('signInView').hidden = true;
+    e('signUpView').hidden = false;
+  };
+  e('signInToggle').onclick = () => {
+    e('signUpView').hidden = true;
+    e('signInView').hidden = false;
+  };
+  
+  // SIGN UP
+  e('signUpBtn').onclick = async () => {
+    const accountType = e('signupAccountType').value;
+    const email = e('signupEmail').value.trim();
+    const password = e('signupPassword').value;
+    const confirm = e('signupPasswordConfirm').value;
+    
+    if (!accountType) {
+      e('signupStatus').textContent = 'Please select an account type';
+      return;
+    }
+    if (password.length < 8) {
+      e('signupStatus').textContent = 'Password must be 8+ characters';
+      return;
+    }
+    if (password !== confirm) {
+      e('signupStatus').textContent = 'Passwords do not match';
+      return;
+    }
+    
+    try {
+      e('signUpBtn').disabled = true;
+      const userCred = await createUserWithEmailAndPassword(auth, email, password);
+      
+      // Store account type in Firestore
+      if (accountType === 'coach') {
+        await setDoc(doc(db, 'coaches', userCred.user.uid), { 
+          email: email, 
+          accountType: 'coach',
+          createdAt: new Date(),
+          managedAthletes: []
+        });
+      } else {
+        await setDoc(doc(db, 'athletes', userCred.user.uid), { 
+          email: email, 
+          accountType: 'athlete',
+          createdAt: new Date(),
+          completedOnboarding: false
+        });
+      }
+      
+      e('signupStatus').textContent = 'Account created! Proceeding...';
+      setTimeout(() => location.reload(), 1000);
+    } catch (err) {
+      e('signupStatus').textContent = err.message;
+    } finally {
+      e('signUpBtn').disabled = false;
+    }
+  };
+  
+  // SIGN IN
+  e('signInBtn').onclick = async () => {
+    const email = e('authEmail').value.trim();
+    const password = e('authPassword').value;
+    
+    try {
+      e('signInBtn').disabled = true;
+      await signInWithEmailAndPassword(auth, email, password);
+      e('authStatus').textContent = 'Signing in...';
+    } catch (err) {
+      e('authStatus').textContent = err.message;
+    } finally {
+      e('signInBtn').disabled = false;
+    }
+  };
+  
+  // AUTH STATE LISTENER
+  onAuthStateChanged(auth, async (user) => {
+    console.log('AUTH STATE CHANGED:', user ? 'LOGGED IN' : 'LOGGED OUT');
+    if (!user) {
+      // Not logged in - show sign in screen
+      console.log('No user - showing auth screen');
+      e('authScreen').hidden = false;
+      e('mainDashboard').hidden = true;
+      e('onboardingModal').hidden = true;
+      e('authStatus').textContent = '';
+    } else {
+      console.log('User logged in, checking profile type...');
+      // Logged in - check if user is a coach or athlete
+      try {
+        // Set a timeout for the auth check - if it takes too long, show an error
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Auth check timeout')), 10000)
+        );
+        
+        const authCheckPromise = (async () => {
+          try {
+            // First check if they're a coach - MUST HAPPEN FIRST
+            console.log('Checking coach status...');
+            const coachSnap = await getDoc(doc(db, 'coaches', user.uid));
+            console.log('Coach check:', coachSnap.exists() ? 'COACH FOUND' : 'No coach document');
+            
+            if (coachSnap.exists()) {
+              // User is a coach - show coach dashboard (no onboarding needed)
+              console.log('Loading coach dashboard');
+              coachMode = true;
+              
+              // ALWAYS hide onboarding for coaches
+              e('onboardingModal').hidden = true;
+              e('authScreen').hidden = true;
+              e('mainDashboard').hidden = false;
+              e('authStatus').textContent = '';
+              
+              // Show only coach-relevant tabs
+              document.querySelectorAll('.nav button').forEach(btn => {
+                const page = btn.dataset.page;
+                if (page === 'coach') {
+                  btn.style.display = 'block';
+                } else {
+                  btn.style.display = 'none';
+                }
+              });
+              
+              // Set coach name
+              e('dashboardName').textContent = 'Coach';
+              loadCoachAthletes();
+              return;  // Exit early - coach is set up, don't check for athlete
+            }
+            
+            // Not a coach - check if they're an athlete
+            console.log('Not a coach, checking athlete status...');
+            const athleteSnap = await getDoc(doc(db, 'athletes', user.uid));
+            console.log('Athlete check:', athleteSnap.exists() ? 'ATHLETE FOUND' : 'No athlete document');
+            
+            if (athleteSnap.exists()) {
+              const athleteData = athleteSnap.data();
+              console.log('Athlete data:', athleteData);
+              
+              if (athleteData.completedOnboarding) {
+                // Profile exists and completed - load dashboard
+                console.log('Loading athlete dashboard');
+                userProfile = athleteData;
+                coachMode = false;
+                e('authScreen').hidden = true;
+                e('onboardingModal').hidden = true;
+                e('mainDashboard').hidden = false;
+                e('authStatus').textContent = '';
+                
+                // Show all athlete tabs except coach
+                document.querySelectorAll('.nav button').forEach(btn => {
+                  const page = btn.dataset.page;
+                  if (page === 'coach') {
+                    btn.style.display = 'none';
+                  } else {
+                    btn.style.display = 'block';
+                  }
+                });
+                
+                // Load dashboard with error handling
+                loadDashboard().catch(err => {
+                  console.error('Error loading dashboard:', err);
+                  e('authStatus').textContent = 'Loaded profile successfully!';
+                });
+              } else {
+                // Athlete profile exists but incomplete - show onboarding
+                console.log('Showing athlete onboarding');
+                coachMode = false;
+                e('authScreen').hidden = true;
+                e('mainDashboard').hidden = true;
+                e('onboardingModal').hidden = false;
+                e('authStatus').textContent = '';
+              }
+            } else {
+              // No profile at all - this shouldn't happen after signup, but show onboarding just in case
+              console.log('No athlete document found - showing onboarding');
+              coachMode = false;
+              e('authScreen').hidden = true;
+              e('mainDashboard').hidden = true;
+              e('onboardingModal').hidden = false;
+              e('authStatus').textContent = '';
+            }
+          } catch (innerErr) {
+            console.error('Inner auth check error:', innerErr);
+            throw innerErr;
+          }
+        })();
+        
+        await Promise.race([authCheckPromise, timeoutPromise]);
+      } catch (err) {
+        console.error('Auth check failed:', err.message);
+        // On error, show the sign in screen again (user can retry)
+        e('authScreen').hidden = false;
+        e('mainDashboard').hidden = true;
+        e('onboardingModal').hidden = true;
+        e('authStatus').textContent = 'Error: ' + err.message + ' - Please try again';
+      }
+    }
+  });
+  
+  // ONBOARDING
+  e('onbSubmit').onclick = async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    
+    const name = e('onbName').value.trim();
+    const dob = e('onbDOB').value;
+    const gender = e('onbGender').value;
+    const height = parseFloat(e('onbHeight').value);
+    const assessmentDate = e('onbAssessmentDate').value;
+    const assessment = parseFloat(e('onbAssessmentWeight').value);
+    const today = parseFloat(e('onbTodayWeight').value);
+    const dislikes = e('onbDislikes').value.split(',').map(x => x.trim()).filter(x => x);
+    
+    if (!name || !dob || !gender || !height || !assessmentDate || !assessment || !today) {
+      e('onbMessage').textContent = 'Fill all required fields';
+      return;
+    }
+    
+    // Collect skin fold measurements based on gender
+    const skinFolds = { gender };
+    let scapula = 0, tricep = 0, stomach = 0;
+    
+    if (gender === 'male') {
+      scapula = parseFloat(e('onbScapula').value) || 0;
+      tricep = parseFloat(e('onbTricep').value) || 0;
+      stomach = parseFloat(e('onbStomach').value) || 0;
+      if (!scapula || !tricep || !stomach) {
+        e('onbMessage').textContent = 'Fill all skin fold measurements';
+        return;
+      }
+      skinFolds.scapula = scapula;
+      skinFolds.tricep = tricep;
+      skinFolds.stomach = stomach;
+    } else if (gender === 'female') {
+      scapula = parseFloat(e('onbScapulaF').value) || 0;
+      tricep = parseFloat(e('onbTricepF').value) || 0;
+      if (!scapula || !tricep) {
+        e('onbMessage').textContent = 'Fill all skin fold measurements';
+        return;
+      }
+      skinFolds.scapula = scapula;
+      skinFolds.tricep = tricep;
+    }
+    
+    try {
+      // Calculate BFP from skin folds
+      const bfp = calculateBFP(gender, scapula, tricep, stomach);
+      
+      // Calculate minimum wrestling weight using Track Wrestling formula
+      const minimumWeight = calculateMinimumWrestlingWeight(assessment, bfp, gender);
+      
+      userProfile = { 
+        name, 
+        dob, 
+        gender,
+        height, 
+        assessmentDate,
+        assessmentWeight: assessment, 
+        todayWeight: today, 
+        goalWeight: minimumWeight,
+        bodyFatPercent: bfp,
+        dislikes, 
+        skinFolds,
+        email: user.email,
+        completedOnboarding: true 
+      };
+      await setDoc(doc(db, 'athletes', user.uid), userProfile);
+      e('onboardingModal').hidden = true;
+      e('mainDashboard').hidden = false;
+      
+      // Show all athlete tabs except coach
+      document.querySelectorAll('.nav button').forEach(btn => {
+        const page = btn.dataset.page;
+        if (page === 'coach') {
+          btn.style.display = 'none';
+        } else {
+          btn.style.display = 'block';
+        }
+      });
+      
+      loadDashboard().catch(err => {
+        console.error('Error loading dashboard after onboarding:', err);
+        e('onbMessage').textContent = 'Profile saved, but error loading dashboard: ' + err.message;
+      });
+    } catch (err) {
+      e('onbMessage').textContent = err.message;
+    }
+  };
+  
+  // LOGOUT
+  e('logoutBtn').onclick = () => signOut(auth);
+  
+  // SETTINGS PAGE HANDLERS
+  function loadSettings() {
+    if (!auth.currentUser) return;
+    
+    e('settingsEmail').textContent = auth.currentUser.email || '-';
+    
+    if (userProfile) {
+      const created = userProfile.createdAt;
+      let dateStr = '-';
+      if (created) {
+        const date = new Date(created.toDate ? created.toDate() : created);
+        dateStr = date.toLocaleDateString();
+      }
+      e('settingsMemberSince').textContent = dateStr;
+    }
+    
+    e('settingsAccountType').textContent = coachMode ? 'Coach' : 'Athlete';
+  }
+  
+  if (e('signOutBtn')) {
+    e('signOutBtn').onclick = () => signOut(auth);
+  }
+  
+  if (e('deleteAccountBtn')) {
+    e('deleteAccountBtn').onclick = async () => {
+      const confirmed = confirm('⚠️ WARNING: This will permanently delete your account and all your data. This cannot be undone. Are you sure?');
+      if (!confirmed) return;
+      
+      const confirmed2 = confirm('Really delete everything? Type your email to confirm:\n\n' + (auth.currentUser?.email || 'unknown'));
+      if (!confirmed2) return;
+      
+      try {
+        const user = auth.currentUser;
+        if (!user) return;
+        
+        // Delete user data first
+        if (coachMode) {
+          // Delete coach document
+          await deleteDoc(doc(db, 'coaches', user.uid));
+        } else {
+          // Delete athlete document
+          await deleteDoc(doc(db, 'athletes', user.uid));
+        }
+        
+        // Delete Firebase auth user
+        await user.delete();
+        
+        alert('Account deleted. Redirecting to login...');
+        location.reload();
+      } catch (err) {
+        alert('Error deleting account: ' + err.message);
+      }
+    };
+  }
+  
+  // Load settings when settings page is shown
+  document.querySelectorAll('.nav button').forEach(btn => {
+    if (btn.dataset.page === 'settings') {
+      const originalClick = btn.onclick;
+      btn.onclick = function() {
+        loadSettings();
+        if (originalClick) originalClick.call(this);
+      };
+    }
+  });
+  
+  // SWITCH TO COACH MODE
+  e('switchToCoachBtn').onclick = async () => {
+    if (!auth.currentUser) {
+      alert('Not logged in');
+      return;
+    }
+    
+    const confirmed = confirm('Switch to Coach Mode? You can still view your athlete profile, but you\'ll be able to manage your team as a coach.');
+    if (!confirmed) return;
+    
+    try {
+      e('switchToCoachBtn').disabled = true;
+      
+      // Create a coach document for this user
+      await setDoc(doc(db, 'coaches', auth.currentUser.uid), {
+        email: auth.currentUser.email,
+        accountType: 'coach',
+        createdAt: new Date(),
+        managedAthletes: []
+      });
+      
+      // Also update athlete document to mark onboarding as completed
+      // This prevents onboarding modal from showing if system checks athlete first
+      if (userProfile) {
+        await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
+          completedOnboarding: true,
+          convertedToCoach: true
+        });
+      }
+      
+      alert('Switched to Coach Mode! Reloading...');
+      location.reload();
+    } catch (err) {
+      alert('Error switching to coach mode: ' + err.message);
+      e('switchToCoachBtn').disabled = false;
+    }
+  };
+  
+  // PROFILE EDITING
+  if (e('editProfileBtn')) {
+    e('editProfileBtn').onclick = () => {
+      if (!userProfile) return;
+      
+      // Populate edit form
+      e('editName').value = userProfile.name || '';
+      e('editDOB').value = userProfile.dob || '';
+      e('editHeight').value = userProfile.height || '';
+      e('editGoalWeight').value = userProfile.goalWeight || '';
+      e('editDislikes').value = (userProfile.dislikes || []).join(', ');
+      
+      // Switch to edit mode
+      e('profileViewMode').hidden = true;
+      e('profileEditMode').hidden = false;
+      e('editMessage').textContent = '';
+    };
+  }
+  
+  if (e('cancelEditBtn')) {
+    e('cancelEditBtn').onclick = () => {
+      e('profileViewMode').hidden = false;
+      e('profileEditMode').hidden = true;
+      e('editMessage').textContent = '';
+    };
+  }
+  
+  if (e('saveProfileBtn')) {
+    e('saveProfileBtn').onclick = async () => {
+      const msgEl = e('editMessage');
+      
+      if (!auth.currentUser) {
+        msgEl.textContent = 'Not logged in';
+        return;
+      }
+      
+      const name = e('editName').value.trim();
+      const dob = e('editDOB').value;
+      const height = parseFloat(e('editHeight').value);
+      const goalWeight = parseFloat(e('editGoalWeight').value);
+      const dislikes = e('editDislikes').value.split(',').map(x => x.trim()).filter(x => x);
+      
+      if (!name || !dob || !height || !goalWeight) {
+        msgEl.textContent = 'Please fill all required fields';
+        msgEl.style.color = '#ff6b6b';
+        return;
+      }
+      
+      try {
+        e('saveProfileBtn').disabled = true;
+        msgEl.textContent = 'Saving...';
+        msgEl.style.color = '#b7ff25';
+        
+        // Update profile
+        userProfile.name = name;
+        userProfile.dob = dob;
+        userProfile.height = height;
+        userProfile.goalWeight = goalWeight;
+        userProfile.dislikes = dislikes;
+        
+        await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
+          name,
+          dob,
+          height,
+          goalWeight,
+          dislikes
+        });
+        
+        msgEl.textContent = '✅ Profile updated!';
+        msgEl.style.color = '#4ade80';
+        
+        // Refresh profile display
+        e('profileName').textContent = name;
+        const age = Math.floor((new Date() - new Date(dob)) / (365.25 * 24 * 60 * 60 * 1000));
+        e('profileAge').textContent = age;
+        e('profileHeight').textContent = height;
+        e('profileGoal').textContent = goalWeight;
+        e('profileDislikes').textContent = dislikes.join(', ') || 'None';
+        
+        // Switch back to view mode
+        setTimeout(() => {
+          e('profileViewMode').hidden = false;
+          e('profileEditMode').hidden = true;
+          e('editMessage').textContent = '';
+        }, 1500);
+        
+      } catch (err) {
+        msgEl.textContent = 'Error: ' + err.message;
+        msgEl.style.color = '#ff6b6b';
+      } finally {
+        e('saveProfileBtn').disabled = false;
+      }
+    };
+  }
+  
+  // LOAD DASHBOARD
+  async function loadDashboard() {
+    if (!userProfile) return;
+    
+    e('dashboardName').textContent = userProfile.name || 'Athlete';
+    e('profileName').textContent = userProfile.name;
+    
+    const dob = new Date(userProfile.dob);
+    const age = Math.floor((new Date() - dob) / (365.25 * 24 * 60 * 60 * 1000));
+    e('profileAge').textContent = age;
+    e('profileHeight').textContent = userProfile.height;
+    e('profileAssessment').textContent = userProfile.assessmentWeight;
+    e('profileGoal').textContent = userProfile.goalWeight;
+    e('profileDislikes').textContent = userProfile.dislikes.join(', ') || 'None';
+    
+    // Weight page
+    e('currentWeightDisplay').textContent = userProfile.todayWeight + ' lbs';
+    e('goalWeightDisplay').textContent = userProfile.goalWeight + ' lbs';
+    e('lossRateDisplay').textContent = '1.5 lbs/week';
+    
+    const goal = userProfile.goalWeight;
+    if (goal >= 220) e('currentClassDisplay').textContent = 'Heavyweight (220+)';
+    else if (goal >= 182) e('currentClassDisplay').textContent = 'L. Heavyweight (182)';
+    else if (goal >= 170) e('currentClassDisplay').textContent = 'Middleweight (170)';
+    else if (goal >= 160) e('currentClassDisplay').textContent = 'Welterweight (160)';
+    else if (goal >= 152) e('currentClassDisplay').textContent = 'Lightweight (152)';
+    else if (goal >= 145) e('currentClassDisplay').textContent = 'Featherweight (145)';
+    else if (goal >= 138) e('currentClassDisplay').textContent = 'Bantamweight (138)';
+    else if (goal >= 132) e('currentClassDisplay').textContent = 'J. Middleweight (132)';
+    else if (goal >= 126) e('currentClassDisplay').textContent = 'J. Lightweight (126)';
+    else if (goal >= 120) e('currentClassDisplay').textContent = 'Superfeatherweight (120)';
+    else if (goal >= 113) e('currentClassDisplay').textContent = 'Superbantamweight (113)';
+    else e('currentClassDisplay').textContent = 'Flyweight (106)';
+    
+    // Calorie target - now handled by updateCalorieTarget in meal planner section
+    updateCalorieTarget();
+    updateCalorieDeficit();
+    
+    try {
+      await loadMealPlan();
+    } catch (err) {
+      console.log('Error loading meal plan:', err);
+      // Don't fail the whole dashboard if meal plan fails
+      e('mealPlanContainer').style.display = 'none';
+      e('noMealPlan').style.display = 'block';
+    }
+    
+    // Load skin fold data and display
+    displaySkinFolds();
+    
+    // Load weight chart
+    try {
+      await displayWeightChart();
+    } catch (err) {
+      console.log('Error loading weight chart:', err);
+    }
+    
+    // Load match time if saved
+    console.log('Loading dashboard - firstMatchTime:', userProfile.firstMatchTime);
+    if (userProfile.firstMatchTime) {
+      console.log('Setting firstMatchTime value to:', userProfile.firstMatchTime);
+      e('firstMatchTime').value = userProfile.firstMatchTime;
+      e('matchTimeDisplay').textContent = `Match at ${userProfile.firstMatchTime} - Use timing guide below to plan your snacks`;
+    } else {
+      console.log('No firstMatchTime found, clearing value');
+      e('firstMatchTime').value = '';
+      e('matchTimeDisplay').textContent = '';
+    }
+    
+    // Hide coach edit section by default (unless coach is viewing athlete)
+    if (!coachMode) {
+      e('coachSkinFoldEditSection').hidden = true;
+      // Disable inputs for extra security
+      e('coachScapulaInput').disabled = true;
+      e('coachTricepInput').disabled = true;
+      e('coachStomachInput').disabled = true;
+      e('coachSaveSkinFoldBtn').disabled = true;
+    }
+    
+    // Timeline
+    generateTimeline();
+  }
+  
+  // SKIN FOLD CALCULATIONS (Track Wrestling BFP Formula)
+  function calculateBFP(gender, scapula, tricep, stomach) {
+    // Track Wrestling specific Body Fat % formulas
+    const genderLower = gender.toLowerCase();
+    if (genderLower === 'male') {
+      // Male: 3-site (Scapula + Tricep + Stomach)
+      const sum = scapula + tricep + stomach;
+      // Track Wrestling formula for males
+      return 1.37 * sum - 0.016 * (sum * sum) - 6.4;
+    } else {
+      // Female: 2-site (Scapula + Tricep)
+      const sum = scapula + tricep;
+      // Track Wrestling formula for females: 1.35×Σ − 0.012×(Σ²) − 3.4
+      return 1.35 * sum - 0.012 * (sum * sum) - 3.4;
+    }
+  }
+  
+  function calculateMinimumWrestlingWeight(assessmentWeight, bfp, gender) {
+    // Track Wrestling formula:
+    // MWW = Starting Weight × (1 − BFP ÷ 100) ÷ (1 − Minimum BFP ÷ 100)
+    // Males: 7% minimum BFP → divide by 0.93
+    // Females: 19% minimum BFP → divide by 0.81
+    
+    const lbm = assessmentWeight * (1 - bfp / 100);
+    const genderLower = gender.toLowerCase();
+    
+    if (genderLower === 'female') {
+      return lbm / 0.81;  // 19% minimum
+    } else {
+      return lbm / 0.93;  // 7% minimum
+    }
+  }
+  
+  async function displayWeightChart() {
+    try {
+      if (!userProfile || !auth.currentUser) return;
+      
+      const user = auth.currentUser;
+      const athleteId = currentAthleteId || user.uid;
+      
+      // Get weight log entries from last 7 days
+      const today = new Date();
+      const sevenDaysAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+      
+      const weightLogsRef = collection(db, 'athletes', athleteId, 'weightLog');
+      const q = query(
+        weightLogsRef,
+        where('date', '>=', sevenDaysAgo.toISOString().split('T')[0]),
+        orderBy('date', 'asc')
+      );
+      
+      const logsSnap = await getDocs(q);
+      const weights = [];
+      
+      logsSnap.forEach(doc => {
+        const data = doc.data();
+        weights.push({ date: data.date, weight: data.weight });
+      });
+      
+      if (weights.length === 0) {
+        e('weightChartSection').style.display = 'none';
+        return;
+      }
+      
+      // Build ASCII chart
+      const minWeight = Math.min(...weights.map(w => w.weight));
+      const maxWeight = Math.max(...weights.map(w => w.weight));
+      const range = Math.max(maxWeight - minWeight, 1);
+      const height = 8;
+      
+      let chart = '  Weight (lbs)\n';
+      chart += '  ' + maxWeight.toFixed(0) + ' ┤ ';
+      
+      // Create chart grid
+      const grid = [];
+      for (let row = 0; row < height; row++) {
+        grid[row] = [];
+        for (let col = 0; col < weights.length; col++) {
+          grid[row][col] = ' ';
+        }
+      }
+      
+      // Plot points
+      weights.forEach((w, i) => {
+        const normalized = (w.weight - minWeight) / range;
+        const row = Math.round((1 - normalized) * (height - 1));
+        grid[row][i] = '●';
+      });
+      
+      // Print grid
+      for (let row = 0; row < height; row++) {
+        const percent = ((height - row - 1) / (height - 1) * 100).toFixed(0);
+        const val = (minWeight + (percent / 100) * range).toFixed(0);
+        
+        if (row > 0) chart += '  ' + val.padStart(3) + ' ┤ ';
+        chart += grid[row].join('');
+        chart += '\n';
+      }
+      
+      chart += '  ' + minWeight.toFixed(0) + ' ┤ ';
+      chart += '─'.repeat(weights.length) + '\n';
+      chart += '    ' + weights.map((w, i) => i % 2 === 0 ? (i + 1) : ' ').join('');
+      
+      e('weightChart').textContent = chart;
+      e('weightChartSection').style.display = 'block';
+    } catch (err) {
+      console.log('Error displaying weight chart:', err);
+      e('weightChartSection').style.display = 'none';
+    }
+  }
+
+  function displaySkinFolds() {
+    if (!userProfile || !userProfile.skinFolds) return;
+    
+    const skinFolds = userProfile.skinFolds;
+    const gender = userProfile.gender || '';
+    const genderLower = gender.toLowerCase();
+    
+    // Calculate BFP from stored measurements
+    let bfp = null;
+    if (genderLower === 'male' && skinFolds.scapula && skinFolds.tricep && skinFolds.stomach) {
+      bfp = calculateBFP(gender, skinFolds.scapula, skinFolds.tricep, skinFolds.stomach);
+    } else if (genderLower === 'female' && skinFolds.scapula && skinFolds.tricep) {
+      bfp = calculateBFP(gender, skinFolds.scapula, skinFolds.tricep, 0);
+    }
+    
+    // Display current BFP
+    if (bfp) {
+      e('currentBFPDisplay').textContent = bfp.toFixed(1) + '%';
+    }
+    
+    // Show skin fold section
+    const display = e('skinFoldDisplay');
+    const section = e('skinFoldSection');
+    
+    let html = '';
+    if (skinFolds.scapula) html += `<p style="margin: 4px 0;"><strong>Scapula:</strong> ${skinFolds.scapula} mm</p>`;
+    if (skinFolds.tricep) html += `<p style="margin: 4px 0;"><strong>Tricep:</strong> ${skinFolds.tricep} mm</p>`;
+    if (skinFolds.stomach) html += `<p style="margin: 4px 0;"><strong>Stomach:</strong> ${skinFolds.stomach} mm</p>`;
+    if (bfp) html += `<p style="margin: 4px 0;"><strong>Body Fat %:</strong> ${bfp.toFixed(1)}%</p>`;
+    
+    display.innerHTML = html;
+    section.style.display = html ? 'block' : 'none';
+  }
+  
+  function generateTimeline() {
+    const tbody = e('weightTimeline');
+    
+    // Start from assessment date, not today
+    let start;
+    if (userProfile.assessmentDate) {
+      const dateStr = userProfile.assessmentDate;
+      start = new Date(dateStr + 'T00:00:00');
+    } else {
+      start = new Date();
+    }
+    
+    const assessment = userProfile.assessmentWeight;
+    const goal = userProfile.goalWeight;
+    
+    // Track Wrestling 1.5% rule: Loss per week = assessment weight × 0.015
+    const lossPerWeek = assessment * 0.015;
+    const lossPerDay = lossPerWeek / 7;
+    
+    // Calculate how many days to reach minimum weight
+    const daysToMinimum = Math.ceil((assessment - goal) / lossPerDay);
+    
+    // Calculate target date (use days to minimum, capped at 85 days)
+    const targetDate = new Date(start);
+    targetDate.setDate(targetDate.getDate() + Math.min(daysToMinimum, 85));
+    
+    // Display info
+    e('assessmentWeightDisplay').textContent = assessment.toFixed(1);
+    e('lossPerWeekDisplay').textContent = lossPerWeek.toFixed(2);
+    e('targetWeightDateDisplay').textContent = targetDate.toLocaleDateString('en-US');
+    
+    const rows = [];
+    let currentReferenceWeight = assessment;
+    let currentReferenceDay = 0;
+    
+    for (let i = 0; i <= 85; i++) {
+      const d = new Date(start);
+      d.setDate(d.getDate() + i);
+      const dateKey = d.toISOString().split('T')[0];
+      
+      // Calculate projected weight from current reference point
+      const daysSinceReference = i - currentReferenceDay;
+      const projected = currentReferenceWeight - (lossPerDay * daysSinceReference);
+      
+      // Stop at minimum weight
+      const displayWeight = projected < goal ? goal : projected;
+      
+      const dateStr = d.toLocaleDateString('en-US');
+      const weightClass = getWeightClass(displayWeight);
+      
+      // Day label
+      let dayLabel = '';
+      if (i === 0) {
+        dayLabel = 'Initial Assessment';
+      } else {
+        dayLabel = `Day ${i}`;
+      }
+      
+      // Row with projected weight and actual weight columns
+      const row = `<tr>
+        <td>${dateStr}</td>
+        <td>${dayLabel}</td>
+        <td>${displayWeight.toFixed(2)}</td>
+        <td>${weightClass}</td>
+        <td class="actualWeight" data-date="${dateKey}" style="color: #999;">-</td>
+      </tr>`;
+      rows.push(row);
+      
+      // Add milestone rows at key points
+      if (i === 7) {
+        rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">1 lbs consecutive day allowance</td></tr>`);
+      } else if (i === 21) {
+        rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">2 lbs growth allowance</td></tr>`);
+      } else if (i === 58) {
+        rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">Scratch weight deadline</td></tr>`);
+      } else if (i === 71) {
+        rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">Minimum wrestling weight locked</td></tr>`);
+      } else if (i === 72) {
+        rows.push(`<tr style="background-color: rgba(183, 255, 37, 0.1);"><td colspan="5" style="text-align: center; font-size: 0.9em; color: #999;">Minimum wrestling weight deadline</td></tr>`);
+      }
+    }
+    tbody.innerHTML = rows.join('');
+    
+    // Load actual weights from Firestore
+    loadActualWeights();
+  }
+  
+  async function loadActualWeights() {
+    const user = auth.currentUser;
+    if (!user) return;
+    
+    try {
+      // Get all weight logs
+      const weightLogsRef = collection(db, 'athletes', user.uid, 'weightLog');
+      const weightSnap = await getDocs(weightLogsRef);
+      
+      const weights = {};
+      
+      weightSnap.forEach(doc => {
+        weights[doc.id] = doc.data().weight;
+      });
+      
+      // Update timeline with actual weights and recalculate if needed
+      const tbody = e('weightTimeline');
+      const rows = tbody.querySelectorAll('tr');
+      let needsRecalculation = false;
+      let recalculationIndex = -1;
+      let recalculationWeight = null;
+      
+      rows.forEach((row, index) => {
+        const actualWeightCell = row.querySelector('.actualWeight');
+        if (actualWeightCell) {
+          const dateKey = actualWeightCell.dataset.date;
+          if (weights[dateKey]) {
+            const actualWeight = weights[dateKey];
+            actualWeightCell.textContent = actualWeight.toFixed(2);
+            actualWeightCell.style.color = '#b7ff25';
+            actualWeightCell.style.fontWeight = 'bold';
+            
+            // Check if actual weight exceeds projected weight
+            const projectedWeightCell = row.querySelector('td:nth-child(3)');
+            const projectedWeight = parseFloat(projectedWeightCell.textContent);
+            
+            if (actualWeight > projectedWeight && !needsRecalculation) {
+              needsRecalculation = true;
+              recalculationIndex = index;
+              recalculationWeight = actualWeight;
+            }
+          }
+        }
+      });
+      
+      // If actual weight exceeded projected, regenerate timeline with new reference point
+      if (needsRecalculation) {
+        regenerateTimelineWithRecalculation(recalculationIndex, recalculationWeight);
+      }
+    } catch (err) {
+      console.log('Error loading actual weights:', err);
+    }
+  }
+  
+  function regenerateTimelineWithRecalculation(rowIndex, newReferenceWeight) {
+    const tbody = e('weightTimeline');
+    const goal = userProfile.goalWeight;
+    
+    // Calculate new loss per day based on reference weight
+    const lossPerWeek = newReferenceWeight * 0.015;
+    const lossPerDay = lossPerWeek / 7;
+    
+    // Get the reference date from the row that triggered recalculation
+    const rows = tbody.querySelectorAll('tr');
+    let referenceDay = 0;
+    if (rowIndex < rows.length) {
+      const rowText = rows[rowIndex].textContent;
+      // Extract day number from "Day X" or use 0 for initial assessment
+      const dayMatch = rowText.match(/Day (\d+)/);
+      referenceDay = dayMatch ? parseInt(dayMatch[1]) : 0;
+    }
+    
+    // Regenerate all rows after the reference point
+    for (let i = referenceDay; i <= 85; i++) {
+      const start = new Date();
+      if (userProfile.assessmentDate) {
+        const dateStr = userProfile.assessmentDate;
+        start = new Date(dateStr + 'T00:00:00');
+      }
+      
+      const d = new Date(start);
+      d.setDate(d.getDate() + i);
+      
+      // Calculate projected from new reference weight
+      const daysSinceReference = i - referenceDay;
+      const projected = newReferenceWeight - (lossPerDay * daysSinceReference);
+      const displayWeight = projected < goal ? goal : projected;
+      
+      // Find and update the corresponding row
+      if (i < rows.length) {
+        const row = rows[i];
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 4) {
+          cells[2].textContent = displayWeight.toFixed(2);
+          cells[3].textContent = getWeightClass(displayWeight);
+        }
+      }
+    }
+  }
+  
+  function getWeightClass(weight) {
+    // Round up to nearest weight, then find the class
+    const rounded = Math.ceil(weight);
+    
+    if (rounded >= 182) return '182';
+    if (rounded >= 170) return '170';
+    if (rounded >= 160) return '160';
+    if (rounded >= 152) return '152';
+    if (rounded >= 145) return '145';
+    if (rounded >= 138) return '138';
+    if (rounded >= 132) return '132';
+    if (rounded >= 126) return '126';
+    if (rounded >= 120) return '120';
+    if (rounded >= 113) return '113';
+    return '106';
+  }
+  
+  // GROCERY LIST FUNCTIONS
+  async function addIngredientsFromMealPlan() {
+    const user = auth.currentUser;
+    if (!user || !window.currentMealPlan) {
+      console.log('Cannot add ingredients - user:', !!user, 'mealPlan:', !!window.currentMealPlan);
+      return;
+    }
+    
+    try {
+      console.log('Adding ingredients from meal plan to grocery list');
+      
+      // Extract all ingredients from the meal plan
+      const ingrToAdd = new Set();
+      
+      for (const day in window.currentMealPlan) {
+        const meals = window.currentMealPlan[day];
+        for (const mealType in meals) {
+          const meal = meals[mealType];
+          if (meal && meal.ingredients) {
+            meal.ingredients.split(',').forEach(ing => {
+              ingrToAdd.add(ing.trim());
+            });
+          }
+        }
+      }
+      
+      console.log('Total unique ingredients to add:', ingrToAdd.size);
+      console.log('Ingredients:', Array.from(ingrToAdd).join(', '));
+      
+      let addedCount = 0;
+      let skippedCount = 0;
+      
+      // Add each ingredient to Firestore if not already there
+      for (const ingredient of ingrToAdd) {
+        const itemId = ingredient.toLowerCase().replace(/\s+/g, '-');
+        const docRef = doc(db, 'athletes', user.uid, 'groceryList', itemId);
+        
+        try {
+          // Check if ingredient already exists
+          try {
+            const existing = await getDoc(docRef);
+            if (existing.exists()) {
+              console.log('Ingredient already exists:', ingredient);
+              skippedCount++;
+              continue;
+            }
+          } catch (checkErr) {
+            // If we can't check if it exists, still try to add it
+            console.log('Could not check if ingredient exists:', ingredient, checkErr.message);
+          }
+          
+          // Add the ingredient
+          await setDoc(docRef, {
+            name: ingredient,
+            checked: false,
+            mealPrep: false,
+            createdAt: new Date(),
+            fromMealPlan: true
+          });
+          console.log('✓ Added ingredient:', ingredient);
+          addedCount++;
+        } catch (err) {
+          console.error('✗ Error adding ingredient ' + ingredient + ':', err.message);
+        }
+      }
+      
+      console.log('Finished adding ingredients. Added:', addedCount, 'Skipped:', skippedCount);
+      console.log('Now loading grocery list to display updates');
+      // Reload grocery list to show updates
+      await loadGroceryList();
+      console.log('Grocery list loaded and displayed');
+    } catch (err) {
+      console.error('Error adding ingredients:', err);
+    }
+  }
+  
+  async function loadGroceryList() {
+    const user = auth.currentUser;
+    if (!user) {
+      console.log('loadGroceryList: no user logged in');
+      return;
+    }
+    
+    try {
+      console.log('loadGroceryList called for user:', user.uid);
+      
+      // Load user's grocery items from Firestore
+      const groceryRef = collection(db, 'athletes', user.uid, 'groceryList');
+      const snap = await getDocs(groceryRef);
+      
+      let items = [];
+      snap.forEach(doc => {
+        items.push({ id: doc.id, ...doc.data() });
+      });
+      
+      console.log('Grocery items loaded:', items.length);
+      items.forEach(item => {
+        console.log('  - ' + item.name + ' (fromMealPlan: ' + item.fromMealPlan + ')');
+      });
+      
+      // Display shopping checklist
+      const checklistContainer = e('groceryChecklistContainer');
+      if (!checklistContainer) {
+        console.log('Grocery checklist container not found, trying again when page is loaded');
+        return;
+      }
+      
+      if (items.length > 0) {
+        checklistContainer.innerHTML = '';
+        items.forEach(item => {
+          const div = document.createElement('div');
+          div.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 10px; background: #333; border-radius: 4px;';
+          
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = item.checked || false;
+          checkbox.style.cssText = 'cursor: pointer; width: 18px; height: 18px;';
+          checkbox.onchange = async () => {
+            await updateDoc(doc(db, 'athletes', user.uid, 'groceryList', item.id), { checked: checkbox.checked });
+            loadGroceryList();
+          };
+          
+          const text = document.createElement('span');
+          text.textContent = item.name;
+          text.style.cssText = 'flex: 1; ' + (item.checked ? 'text-decoration: line-through; opacity: 0.5;' : '');
+          
+          // Meal prep checkbox
+          const mealPrepCheckbox = document.createElement('input');
+          mealPrepCheckbox.type = 'checkbox';
+          mealPrepCheckbox.checked = item.mealPrep || false;
+          mealPrepCheckbox.style.cssText = 'cursor: pointer; width: 16px; height: 16px;';
+          mealPrepCheckbox.title = 'Mark for meal prep';
+          mealPrepCheckbox.onchange = async () => {
+            await updateDoc(doc(db, 'athletes', user.uid, 'groceryList', item.id), { mealPrep: mealPrepCheckbox.checked });
+            loadGroceryList();
+          };
+          
+          const deleteBtn = document.createElement('button');
+          deleteBtn.textContent = '✕';
+          deleteBtn.style.cssText = 'background: #555; color: #fff; border: none; padding: 4px 8px; border-radius: 2px; cursor: pointer; font-size: 12px;';
+          deleteBtn.onclick = async (e) => {
+            e.preventDefault();
+            await deleteDoc(doc(db, 'athletes', user.uid, 'groceryList', item.id));
+            loadGroceryList();
+          };
+          
+          div.appendChild(checkbox);
+          div.appendChild(text);
+          div.appendChild(mealPrepCheckbox);
+          div.appendChild(deleteBtn);
+          checklistContainer.appendChild(div);
+        });
+      } else {
+        checklistContainer.innerHTML = '<p style="color: #999; font-size: 14px;">Generate a meal plan to auto-populate ingredients, or add items manually</p>';
+      }
+    } catch (err) {
+      console.error('Error loading grocery list:', err);
+    }
+  }
+  
+  // Add grocery item
+  if (e('groceryAddBtn')) {
+    e('groceryAddBtn').onclick = async () => {
+      const input = e('groceryItemInput');
+      const item = input.value.trim();
+      
+      if (!item) {
+        alert('Enter an item name');
+        return;
+      }
+      
+      const user = auth.currentUser;
+      if (!user) return;
+      
+      try {
+        const itemId = new Date().getTime().toString();
+        await setDoc(doc(db, 'athletes', user.uid, 'groceryList', itemId), {
+          name: item,
+          checked: false,
+          createdAt: new Date()
+        });
+        input.value = '';
+        loadGroceryList();
+      } catch (err) {
+        console.error('Error adding item:', err);
+        alert('Error: ' + err.message);
+      }
+    };
+  }
+  
+  // Clear checked items
+  if (e('groceryClearCheckedBtn')) {
+    e('groceryClearCheckedBtn').onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      
+      const groceryRef = collection(db, 'athletes', user.uid, 'groceryList');
+      const snap = await getDocs(query(groceryRef, where('checked', '==', true)));
+      
+      snap.forEach(doc => {
+        deleteDoc(doc.ref);
+      });
+      
+      loadGroceryList();
+    };
+  }
+  
+  // PAGE NAVIGATION
+  document.querySelectorAll('.nav button').forEach(btn => {
+    btn.onclick = () => {
+      const page = btn.dataset.page;
+      currentPage = page;
+      
+      document.querySelectorAll('[id$="Page"]').forEach(p => p.hidden = true);
+      document.querySelectorAll('.nav button').forEach(b => b.dataset.active = 'false');
+      
+      e(page + 'Page').hidden = false;
+      btn.dataset.active = 'true';
+      
+      // Load coach athletes when coach page is shown
+      if (page === 'coach') {
+        loadCoachAthletes();
+      }
+      
+      // Load grocery list when grocery page is shown
+      if (page === 'grocery') {
+        loadGroceryList();
+      }
+    };
+  });
+  
+  // MATCH TIME INPUT - Just for reference, no countdown needed
+  if (e('firstMatchTime')) {
+    e('firstMatchTime').onchange = async () => {
+      const matchTimeInput = e('firstMatchTime').value;
+      const displayEl = e('matchTimeDisplay');
+      
+      console.log('Match time changed to:', matchTimeInput);
+      console.log('userProfile exists:', !!userProfile);
+      console.log('auth.currentUser exists:', !!auth.currentUser);
+      
+      if (!matchTimeInput) {
+        displayEl.textContent = '';
+        // Save empty value
+        if (userProfile && auth.currentUser) {
+          userProfile.firstMatchTime = '';
+          try {
+            console.log('Saving empty match time to Firebase...');
+            await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
+              firstMatchTime: ''
+            });
+            console.log('Empty match time saved successfully');
+          } catch (err) {
+            console.error('Error saving match time:', err);
+            alert('Error saving match time: ' + err.message);
+          }
+        }
+        return;
+      }
+      
+      displayEl.textContent = `Match at ${matchTimeInput} - Use timing guide below to plan your snacks`;
+      
+      // Save match time to user profile
+      if (userProfile && auth.currentUser) {
+        userProfile.firstMatchTime = matchTimeInput;
+        try {
+          console.log('Saving match time to Firebase:', matchTimeInput);
+          await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
+            firstMatchTime: matchTimeInput
+          });
+          console.log('Match time saved successfully');
+          alert('Match time saved!');
+        } catch (err) {
+          console.error('Error saving match time:', err);
+          alert('Error saving match time: ' + err.message);
+        }
+      } else {
+        console.error('Cannot save: userProfile or auth.currentUser missing');
+      }
+    };
+  }
+  
+  // LOG WEIGHT
+  e('logWeightBtn').onclick = async () => {
+    const weight = parseFloat(e('logWeightInput').value);
+    if (!weight || weight < 80 || weight > 285) {
+      alert('Enter valid weight');
+      return;
+    }
+    const user = auth.currentUser;
+    const dateStr = new Date().toISOString().split('T')[0];
+    await setDoc(doc(db, 'athletes', user.uid, 'weightLog', dateStr), { weight, timestamp: new Date() });
+    e('logWeightInput').value = '';
+    e('currentWeightDisplay').textContent = weight + ' lbs';
+    
+    // Reload timeline to show actual weight
+    loadActualWeights();
+    
+    alert('Weight saved!');
+  };
+  
+  // EDIT ASSESSMENT WEIGHT
+  e('editAssessmentBtn').onclick = () => {
+    const btn = e('editAssessmentBtn');
+    const display = e('assessmentWeightDisplay');
+    const input = e('assessmentWeightInput');
+    
+    if (input.style.display === 'none') {
+      // Show edit mode
+      input.value = userProfile.assessmentWeight;
+      input.style.display = 'inline-block';
+      display.style.display = 'none';
+      btn.textContent = 'Save';
+    } else {
+      // Save new weight
+      const newWeight = parseFloat(input.value);
+      if (!newWeight || newWeight < 80 || newWeight > 285) {
+        alert('Enter valid weight (80-285 lbs)');
+        return;
+      }
+      
+      // Update profile
+      userProfile.assessmentWeight = newWeight;
+      
+      // Recalculate goal weight (MWW)
+      const bfp = userProfile.bodyFatPercent;
+      userProfile.goalWeight = calculateMinimumWrestlingWeight(newWeight, bfp, userProfile.gender);
+      
+      // Save to Firestore
+      setDoc(doc(db, 'athletes', auth.currentUser.uid), userProfile);
+      
+      // Update display
+      display.textContent = newWeight.toFixed(1);
+      display.style.display = 'inline';
+      input.style.display = 'none';
+      btn.textContent = 'Edit';
+      
+      // Regenerate timeline
+      generateTimeline();
+    }
+  };
+  
+  // LOG WATER
+  e('logWaterBtn').onclick = async () => {
+    const water = parseFloat(e('logWaterInput').value);
+    if (!water || water < 0) {
+      alert('Enter valid water intake');
+      return;
+    }
+    const user = auth.currentUser;
+    const dateStr = new Date().toISOString().split('T')[0];
+    await setDoc(doc(db, 'athletes', user.uid, 'waterLog', dateStr), { oz: water, timestamp: new Date() });
+    e('logWaterInput').value = '';
+    alert('Water logged!');
+  };
+  
+  // LOG SKIN FOLDS
+  // QUICK LOG (Daily weight, water, time)
+  e('quickLogBtn').onclick = async () => {
+    const weight = parseFloat(e('quickLogWeightInput').value);
+    const water = parseFloat(e('quickLogWaterInput').value);
+    const time = e('quickLogTimeInput').value;
+    
+    if (!weight || weight < 80 || weight > 285) {
+      alert('Enter valid weight (80-285 lbs)');
+      return;
+    }
+    
+    const user = auth.currentUser;
+    if (!user) return;
+    
+    const now = new Date();
+    const dateStr = now.toISOString().split('T')[0];
+    
+    try {
+      // Save weight
+      await setDoc(doc(db, 'athletes', user.uid, 'weightLog', dateStr), { 
+        weight, 
+        time: time || now.toLocaleTimeString(),
+        timestamp: now 
+      });
+      
+      // Save water if provided
+      if (water && water > 0) {
+        await setDoc(doc(db, 'athletes', user.uid, 'waterLog', dateStr), { 
+          oz: water, 
+          timestamp: now 
+        });
+      }
+      
+      e('quickLogWeightInput').value = '';
+      e('quickLogWaterInput').value = '';
+      e('quickLogTimeInput').value = '';
+      e('currentWeightDisplay').textContent = weight + ' lbs';
+      
+      alert('Daily log saved!');
+    } catch (err) {
+      alert('Error saving: ' + err.message);
+    }
+  };
+  
+  // DEFICIT SLIDER
+  e('deficitSlider').oninput = () => {
+    const def = e('deficitSlider').value;
+    e('deficitDisplay').textContent = def + '% deficit';
+    updateCalorieDeficit();
+  };
+  
+  // CALORIE TARGET
+  function updateCalorieTarget() {
+    if (!userProfile) return 2000;
+    const goal = userProfile.goalWeight;
+    let target = 2000;
+    
+    if (goal >= 220) target = 2800;
+    else if (goal >= 182) target = 2600;
+    else if (goal >= 170) target = 2500;
+    else if (goal >= 160) target = 2400;
+    else if (goal >= 152) target = 2300;
+    else if (goal >= 145) target = 2200;
+    else if (goal >= 138) target = 2100;
+    else if (goal >= 132) target = 2000;
+    else if (goal >= 126) target = 1900;
+    else if (goal >= 120) target = 1800;
+    else if (goal >= 113) target = 1700;
+    else target = 1600;
+    
+    e('calorieTarget').textContent = target + ' cal';
+    updateCalorieDeficit();
+    return target;
+  }
+  
+  function updateCalorieDeficit() {
+    const targetText = e('calorieTarget').textContent;
+    const target = parseInt(targetText);
+    const deficit = e('deficitSlider').value;
+    const deficitAmount = Math.round(target * (deficit / 100));
+    const withDeficit = target - deficitAmount;
+    e('calorieDeficitTarget').textContent = withDeficit + ' cal';
+  }
+  
+  // MEAL GENERATION
+  const mealDatabase = {
+    breakfasts: [
+      { name: 'Oatmeal w/ Berries', cals: 300, protein: 10, carbs: 50, fat: 5, ingredients: 'oats, berries, milk, honey', portions: { oats: '1 cup', berries: '1 cup', milk: '1 cup', honey: '1 tbsp' } },
+      { name: 'Eggs & Toast', cals: 350, protein: 20, carbs: 30, fat: 15, ingredients: 'eggs, bread, butter', portions: { eggs: '3', bread: '2 slices', butter: '1 tbsp' } },
+      { name: 'Greek Yogurt & Granola', cals: 280, protein: 15, carbs: 40, fat: 6, ingredients: 'greek yogurt, granola, berries', portions: { 'greek yogurt': '1.5 cups', granola: '0.5 cup', berries: '0.5 cup' } },
+      { name: 'Chicken Sausage & Hash Browns', cals: 400, protein: 25, carbs: 35, fat: 15, ingredients: 'chicken sausage, potatoes, oil', portions: { 'chicken sausage': '2 links', potatoes: '1 medium', oil: '1 tbsp' } },
+      { name: 'Protein Pancakes', cals: 320, protein: 30, carbs: 25, fat: 8, ingredients: 'eggs, oat flour, protein powder, maple syrup', portions: { eggs: '2', 'oat flour': '0.5 cup', 'protein powder': '1 scoop', 'maple syrup': '2 tbsp' } },
+      { name: 'Smoothie Bowl', cals: 310, protein: 12, carbs: 50, fat: 5, ingredients: 'banana, berries, yogurt, granola, coconut', portions: { banana: '1 medium', berries: '1 cup', yogurt: '1 cup', granola: '0.5 cup', coconut: '2 tbsp' } },
+      { name: 'Avocado Toast', cals: 280, protein: 12, carbs: 30, fat: 14, ingredients: 'bread, avocado, eggs, tomato', portions: { bread: '2 slices', avocado: '0.5', eggs: '2', tomato: '0.5 medium' } },
+      { name: 'Bacon & Eggs', cals: 380, protein: 22, carbs: 15, fat: 20, ingredients: 'bacon, eggs, bread, butter', portions: { bacon: '4 slices', eggs: '3', bread: '1 slice', butter: '1 tbsp' } }
+    ],
+    lunches: [
+      { name: 'Grilled Chicken Breast w/ Rice', cals: 450, protein: 40, carbs: 50, fat: 8, ingredients: 'chicken breast, rice, broccoli, olive oil', portions: { 'chicken breast': '6 oz', rice: '1 cup cooked', broccoli: '2 cups', 'olive oil': '1 tbsp' } },
+      { name: 'Turkey & Avocado Wrap', cals: 420, protein: 30, carbs: 40, fat: 15, ingredients: 'turkey, tortilla wrap, avocado, lettuce, tomato', portions: { turkey: '6 oz', 'tortilla wrap': '1', avocado: '0.5', lettuce: '2 cups', tomato: '0.5 medium' } },
+      { name: 'Tuna Salad', cals: 320, protein: 35, carbs: 20, fat: 12, ingredients: 'canned tuna, mixed greens, mayo, celery', portions: { 'canned tuna': '2 cans (5oz)', 'mixed greens': '3 cups', mayo: '2 tbsp', celery: '1 cup' } },
+      { name: 'Beef & Broccoli', cals: 480, protein: 45, carbs: 40, fat: 12, ingredients: 'lean ground beef, broccoli, brown rice, soy sauce', portions: { 'lean ground beef': '6 oz', broccoli: '3 cups', 'brown rice': '0.75 cup cooked', 'soy sauce': '2 tbsp' } },
+      { name: 'Salmon & Sweet Potato', cals: 520, protein: 38, carbs: 50, fat: 16, ingredients: 'salmon fillet, sweet potato, asparagus, olive oil', portions: { 'salmon fillet': '6 oz', 'sweet potato': '1 medium', asparagus: '1 cup', 'olive oil': '1 tbsp' } },
+      { name: 'Chicken & Pasta Primavera', cals: 490, protein: 42, carbs: 55, fat: 10, ingredients: 'chicken breast, pasta, zucchini, tomato, garlic', portions: { 'chicken breast': '6 oz', pasta: '1.5 cups cooked', zucchini: '1 cup', tomato: '1 medium', garlic: '2 cloves' } },
+      { name: 'Turkey Meatball Sub', cals: 410, protein: 35, carbs: 45, fat: 12, ingredients: 'ground turkey, sub roll, marinara sauce, cheese', portions: { 'ground turkey': '5 oz', 'sub roll': '1 (6 inch)', 'marinara sauce': '0.5 cup', cheese: '1 oz' } },
+      { name: 'Steak & Potatoes', cals: 550, protein: 48, carbs: 55, fat: 15, ingredients: 'sirloin steak, potatoes, green beans, butter', portions: { 'sirloin steak': '7 oz', potatoes: '1 large', 'green beans': '1.5 cups', butter: '1 tbsp' } }
+    ],
+    dinners: [
+      { name: 'Grilled Salmon w/ Veggies', cals: 480, protein: 42, carbs: 35, fat: 18, ingredients: 'salmon fillet, bell peppers, broccoli, olive oil, garlic', portions: { 'salmon fillet': '6 oz', 'bell peppers': '1 cup', broccoli: '2 cups', 'olive oil': '1 tbsp', garlic: '2 cloves' } },
+      { name: 'Lean Ground Turkey Tacos', cals: 420, protein: 38, carbs: 40, fat: 12, ingredients: 'ground turkey, taco shells, lettuce, tomato, cheese', portions: { 'ground turkey': '6 oz', 'taco shells': '3', lettuce: '1 cup', tomato: '1 medium', cheese: '0.5 cup' } },
+      { name: 'Chicken Fajitas', cals: 450, protein: 40, carbs: 45, fat: 12, ingredients: 'chicken breast, bell peppers, onion, tortillas, olive oil', portions: { 'chicken breast': '6 oz', 'bell peppers': '1 large', onion: '0.5 large', tortillas: '3', 'olive oil': '1 tbsp' } },
+      { name: 'Baked Tilapia w/ Rice', cals: 400, protein: 38, carbs: 45, fat: 8, ingredients: 'tilapia fillet, brown rice, zucchini, lemon', portions: { 'tilapia fillet': '7 oz', 'brown rice': '1 cup cooked', zucchini: '1 cup', lemon: '0.5' } },
+      { name: 'Sirloin Steak w/ Asparagus', cals: 520, protein: 48, carbs: 30, fat: 20, ingredients: 'sirloin steak, asparagus, baked potato, butter', portions: { 'sirloin steak': '7 oz', asparagus: '1.5 cups', 'baked potato': '1 large', butter: '1 tbsp' } },
+      { name: 'Herb Roasted Chicken', cals: 400, protein: 42, carbs: 35, fat: 10, ingredients: 'chicken breast, rosemary, thyme, roasted vegetables, olive oil', portions: { 'chicken breast': '6 oz', rosemary: '1 tsp', thyme: '1 tsp', 'roasted vegetables': '2 cups', 'olive oil': '1 tbsp' } },
+      { name: 'Shrimp Pad Thai', cals: 460, protein: 32, carbs: 55, fat: 12, ingredients: 'shrimp, rice noodles, peanuts, egg, bell peppers', portions: { shrimp: '6 oz', 'rice noodles': '1.5 cups cooked', peanuts: '0.25 cup', egg: '1', 'bell peppers': '1 cup' } },
+      { name: 'Meatloaf w/ Sweet Potato', cals: 490, protein: 45, carbs: 50, fat: 12, ingredients: 'ground beef, breadcrumbs, egg, ketchup, sweet potato', portions: { 'ground beef': '6 oz', breadcrumbs: '0.25 cup', egg: '1', ketchup: '2 tbsp', 'sweet potato': '1 large' } }
+    ],
+    snacks: [
+      { name: 'Protein Bar', cals: 200, protein: 20, carbs: 20, fat: 6, ingredients: 'whey protein, oats, almonds, chocolate', portions: { 'protein bar': '1' } },
+      { name: 'Mixed Nuts', cals: 180, protein: 6, carbs: 10, fat: 16, ingredients: 'almonds, cashews, walnuts, peanuts', portions: { 'mixed nuts': '1 oz' } },
+      { name: 'Greek Yogurt', cals: 120, protein: 15, carbs: 8, fat: 2, ingredients: 'greek yogurt', portions: { 'greek yogurt': '1 cup' } },
+      { name: 'Apple w/ Almond Butter', cals: 200, protein: 7, carbs: 25, fat: 10, ingredients: 'apple, almond butter', portions: { apple: '1 medium', 'almond butter': '1.5 tbsp' } },
+      { name: 'Cheese & Crackers', cals: 180, protein: 8, carbs: 20, fat: 9, ingredients: 'cheddar cheese, whole grain crackers', portions: { 'cheddar cheese': '1 oz', 'whole grain crackers': '10' } },
+      { name: 'Protein Shake', cals: 150, protein: 25, carbs: 10, fat: 2, ingredients: 'whey protein powder, milk', portions: { 'whey protein powder': '1 scoop', milk: '1 cup' } },
+      { name: 'Beef Jerky', cals: 140, protein: 20, carbs: 5, fat: 4, ingredients: 'beef jerky', portions: { 'beef jerky': '2 oz' } },
+      { name: 'Cottage Cheese', cals: 110, protein: 14, carbs: 5, fat: 5, ingredients: 'cottage cheese', portions: { 'cottage cheese': '1 cup' } }
+    ]
+  };
+  
+  function getRandomMeal(category) {
+    const meals = mealDatabase[category];
+    return meals[Math.floor(Math.random() * meals.length)];
+  }
+  
+  async function generateWeeklyPlan() {
+    console.log('generateWeeklyPlan called');
+    try {
+      if (!userProfile) {
+        console.log('No userProfile');
+        alert('Please complete your profile first');
+        return;
+      }
+      
+      console.log('Getting calorie target');
+      const target = updateCalorieTarget();
+      console.log('Target:', target);
+      
+      if (!target) {
+        alert('Unable to calculate calorie target');
+        return;
+      }
+      
+      const deficit = e('deficitSlider').value;
+      const deficitAmount = Math.round(target * (deficit / 100));
+      const dailyTarget = target - deficitAmount;
+      
+      console.log('Creating meal plan with daily target:', dailyTarget);
+      const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const plan = {};
+      
+      days.forEach(day => {
+        plan[day] = {
+          breakfast: getRandomMeal('breakfasts'),
+          lunch: getRandomMeal('lunches'),
+          dinner: getRandomMeal('dinners'),
+          snack: getRandomMeal('snacks')
+        };
+      });
+      
+      console.log('Plan created:', plan);
+      
+      // Store in component state
+      window.currentMealPlan = plan;
+      window.currentMealDailyTarget = dailyTarget;
+      
+      // Try to save to Firestore
+      try {
+        const user = auth.currentUser;
+        if (user) {
+          const weekId = new Date().toISOString().split('T')[0];
+          await setDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId), {
+            plan,
+            dailyTarget,
+            deficit,
+            createdAt: new Date()
+          });
+          
+          // Add meal plan ingredients to grocery list
+          await addIngredientsFromMealPlan();
+        }
+      } catch (err) {
+        console.log('Firestore save skipped, using local state');
+        // Still try to add ingredients even if Firestore save fails
+        await addIngredientsFromMealPlan();
+      }
+      
+      console.log('Displaying meal plan');
+      displayMealPlan(plan, dailyTarget);
+    } catch (err) {
+      console.error('Error generating meal plan:', err);
+      alert('Error generating meal plan: ' + err.message);
+    }
+  }
+  
+  function displayMealPlan(plan, dailyTarget) {
+    console.log('displayMealPlan called with:', plan, dailyTarget);
+    const container = e('weeklyMeals');
+    if (!container) {
+      console.error('weeklyMeals container not found!');
+      return;
+    }
+    console.log('Container found, clearing');
+    container.innerHTML = '';
+    
+    let html = '';
+    for (const day in plan) {
+      const meals = plan[day];
+      const totalCals = meals.breakfast.cals + meals.lunch.cals + meals.dinner.cals + meals.snack.cals;
+      const totalProtein = meals.breakfast.protein + meals.lunch.protein + meals.dinner.protein + meals.snack.protein;
+      const totalCarbs = meals.breakfast.carbs + meals.lunch.carbs + meals.dinner.carbs + meals.snack.carbs;
+      const totalFat = meals.breakfast.fat + meals.lunch.fat + meals.dinner.fat + meals.snack.fat;
+      
+      html += `
+        <div class="card" style="border: 1px solid #555; border-left: 4px solid #b7ff25;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h4 style="margin: 0; color: #b7ff25;">${day}</h4>
+            <button class="regenerateDayBtn" data-day="${day}" style="padding: 4px 8px; font-size: 12px; background: #333; border: 1px solid #666;">🔄 Regenerate</button>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <strong>Breakfast:</strong>
+              <input type="text" value="${meals.breakfast.name}" class="mealInput" data-day="${day}" data-meal="breakfast" style="font-size: 14px; padding: 8px; width: 100%;">
+              <small style="color: #999;">${meals.breakfast.cals} cal | P:${meals.breakfast.protein}g C:${meals.breakfast.carbs}g F:${meals.breakfast.fat}g</small>
+              ${meals.breakfast.portions ? `<small style="color: #aaa; display: block; margin-top: 4px;"><strong>Portions:</strong> ${Object.entries(meals.breakfast.portions).map(([k, v]) => k + ': ' + v).join(', ')}</small>` : ''}
+            </div>
+            <button class="swapMealBtn" data-day="${day}" data-meal="breakfast" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <strong>Lunch:</strong>
+              <input type="text" value="${meals.lunch.name}" class="mealInput" data-day="${day}" data-meal="lunch" style="font-size: 14px; padding: 8px; width: 100%;">
+              <small style="color: #999;">${meals.lunch.cals} cal | P:${meals.lunch.protein}g C:${meals.lunch.carbs}g F:${meals.lunch.fat}g</small>
+              ${meals.lunch.portions ? `<small style="color: #aaa; display: block; margin-top: 4px;"><strong>Portions:</strong> ${Object.entries(meals.lunch.portions).map(([k, v]) => k + ': ' + v).join(', ')}</small>` : ''}
+            </div>
+            <button class="swapMealBtn" data-day="${day}" data-meal="lunch" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <strong>Dinner:</strong>
+              <input type="text" value="${meals.dinner.name}" class="mealInput" data-day="${day}" data-meal="dinner" style="font-size: 14px; padding: 8px; width: 100%;">
+              <small style="color: #999;">${meals.dinner.cals} cal | P:${meals.dinner.protein}g C:${meals.dinner.carbs}g F:${meals.dinner.fat}g</small>
+              ${meals.dinner.portions ? `<small style="color: #aaa; display: block; margin-top: 4px;"><strong>Portions:</strong> ${Object.entries(meals.dinner.portions).map(([k, v]) => k + ': ' + v).join(', ')}</small>` : ''}
+            </div>
+            <button class="swapMealBtn" data-day="${day}" data-meal="dinner" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <strong>Snack:</strong>
+              <input type="text" value="${meals.snack.name}" class="mealInput" data-day="${day}" data-meal="snack" style="font-size: 14px; padding: 8px; width: 100%;">
+              <small style="color: #999;">${meals.snack.cals} cal | P:${meals.snack.protein}g C:${meals.snack.carbs}g F:${meals.snack.fat}g</small>
+              ${meals.snack.portions ? `<small style="color: #aaa; display: block; margin-top: 4px;"><strong>Portions:</strong> ${Object.entries(meals.snack.portions).map(([k, v]) => k + ': ' + v).join(', ')}</small>` : ''}
+            </div>
+            <button class="swapMealBtn" data-day="${day}" data-meal="snack" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
+          </div>
+          
+          <div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 12px;">
+            <p style="margin: 0; color: #b7ff25; font-weight: bold; font-size: 14px;">
+              Daily Total: ${totalCals} / ${dailyTarget} cal
+            </p>
+            <small style="color: #999;">Protein: ${totalProtein}g | Carbs: ${totalCarbs}g | Fat: ${totalFat}g</small>
+          </div>
+        </div>
+      `;
+    }
+    
+    console.log('Generated HTML, setting innerHTML');
+    container.innerHTML = html;
+    
+    // Add event listeners to meal inputs
+    document.querySelectorAll('.mealInput').forEach(input => {
+      input.oninput = () => {
+        const day = input.dataset.day;
+        const mealType = input.dataset.meal;
+        window.currentMealPlan[day][mealType].name = input.value;
+      };
+    });
+    
+    // Add swap meal button handlers
+    document.querySelectorAll('.swapMealBtn').forEach(btn => {
+      btn.onclick = (evt) => {
+        evt.preventDefault();
+        const day = btn.dataset.day;
+        const mealType = btn.dataset.meal;
+        swapMeal(day, mealType);
+      };
+    });
+    
+    // Add regenerate day button handlers
+    document.querySelectorAll('.regenerateDayBtn').forEach(btn => {
+      btn.onclick = (evt) => {
+        evt.preventDefault();
+        const day = btn.dataset.day;
+        regenerateDay(day);
+      };
+    });
+    
+    console.log('Setting display containers');
+    e('mealPlanContainer').style.display = 'block';
+    e('noMealPlan').style.display = 'none';
+    console.log('displayMealPlan complete');
+  }
+  
+  function swapMeal(day, mealType) {
+    const meals = mealDatabase[mealType + 's'];
+    const currentMeal = window.currentMealPlan[day][mealType];
+    
+    // Find next meal that's not the current one
+    let nextMeal = currentMeal;
+    let attempts = 0;
+    while (nextMeal === currentMeal && attempts < 20) {
+      nextMeal = meals[Math.floor(Math.random() * meals.length)];
+      attempts++;
+    }
+    
+    window.currentMealPlan[day][mealType] = nextMeal;
+    
+    // Regenerate display
+    const target = updateCalorieTarget();
+    const deficit = e('deficitSlider').value;
+    const deficitAmount = Math.round(target * (deficit / 100));
+    const dailyTarget = target - deficitAmount;
+    displayMealPlan(window.currentMealPlan, dailyTarget);
+  }
+  
+  function regenerateDay(day) {
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    if (!days.includes(day)) return;
+    
+    window.currentMealPlan[day] = {
+      breakfast: getRandomMeal('breakfasts'),
+      lunch: getRandomMeal('lunches'),
+      dinner: getRandomMeal('dinners'),
+      snack: getRandomMeal('snacks')
+    };
+    
+    // Regenerate display
+    const target = updateCalorieTarget();
+    const deficit = e('deficitSlider').value;
+    const deficitAmount = Math.round(target * (deficit / 100));
+    const dailyTarget = target - deficitAmount;
+    displayMealPlan(window.currentMealPlan, dailyTarget);
+  }
+  
+  async function saveMealPlan() {
+    if (!window.currentMealPlan) {
+      alert('No meal plan to save');
+      return;
+    }
+    
+    try {
+      const user = auth.currentUser;
+      if (!user) {
+        alert('Must be logged in');
+        return;
+      }
+      
+      const weekId = new Date().toISOString().split('T')[0];
+      await setDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId), {
+        plan: window.currentMealPlan,
+        dailyTarget: window.currentMealDailyTarget,
+        deficit: e('deficitSlider').value,
+        updatedAt: new Date()
+      });
+      
+      alert('Meal plan saved!');
+      
+      // Update grocery list with new meal ingredients
+      if (typeof loadGroceryList === 'function') {
+        loadGroceryList();
+      }
+    } catch (err) {
+      alert('Error saving: ' + err.message);
+    }
+  }
+  
+  async function loadMealPlan() {
+    try {
+      const user = auth.currentUser;
+      if (!user) return;
+      
+      const weekId = new Date().toISOString().split('T')[0];
+      const snap = await getDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId));
+      
+      if (snap.exists()) {
+        const data = snap.data();
+        window.currentMealPlan = data.plan;
+        window.currentMealDailyTarget = data.dailyTarget;
+        e('deficitSlider').value = data.deficit || 0;
+        e('deficitDisplay').textContent = (data.deficit || 0) + '% deficit';
+        updateCalorieDeficit();
+        displayMealPlan(data.plan, data.dailyTarget);
+      } else {
+        e('mealPlanContainer').style.display = 'none';
+        e('noMealPlan').style.display = 'block';
+      }
+    } catch (err) {
+      console.log('No saved meal plan');
+      e('mealPlanContainer').style.display = 'none';
+      e('noMealPlan').style.display = 'block';
+    }
+  }
+  
+  function printMealPlan() {
+    if (!window.currentMealPlan) {
+      alert('No meal plan to print');
+      return;
+    }
+    
+    let printContent = 'WEEKLY MEAL PLAN\n';
+    printContent += '================\n\n';
+    
+    for (const day in window.currentMealPlan) {
+      const meals = window.currentMealPlan[day];
+      const totalCals = meals.breakfast.cals + meals.lunch.cals + meals.dinner.cals + meals.snack.cals;
+      const totalProtein = meals.breakfast.protein + meals.lunch.protein + meals.dinner.protein + meals.snack.protein;
+      
+      printContent += `${day.toUpperCase()}\n`;
+      printContent += `Breakfast: ${meals.breakfast.name} (${meals.breakfast.cals} cal)\n`;
+      printContent += `Lunch: ${meals.lunch.name} (${meals.lunch.cals} cal)\n`;
+      printContent += `Dinner: ${meals.dinner.name} (${meals.dinner.cals} cal)\n`;
+      printContent += `Snack: ${meals.snack.name} (${meals.snack.cals} cal)\n`;
+      printContent += `Total: ${totalCals} cal | Protein: ${totalProtein}g\n\n`;
+    }
+    
+    const printWindow = window.open('', '', 'height=600,width=800');
+    printWindow.document.write('<pre>' + printContent + '</pre>');
+    printWindow.document.close();
+    printWindow.print();
+  }
+  
+  function showMealFilters() {
+    const filters = prompt('Filter meals by:\n1 = Low Calorie (<400)\n2 = High Protein (>25g)\n3 = High Carb (>50g)\n4 = Clear filters\n\nEnter number:', '0');
+    
+    if (!filters || filters === '0' || filters === '4') {
+      alert('Filters cleared');
+      return;
+    }
+    
+    alert('Meal filter: ' + (filters === '1' ? 'Low Calorie' : filters === '2' ? 'High Protein' : 'High Carb') + '\nThis feature coming soon!');
+  }
+  
+  // Setup meal planner buttons
+  if (e('generatePlanBtn')) {
+    e('generatePlanBtn').onclick = async (evt) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      try {
+        await generateWeeklyPlan();
+        // Show additional buttons after plan is generated
+        e('printPlanBtn').style.display = 'block';
+        e('filterMealsBtn').style.display = 'block';
+      } catch (err) {
+        console.error('Button click error:', err);
+        alert('Error: ' + err.message);
+      }
+    };
+  }
+  
+  if (e('savePlanBtn')) {
+    e('savePlanBtn').onclick = async (evt) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      try {
+        await saveMealPlan();
+      } catch (err) {
+        console.error('Button click error:', err);
+        alert('Error: ' + err.message);
+      }
+    };
+  }
+  
+  if (e('printPlanBtn')) {
+    e('printPlanBtn').onclick = (evt) => {
+      evt.preventDefault();
+      printMealPlan();
+    };
+  }
+  
+  if (e('filterMealsBtn')) {
+    e('filterMealsBtn').onclick = (evt) => {
+      evt.preventDefault();
+      showMealFilters();
+    };
+  }
+  
+  // COACH MODE FUNCTIONALITY
+  let coachMode = false;
+  let managedAthletes = [];
+  let currentAthleteId = null;
+  
+  // Wire up new coach page buttons
+  // GENERATE RANDOM CODE
+  function generateJoinCode() {
+    return Math.random().toString(36).substring(2, 8).toUpperCase();
+  }
+  
+  // COACH JOIN CODE HANDLERS
+  async function initializeCoachJoinCode() {
+    const user = auth.currentUser;
+    if (!user || !coachMode) return;
+    
+    try {
+      const coachSnap = await getDoc(doc(db, 'coaches', user.uid));
+      const coachData = coachSnap.data() || {};
+      
+      // If no join code exists, generate one
+      if (!coachData.joinCode) {
+        const newCode = generateJoinCode();
+        await updateDoc(doc(db, 'coaches', user.uid), { joinCode: newCode });
+        e('coachJoinCode').value = newCode;
+      } else {
+        e('coachJoinCode').value = coachData.joinCode;
+      }
+    } catch (err) {
+      console.error('Error initializing join code:', err);
+    }
+  }
+  
+  // Copy join code
+  if (e('coachCopyCodeBtn')) {
+    e('coachCopyCodeBtn').onclick = () => {
+      const code = e('coachJoinCode').value;
+      if (code) {
+        navigator.clipboard.writeText(code);
+        const btn = e('coachCopyCodeBtn');
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = originalText, 2000);
+      }
+    };
+  }
+  
+  // Regenerate join code
+  if (e('coachRegenerateCodeBtn')) {
+    e('coachRegenerateCodeBtn').onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      
+      const confirmed = confirm('Generate a new join code? The old code will stop working.');
+      if (!confirmed) return;
+      
+      try {
+        const newCode = generateJoinCode();
+        await updateDoc(doc(db, 'coaches', user.uid), { joinCode: newCode });
+        e('coachJoinCode').value = newCode;
+        alert('New join code generated!');
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    };
+  }
+  
+  // ATHLETE JOIN COACH TEAM
+  if (e('joinCoachBtn')) {
+    e('joinCoachBtn').onclick = async () => {
+      const code = e('joinCoachCode').value.trim().toUpperCase();
+      const msgEl = e('joinCoachMessage');
+      
+      if (!code) {
+        msgEl.textContent = 'Enter a join code';
+        msgEl.style.color = '#ff6b6b';
+        return;
+      }
+      
+      if (!auth.currentUser) {
+        msgEl.textContent = 'Not logged in';
+        msgEl.style.color = '#ff6b6b';
+        return;
+      }
+      
+      try {
+        e('joinCoachBtn').disabled = true;
+        
+        // Find coach with this join code
+        const coachesRef = collection(db, 'coaches');
+        const q = query(coachesRef, where('joinCode', '==', code));
+        const coachSnap = await getDocs(q);
+        
+        if (coachSnap.empty) {
+          msgEl.textContent = 'Invalid join code';
+          msgEl.style.color = '#ff6b6b';
+          e('joinCoachBtn').disabled = false;
+          return;
+        }
+        
+        const coachDoc = coachSnap.docs[0];
+        const coachId = coachDoc.id;
+        const coachData = coachDoc.data();
+        
+        // Add athlete email to coach's managedAthletes
+        const athleteEmail = auth.currentUser.email;
+        let managedAthletes = coachData.managedAthletes || [];
+        
+        if (managedAthletes.includes(athleteEmail)) {
+          msgEl.textContent = 'Already joined this team!';
+          msgEl.style.color = '#999';
+          e('joinCoachBtn').disabled = false;
+          return;
+        }
+        
+        managedAthletes.push(athleteEmail);
+        await updateDoc(doc(db, 'coaches', coachId), { managedAthletes });
+        
+        // Also store coach info on athlete profile for reference
+        await updateDoc(doc(db, 'athletes', auth.currentUser.uid), { 
+          coachId: coachId,
+          joinedAt: new Date()
+        });
+        
+        msgEl.textContent = '✅ Successfully joined team!';
+        msgEl.style.color = '#b7ff25';
+        e('joinCoachCode').value = '';
+        
+        setTimeout(() => {
+          msgEl.textContent = '';
+        }, 3000);
+        
+      } catch (err) {
+        msgEl.textContent = 'Error: ' + err.message;
+        msgEl.style.color = '#ff6b6b';
+      } finally {
+        e('joinCoachBtn').disabled = false;
+      }
+    };
+  }
+
+  // OLD CODE - COACH ADD ATHLETE BY EMAIL (keeping for now but may remove)
+  if (e('coachAddAthleteBtn')) {
+    e('coachAddAthleteBtn').onclick = async () => {
+      const email = e('coachAddAthleteEmail').value.trim();
+      if (!email) {
+        alert('Enter athlete email');
+        return;
+      }
+      
+      try {
+        const user = auth.currentUser;
+        if (!user) return;
+        
+        const coachesRef = collection(db, 'coaches');
+        const coachDocRef = doc(coachesRef, user.uid);
+        
+        const coachSnap = await getDoc(coachDocRef);
+        let coachData = coachSnap.exists() ? coachSnap.data() : { managedAthletes: [] };
+        
+        if (!coachData.managedAthletes) coachData.managedAthletes = [];
+        if (!coachData.managedAthletes.includes(email)) {
+          coachData.managedAthletes.push(email);
+          await setDoc(coachDocRef, coachData);
+          
+          e('coachAddAthleteEmail').value = '';
+          alert('Athlete email added!');
+          await loadCoachAthletes();
+        } else {
+          alert('Athlete already added');
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    };
+  }
+
+  // COACH SAVE SKIN FOLD MEASUREMENTS
+  if (e('coachSaveSkinFoldBtn')) {
+    e('coachSaveSkinFoldBtn').onclick = async () => {
+      try {
+        const scapula = parseFloat(e('coachScapulaInput').value) || 0;
+        const tricep = parseFloat(e('coachTricepInput').value) || 0;
+        const stomach = parseFloat(e('coachStomachInput').value) || 0;
+
+        if (!scapula || !tricep) {
+          alert('Enter scapula and tricep measurements');
+          return;
+        }
+
+        // Update skin folds in user profile
+        if (!userProfile.skinFolds) userProfile.skinFolds = {};
+        userProfile.skinFolds.scapula = scapula;
+        userProfile.skinFolds.tricep = tricep;
+        userProfile.skinFolds.stomach = stomach;
+
+        // Save to Firebase using updateDoc to preserve other data
+        await updateDoc(doc(db, 'athletes', currentAthleteId), {
+          skinFolds: userProfile.skinFolds
+        });
+
+        // Refresh the display
+        displaySkinFolds();
+        alert('Skin fold measurements saved!');
+      } catch (err) {
+        alert('Error saving: ' + err.message);
+      }
+    };
+  }
+  
+  async function loadCoachAthletes() {
+    try {
+      const user = auth.currentUser;
+      if (!user) return;
+      
+      // Initialize join code
+      await initializeCoachJoinCode();
+      
+      const coachDocRef = doc(db, 'coaches', user.uid);
+      const coachSnap = await getDoc(coachDocRef);
+      
+      managedAthletes = [];
+      const athletesList = e('coachAthletesList');
+      const noAthletes = e('noAthletes');
+      athletesList.innerHTML = '';
+      
+      if (!coachSnap.exists() || !coachSnap.data().managedAthletes) {
+        noAthletes.style.display = 'block';
+        e('athleteCount').textContent = '0';
+        return;
+      }
+      
+      const emails = coachSnap.data().managedAthletes || [];
+      
+      const athletesRef = collection(db, 'athletes');
+      const q = query(athletesRef, where('email', 'in', emails.length > 0 ? emails : ['']));
+      
+      try {
+        const athletesSnap = await getDocs(q);
+        athletesSnap.forEach(doc => {
+          const athlete = doc.data();
+          managedAthletes.push({ id: doc.id, ...athlete });
+        });
+      } catch (err) {
+        console.log('Query error:', err);
+      }
+      
+      e('athleteCount').textContent = managedAthletes.length;
+      
+      if (managedAthletes.length === 0) {
+        noAthletes.style.display = 'block';
+      } else {
+        noAthletes.style.display = 'none';
+        managedAthletes.forEach(athlete => {
+          const weightDiff = (athlete.todayWeight - athlete.goalWeight).toFixed(1);
+          const isOnTrack = athlete.todayWeight <= athlete.goalWeight;
+          const statusColor = isOnTrack ? '#4ade80' : '#ff6b6b';
+          
+          const athleteCard = document.createElement('div');
+          athleteCard.style.cssText = `
+            padding: 16px; 
+            background: #222; 
+            border-radius: 8px; 
+            border-left: 4px solid ${statusColor};
+            display: grid;
+            gap: 8px;
+          `;
+          athleteCard.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div>
+                <strong style="font-size: 16px;">${athlete.name || 'Unknown'}</strong>
+                <p style="margin: 4px 0 0 0; font-size: 12px; color: #999;">${athlete.email}</p>
+              </div>
+              <button style="padding: 6px 12px; font-size: 11px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;" onclick="switchToAthleteProfile('${athlete.id}')">View Profile</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; font-size: 12px;">
+              <div>
+                <p style="margin: 0; color: #999;">Current Weight</p>
+                <p style="margin: 0; color: #b7ff25; font-weight: bold;">${athlete.todayWeight || '-'} lbs</p>
+              </div>
+              <div>
+                <p style="margin: 0; color: #999;">Goal Weight</p>
+                <p style="margin: 0; color: #b7ff25; font-weight: bold;">${athlete.goalWeight || '-'} lbs</p>
+              </div>
+              <div>
+                <p style="margin: 0; color: #999;">Remaining</p>
+                <p style="margin: 0; color: ${statusColor}; font-weight: bold;">${isOnTrack ? '✅ ' : ''}${Math.abs(weightDiff)} lbs</p>
+              </div>
+            </div>
+          `;
+          athletesList.appendChild(athleteCard);
+        });
+      }
+    } catch (err) {
+      console.log('Error loading athletes:', err);
+    }
+  }
+  
+  window.switchToAthleteProfile = async (athleteId) => {
+    try {
+      const athleteSnap = await getDoc(doc(db, 'athletes', athleteId));
+      if (athleteSnap.exists()) {
+        userProfile = athleteSnap.data();
+        currentAthleteId = athleteId;
+        await loadDashboard().catch(err => {
+          console.error('Error loading athlete dashboard:', err);
+        });
+        
+        // Show coach skin fold edit section if coach is viewing athlete
+        if (coachMode) {
+          const editSection = e('coachSkinFoldEditSection');
+          editSection.hidden = false;
+          
+          // Enable inputs for coach
+          e('coachScapulaInput').disabled = false;
+          e('coachTricepInput').disabled = false;
+          e('coachStomachInput').disabled = false;
+          e('coachSaveSkinFoldBtn').disabled = false;
+          
+          // Populate current values
+          if (userProfile.skinFolds) {
+            e('coachScapulaInput').value = userProfile.skinFolds.scapula || '';
+            e('coachTricepInput').value = userProfile.skinFolds.tricep || '';
+            e('coachStomachInput').value = userProfile.skinFolds.stomach || '';
+          }
+        } else {
+          // Make sure athlete doesn't see edit section
+          e('coachSkinFoldEditSection').hidden = true;
+          e('coachScapulaInput').disabled = true;
+          e('coachTricepInput').disabled = true;
+          e('coachStomachInput').disabled = true;
+          e('coachSaveSkinFoldBtn').disabled = true;
+        }
+        
+        const profileBtn = document.querySelector('[data-page="profile"]');
+        if (profileBtn) profileBtn.click();
+        alert('Switched to ' + userProfile.name);
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  };
+  
+  // Initialize Energy Cards - Customized by Profile
+  function initializeEnergyCards() {
+    const container = e('energyCardsContainer');
+    if (!container) return;
+    
+    // Base energy options with macros
+    const baseEnergyOptions = [
+      { name: 'PB&J Sandwich', time: '2-3 min', baseCals: 400, protein: 12, carbs: 42, fat: 20, desc: 'Easy digestion', best: '1-2 hours', ingredients: '2 slices bread, 2 tbsp PB, 1 tbsp jelly', dislikes: ['peanuts', 'bread'] },
+      { name: 'Honey & Banana', time: '1-2 min', baseCals: 300, protein: 3, carbs: 76, fat: 0, desc: 'Quick carbs', best: '30-60 min', ingredients: '1 medium banana, 1 tbsp honey', dislikes: ['bananas'] },
+      { name: 'Rice Cakes & Almond Butter', time: '2 min', baseCals: 350, protein: 10, carbs: 30, fat: 20, desc: 'Good balance', best: '1-1.5 hours', ingredients: '2 rice cakes, 2 tbsp almond butter', dislikes: ['nuts', 'rice'] },
+      { name: 'Sports Drink + Bagel', time: '5 min', baseCals: 400, protein: 10, carbs: 70, fat: 2, desc: 'Hydration + energy', best: '2 hours', ingredients: '1 bagel, 1 sports drink (20oz)', dislikes: ['bagels', 'dairy'] },
+      { name: 'Honey Water', time: '1 min', baseCals: 200, protein: 0, carbs: 54, fat: 0, desc: 'Emergency quick fuel', best: '10-15 min', ingredients: '8 oz water, 2 tbsp honey', dislikes: [] },
+      { name: 'White Bread + Jelly', time: '2 min', baseCals: 350, protein: 5, carbs: 72, fat: 2, desc: 'Simple carbs', best: '1-1.5 hours', ingredients: '2 slices white bread, 2 tbsp jelly', dislikes: ['bread', 'jelly'] },
+      { name: 'Apple & Peanut Butter', time: '2 min', baseCals: 300, protein: 8, carbs: 30, fat: 15, desc: 'Protein + carbs', best: '1.5-2 hours', ingredients: '1 medium apple, 1.5 tbsp peanut butter', dislikes: ['apples', 'peanuts'] },
+      { name: 'Granola Bar + Water', time: '1 min', baseCals: 250, protein: 7, carbs: 36, fat: 8, desc: 'Portable', best: '45-60 min', ingredients: '1 granola bar, 8 oz water', dislikes: ['granola', 'oats'] },
+      { name: 'Orange Juice + Saltines', time: '2-3 min', baseCals: 350, protein: 3, carbs: 78, fat: 1, desc: 'Hydration + carbs', best: '1-1.5 hours', ingredients: '8 oz OJ, 6 saltine crackers', dislikes: ['oranges', 'citrus'] },
+      { name: 'Peanut Butter & Crackers', time: '2 min', baseCals: 400, protein: 15, carbs: 36, fat: 22, desc: 'Protein-rich', best: '1.5-2 hours', ingredients: '2 tbsp peanut butter, 8 whole grain crackers', dislikes: ['peanuts', 'nuts'] },
+      { name: 'Sports Gel + Water', time: '1 min', baseCals: 125, protein: 0, carbs: 31, fat: 0, desc: 'Liquid energy', best: '5-10 min', ingredients: '1 gel pack, 8 oz water', dislikes: ['gels', 'artificial'] },
+      { name: 'Pretzel + Cheese Spread', time: '3-4 min', baseCals: 350, protein: 8, carbs: 44, fat: 15, desc: 'Salty carbs', best: '1-1.5 hours', ingredients: '1 oz pretzels, 2 tbsp cheese spread', dislikes: ['pretzels', 'dairy', 'salt'] },
+      { name: 'Dates & Almonds', time: '1-2 min', baseCals: 300, protein: 8, carbs: 36, fat: 15, desc: 'Natural sugars', best: '45-60 min', ingredients: '5 pitted dates, 1 oz almonds', dislikes: ['nuts', 'dates'] }
+    ];
+    
+    // Filter based on dislikes and calculate portions
+    const dislikes = userProfile?.dislikes || [];
+    const dailyTarget = window.currentMealDailyTarget || 2000;
+    const assessmentWeight = userProfile?.assessmentWeight || 150;
+    const todayWeight = userProfile?.todayWeight || assessmentWeight;
+    const goalWeight = userProfile?.goalWeight || assessmentWeight - 5;
+    
+    // Calculate portion adjustment based on current weight and goals
+    // Lighter athletes need smaller portions
+    const portionRatio = todayWeight / 150; // 150 lbs as baseline
+    
+    const filteredOptions = baseEnergyOptions.filter(option => {
+      // Skip if any disliked ingredient matches
+      return !option.dislikes.some(dislike => 
+        dislikes.some(userDislike => userDislike.toLowerCase().includes(dislike.toLowerCase()))
+      );
+    });
+    
+    filteredOptions.forEach(option => {
+      // Adjust calories based on athlete's weight
+      const adjustedCals = Math.round(option.baseCals * portionRatio);
+      const adjustedProtein = Math.round(option.protein * portionRatio);
+      const adjustedCarbs = Math.round(option.carbs * portionRatio);
+      const adjustedFat = Math.round(option.fat * portionRatio);
+      
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <h3 style="margin: 0 0 8px 0; font-size: 16px;">${option.name}</h3>
+        <p style="margin: 0; font-size: 12px;">${option.time} | ${adjustedCals} cal | ${option.desc}</p>
+        <small style="margin: 4px 0; color: #aaa; font-size: 10px;">P:${adjustedProtein}g | C:${adjustedCarbs}g | F:${adjustedFat}g</small>
+        <small style="margin: 4px 0; color: #999; font-size: 10px; display: block;">${option.ingredients}</small>
+        <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: ${option.best} before match</p>
+      `;
+      container.appendChild(card);
+    });
+    
+    console.log(`Loaded ${filteredOptions.length} energy options for ${todayWeight} lbs athlete`);
+  }
+  
+  // Call on page load
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeEnergyCards);
+  } else {
+    initializeEnergyCards();
+  }
+</script>
+</body>
+</html>
