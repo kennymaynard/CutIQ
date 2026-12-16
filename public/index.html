@@ -133,7 +133,7 @@
     <label style="display: block; margin: 12px 0;">Food Dislikes (comma-separated)<textarea id="onbDislikes" placeholder="e.g., peanuts, dairy"></textarea></label>
     
     <p id="onbMessage" style="text-align: center; color: #ff6b6b; min-height: 20px;"></p>
-    <button id="onbSubmit" style="width: 100%; margin-top: 16px;">Save Profile</button>
+    <label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;margin-top:16px"><input id="onbDisclaimer" type="checkbox" required style="width:20px;height:20px;flex-shrink:0;margin:2px 0"><span>I acknowledge that CutIQ provides educational guidance, not medical advice or official weight certification. I am responsible for my decisions and understand that, to the extent permitted by law, the creator is not responsible for harm resulting from misuse of the app. Athletes under 18 should use CutIQ with a parent or guardian and qualified healthcare professional.</span></label><button id="onbSubmit" style="width: 100%; margin-top: 16px;">Save Profile</button>
   </div>
 </div>
 
@@ -854,6 +854,7 @@
   
   // ONBOARDING
   e('onbSubmit').onclick = async () => {
+    if (!e('onbDisclaimer').checked) {e('onbMessage').textContent='Please acknowledge the disclaimer before continuing.';return;}
     const user = auth.currentUser;
     if (!user) return;
     
@@ -917,6 +918,8 @@
         dislikes, 
         skinFolds,
         email: user.email,
+        disclaimerAcceptedAt: new Date(),
+        disclaimerVersion: "27.1",
         completedOnboarding: true 
       };
       await setDoc(doc(db, 'athletes', user.uid), userProfile);
