@@ -203,6 +203,12 @@
       <div class="card">
         <p style="margin: 0;">Dislikes: <strong id="profileDislikes">-</strong></p>
       </div>
+      
+      <div style="margin-top: 24px; padding: 16px; background: rgba(183,255,37,0.1); border-radius: 8px; border: 2px solid #b7ff25;">
+        <h3 style="margin-top: 0; color: #b7ff25;">Switch to Coach Mode</h3>
+        <p style="color: #999; font-size: 14px;">Want to manage athletes instead? Switch your account to coach mode and add your team.</p>
+        <button id="switchToCoachBtn" style="width: 100%; padding: 12px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 8px;">Switch to Coach Mode</button>
+      </div>
     </section>
   </div>
   
@@ -751,6 +757,35 @@
   
   // LOGOUT
   e('logoutBtn').onclick = () => signOut(auth);
+  
+  // SWITCH TO COACH MODE
+  e('switchToCoachBtn').onclick = async () => {
+    if (!auth.currentUser) {
+      alert('Not logged in');
+      return;
+    }
+    
+    const confirmed = confirm('Switch to Coach Mode? You can still view your athlete profile, but you\'ll be able to manage your team as a coach.');
+    if (!confirmed) return;
+    
+    try {
+      e('switchToCoachBtn').disabled = true;
+      
+      // Create a coach document for this user
+      await setDoc(doc(db, 'coaches', auth.currentUser.uid), {
+        email: auth.currentUser.email,
+        accountType: 'coach',
+        createdAt: new Date(),
+        managedAthletes: []
+      });
+      
+      alert('Switched to Coach Mode! Reloading...');
+      location.reload();
+    } catch (err) {
+      alert('Error switching to coach mode: ' + err.message);
+      e('switchToCoachBtn').disabled = false;
+    }
+  };
   
   // LOAD DASHBOARD
   function loadDashboard() {
