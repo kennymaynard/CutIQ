@@ -2775,6 +2775,30 @@
   } else {
     initializeEnergyCards();
   }
+
+  window.addUSDAFoodToCutIQ=async function(food,grams,day,slot){
+    if(!Number.isFinite(grams)||grams<=0||grams>10000)throw Error('Enter a valid quantity in grams.');
+    const name=String(food.description||'USDA food').replace(/[<>&"'\x60]/g,' ').trim().slice(0,180);
+    const recipe={name,portions:{[name]:grams+' g'}};
+    if(!day){await addRecipeToCart(recipe);return;}
+    const meal=window.currentMealPlan?.[day]?.[slot];
+    if(!meal)throw Error('Generate or load a weekly plan first.');
+    const nutrients=food.nutrients||[];
+    for(const [key,id,unit] of [['cals',1008,'KCAL'],['protein',1003,'G'],['carbs',1005,'G'],['fat',1004,'G']]){
+      const n=nutrients.find(n=>Number(n.nutrientId)===id&&String(n.unitName||n.unit).toUpperCase()===unit);
+      const value=n?.value??n?.amount;
+      if(value==null||!Number.isFinite(Number(value)))throw Error('This food is missing required nutrition data; add it to the shopping cart instead.');
+      recipe[key]=Math.round(Number(value)*grams/100*10)/10;
+    }
+    const portions={...(meal.portions||{})};
+    const old=portions[name];
+    if(old){const m=String(old).match(/^(\d+(?:\.\d+)?) g$/);if(!m)throw Error('This ingredient already uses a different unit.');portions[name]=(Number(m[1])+grams)+' g';}else portions[name]=grams+' g';
+    const updated={...meal,name:meal.name+' + '+name,portions};
+    for(const key of ['cals','protein','carbs','fat'])updated[key]=Math.round((Number(meal[key])+recipe[key])*10)/10;
+    window.currentMealPlan[day][slot]=updated;
+    displayMealPlan(window.currentMealPlan,window.currentMealDailyTarget);
+    await saveMealPlan();
+  };
 </script>
 <script>
 document.getElementById('usdaSearchForm').addEventListener('submit', async function(event){
@@ -2797,7 +2821,14 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
  for(const n of (food.nutrients||food.foodNutrients||[])){
  const li=document.createElement('li');li.textContent=(n.name||n.nutrientName||'Nutrient')+': '+(n.value??n.amount??'—')+' '+(n.unit||n.unitName||'');list.append(li);
  }
- card.append(list);results.append(card);
+ card.append(list);
+ const label=document.createElement('label');label.textContent='Quantity (grams)';const grams=document.createElement('input');grams.type='number';grams.min='1';grams.max='10000';grams.value='100';label.append(grams);card.append(label);
+ const day=document.createElement('select'),slot=document.createElement('select');
+ for(const d of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'])day.add(new Option(d,d));
+ for(const t of ['breakfast','lunch','dinner','snack'])slot.add(new Option(t,t));
+ const feedback=document.createElement('p');feedback.setAttribute('role','status');
+ const action=(title,plan)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=async()=>{b.disabled=true;try{await window.addUSDAFoodToCutIQ(food,Number(grams.value),plan?day.value:null,slot.value);feedback.textContent=plan?'Ingredient added to selected meal.':'Added to weekly shopping cart.';}catch(err){feedback.textContent=err.message;}finally{b.disabled=false;}};card.append(b);};
+ action('Add to Weekly Shopping Cart',false);card.append(day,slot);action('Add Ingredient to Meal Planner',true);card.append(feedback);results.append(card);
  }
  }catch(err){status.textContent='USDA search unavailable. Please try again later.';}finally{button.disabled=false;}
 });
