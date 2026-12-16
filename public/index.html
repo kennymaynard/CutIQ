@@ -357,7 +357,7 @@
   <!-- MEAL PLANNER PAGE -->
   <div id="mealsPage" hidden>
     <section>
-      <h2>Weekly Meal Planner</h2><div class="card" style="border-left:4px solid #b7ff25;margin:12px 0"><strong>Nutrition Guide Disclaimer</strong><p>CutIQ is an educational nutrition and meal-planning guide. CutIQ is intended for users age 14 and older; coach accounts are for adults. It is not a prescription, medical treatment plan, or weight-loss tool. Calorie and nutrient estimates are informational and are not individualized dietary recommendations. Athletes under 18 should establish nutrition goals with a parent or guardian and a qualified healthcare professional.</p></div><p>Recipe nutrition values are estimates, not verified prescriptions. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p><div class="card"><h3>Meal preparation and tournament fueling</h3><p>Prepare grains and proteins ahead, refrigerate promptly, pack perishable foods in an insulated cooler with ice packs, and reheat leftovers to 165°F. Pack familiar carbohydrate snacks, water and a balanced recovery meal for tournament day.</p><p>Recipe calories and macros are estimates; check package labels and actual portions.</p><button id="showRecipeLibrary">Browse recipes</button><div id="recipeLibrary" hidden></div></div>
+      <h2>Weekly Meal Planner</h2><div class="card" style="border-left:4px solid #b7ff25;margin:12px 0"><strong>Nutrition Guide Disclaimer</strong><p>CutIQ is an educational nutrition and meal-planning guide. CutIQ is intended for users age 14 and older; coach accounts are for adults. It is not a prescription, medical treatment plan, or weight-loss tool. Calorie and nutrient estimates are informational and are not individualized dietary recommendations. Athletes under 18 should establish nutrition goals with a parent or guardian and a qualified healthcare professional.</p></div><p>Recipe nutrition values are estimates, not verified prescriptions. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p><div class="card"><button id="showRecipeLibrary">Browse Recipes</button><div id="recipeLibrary" hidden></div></div>
       
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
         <div class="card">
@@ -2076,7 +2076,7 @@
     else target = 1600;
     
     const adult=accountAge(userProfile.dob)>=18;
-    if(!adult){e("deficitSlider").value=0;e("deficitSlider").disabled=true;e("deficitDisplay").textContent="Youth nutrition: individualized fueling guidance";e("calorieTarget").textContent="Not assigned";e("calorieDeficitTarget").textContent="Not assigned";return 0;}
+    if(!adult){e("deficitSlider").disabled=false;e("deficitDisplay").textContent=e("deficitSlider").value+"% — educational comparison only";e("calorieTarget").textContent="Not assigned";e("calorieDeficitTarget").textContent="Not assigned";return 0;}
     e("deficitSlider").disabled=!adult;
     if(!adult)e("deficitSlider").value=0;
     e("deficitDisplay").textContent=adult?e("deficitSlider").value+"% illustrative deficit":"Youth: consult a sports dietitian for individualized fueling";
@@ -2086,7 +2086,7 @@
   }
   
   function updateCalorieDeficit() {
-    if(accountAge(userProfile?.dob)<18){e('calorieDeficitTarget').textContent='Not assigned';return;}
+    if(!(accountAge(userProfile?.dob)>=18)){e('deficitDisplay').textContent=e('deficitSlider').value+'% — educational comparison only';e('calorieDeficitTarget').textContent='Not assigned';return;}
     const targetText = e('calorieTarget').textContent;
     const target = parseInt(targetText);
     const deficit = e('deficitSlider').disabled ? 0 : e('deficitSlider').value;
@@ -2183,7 +2183,7 @@
         return;
       }
       
-      const deficit = e('deficitSlider').value;
+      const deficit = accountAge(userProfile?.dob)>=18 ? e('deficitSlider').value : 0;
       const deficitAmount = Math.round(target * (deficit / 100));
       const dailyTarget = target - deficitAmount;
       
@@ -2381,7 +2381,7 @@
     
     // Regenerate display
     const target = updateCalorieTarget();
-    const deficit = e('deficitSlider').value;
+    const deficit = accountAge(userProfile?.dob)>=18 ? e('deficitSlider').value : 0;
     const deficitAmount = Math.round(target * (deficit / 100));
     const dailyTarget = target - deficitAmount;
     displayMealPlan(window.currentMealPlan, dailyTarget);
@@ -2401,7 +2401,7 @@
     
     // Regenerate display
     const target = updateCalorieTarget();
-    const deficit = e('deficitSlider').value;
+    const deficit = accountAge(userProfile?.dob)>=18 ? e('deficitSlider').value : 0;
     const deficitAmount = Math.round(target * (deficit / 100));
     const dailyTarget = target - deficitAmount;
     displayMealPlan(window.currentMealPlan, dailyTarget);
@@ -2425,7 +2425,7 @@
       await setDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId), {
         plan: window.currentMealPlan,
         dailyTarget: window.currentMealDailyTarget,
-        deficit: e('deficitSlider').value,
+        deficit: accountAge(userProfile?.dob)>=18 ? e('deficitSlider').value : 0,
         updatedAt: new Date()
       });
       
@@ -2452,7 +2452,7 @@
         window.currentMealPlan = data.plan;
         window.currentMealDailyTarget = data.dailyTarget;
         e('deficitSlider').value = e('deficitSlider').disabled ? 0 : (data.deficit || 0);
-        e('deficitDisplay').textContent = e('deficitSlider').disabled ? "Youth: consult a sports dietitian for individualized fueling" : e('deficitSlider').value + "% illustrative deficit";
+        updateCalorieDeficit();
         updateCalorieDeficit();
         displayMealPlan(data.plan, data.dailyTarget);
         await addIngredientsFromMealPlan();
