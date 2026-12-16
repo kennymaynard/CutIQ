@@ -55,8 +55,9 @@
   
   <div id="signInView">
     <h2 style="font-size: 20px; margin-top: 0;">Sign In</h2>
-    <input id="authEmail" type="email" placeholder="Email">
-    <input id="authPassword" type="password" placeholder="Password">
+    <input id="authEmail" autocomplete="username" type="email" placeholder="Email">
+    <input id="authPassword" autocomplete="current-password" type="password" placeholder="Password">
+    <label style="display:flex;align-items:center;gap:8px;margin:12px 0;"><input id="rememberDevice" type="checkbox" style="width:auto;margin:0;"> Remember This Device</label>
     <button id="signInBtn">Sign In</button>
     <p style="text-align: center; margin-top: 16px;">
       <button id="signUpToggle" style="background: none; color: #b7ff25; padding: 0; border: none;">Create account</button>
@@ -343,7 +344,7 @@
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
   import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
   
   const app = initializeApp({
@@ -415,13 +416,16 @@
   };
   
   // SIGN IN
+  try { const remembered = localStorage.getItem('cutiq.rememberedEmail'); if (remembered) { e('authEmail').value = remembered; e('rememberDevice').checked = true; } } catch (_) {}
   e('signInBtn').onclick = async () => {
     const email = e('authEmail').value.trim();
     const password = e('authPassword').value;
     
     try {
       e('signInBtn').disabled = true;
+      await setPersistence(auth, e('rememberDevice').checked ? browserLocalPersistence : browserSessionPersistence);
       await signInWithEmailAndPassword(auth, email, password);
+      try { if (e('rememberDevice').checked) localStorage.setItem('cutiq.rememberedEmail', email); else localStorage.removeItem('cutiq.rememberedEmail'); } catch (_) {}
       e('authStatus').textContent = 'Signing in...';
     } catch (err) {
       e('authStatus').textContent = err.message;
