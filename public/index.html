@@ -133,7 +133,7 @@
     <label style="display: block; margin: 12px 0;">Food Dislikes (comma-separated)<textarea id="onbDislikes" placeholder="e.g., peanuts, dairy"></textarea></label>
     
     <p id="onbMessage" style="text-align: center; color: #ff6b6b; min-height: 20px;"></p>
-    <label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;margin-top:16px"><input id="onbDisclaimer" type="checkbox" required style="width:20px;height:20px;flex-shrink:0;margin:2px 0"><span>I acknowledge that CutIQ provides educational guidance, not medical advice or official weight certification. CutIQ is intended for users age 14 and older; coach accounts are for adults. I am responsible for my decisions and understand that, to the extent permitted by law, the creator is not responsible for harm resulting from misuse of the app. Athletes under 18 should use CutIQ with a parent or guardian and qualified healthcare professional.</span></label><button id="onbSubmit" style="width: 100%; margin-top: 16px;">Save Profile</button>
+    <label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;margin-top:16px"><input id="onbDisclaimer" type="checkbox" required style="width:20px;height:20px;flex-shrink:0;margin:2px 0"><span>I acknowledge that CutIQ provides educational guidance, not medical advice or official weight certification. I am responsible for my decisions and understand that, to the extent permitted by law, the creator is not responsible for harm resulting from misuse of the app. Users should consult with a qualified healthcare professional.</span></label><button id="onbSubmit" style="width: 100%; margin-top: 16px;">Save Profile</button>
   </div>
 </div>
 
@@ -357,7 +357,7 @@
   <!-- MEAL PLANNER PAGE -->
   <div id="mealsPage" hidden>
     <section>
-      <h2>Weekly Meal Planner</h2><div class="card" style="border-left:4px solid #b7ff25;margin:12px 0"><strong>Nutrition Guide Disclaimer</strong><p>CutIQ is an educational nutrition and meal-planning guide. CutIQ is intended for users age 14 and older; coach accounts are for adults. It is not a prescription, medical treatment plan, or weight-loss tool. Calorie and nutrient estimates are informational and are not individualized dietary recommendations. Athletes under 18 should establish nutrition goals with a parent or guardian and a qualified healthcare professional.</p></div><p>Recipe nutrition values are estimates, not verified prescriptions. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p><div class="card"><button id="showRecipeLibrary">Browse Recipes</button><div id="recipeLibrary" hidden></div></div>
+      <h2>Weekly Meal Planner</h2><div class="card" style="border-left:4px solid #b7ff25;margin:12px 0"><strong>Nutrition Guide Disclaimer</strong><p>CutIQ is an educational nutrition and meal-planning guide. It is not a prescription, medical treatment plan, or weight-loss tool. Calorie and nutrient estimates are informational and are not individualized dietary recommendations. Users should consult with a qualified healthcare professional to establish personalized nutrition goals.</p></div><p>Recipe nutrition values are estimates, not verified prescriptions. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p><div class="card"><button id="showRecipeLibrary">Browse Recipes</button><div id="recipeLibrary" hidden></div></div>
       
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
         <div class="card">
@@ -657,7 +657,6 @@
   e('signUpBtn').onclick = async () => {
     const accountType = e('signupAccountType').value;
     const signupDOB=e('signupDOB').value;const age=accountAge(signupDOB);
-    if(age<14||(accountType==='coach'&&age<18)){e('signupStatus').textContent='Athletes must be at least 14; coaches must be at least 18.';return;}
     const email = e('signupEmail').value.trim();
     const password = e('signupPassword').value;
     const confirm = e('signupPasswordConfirm').value;
@@ -801,7 +800,7 @@
               const athleteData = athleteSnap.data();
               console.log('Athlete data:', athleteData);
               
-              if (athleteData.completedOnboarding && accountAge(athleteData.dob)>=14) {
+              if (athleteData.completedOnboarding) {
                 // Profile exists and completed - load dashboard
                 console.log('Loading athlete dashboard');
                 userProfile = athleteData;
@@ -870,7 +869,6 @@
     
     const name = e('onbName').value.trim();
     const dob = e('onbDOB').value;
-    if(accountAge(dob)<14){e('onbMessage').textContent='CutIQ requires users to be at least 14.';return;}
     const gender = e('onbGender').value;
     const height = parseFloat(e('onbHeight').value);
     const assessmentDate = e('onbAssessmentDate').value;
@@ -1102,7 +1100,6 @@
       
       const name = e('editName').value.trim();
       const dob = e('editDOB').value;
-      if(accountAge(dob)<14){msgEl.textContent='A valid date of birth (age 14+) is required.';return;}
       const height = parseFloat(e('editHeight').value);
       const goalWeight = parseFloat(e('editGoalWeight').value);
       const dislikes = e('editDislikes').value.split(',').map(x => x.trim()).filter(x => x);
@@ -2051,8 +2048,6 @@
   
   // DEFICIT SLIDER
   e('deficitSlider').oninput = () => {
-    const def = e('deficitSlider').value;
-    e('deficitDisplay').textContent = def + '% deficit';
     updateCalorieDeficit();
   };
   
@@ -2075,24 +2070,20 @@
     else if (goal >= 113) target = 1700;
     else target = 1600;
     
-    const adult=accountAge(userProfile.dob)>=18;
-    if(!adult){e("deficitSlider").disabled=false;e("deficitDisplay").textContent=e("deficitSlider").value+"% — educational comparison only";e("calorieTarget").textContent="Not assigned";e("calorieDeficitTarget").textContent="Not assigned";return 0;}
-    e("deficitSlider").disabled=!adult;
-    if(!adult)e("deficitSlider").value=0;
-    e("deficitDisplay").textContent=adult?e("deficitSlider").value+"% illustrative deficit":"Youth: consult a sports dietitian for individualized fueling";
+    e("deficitSlider").disabled=false;
     e('calorieTarget').textContent = target + ' cal';
     updateCalorieDeficit();
     return target;
   }
   
   function updateCalorieDeficit() {
-    if(!(accountAge(userProfile?.dob)>=18)){e('deficitDisplay').textContent=e('deficitSlider').value+'% — educational comparison only';e('calorieDeficitTarget').textContent='Not assigned';return;}
     const targetText = e('calorieTarget').textContent;
     const target = parseInt(targetText);
     const deficit = e('deficitSlider').disabled ? 0 : e('deficitSlider').value;
     const deficitAmount = Math.round(target * (deficit / 100));
     const withDeficit = target - deficitAmount;
     e('calorieDeficitTarget').textContent = withDeficit + ' cal';
+    e('deficitDisplay').textContent = e('deficitSlider').value + '% deficit (' + withDeficit + ' cal needed)';
   }
   
   // MEAL GENERATION
@@ -2178,12 +2169,12 @@
       const target = updateCalorieTarget();
       console.log('Target:', target);
       
-      if (!target && accountAge(userProfile.dob)>=18) {
+      if (!target) {
         alert('Unable to calculate calorie target');
         return;
       }
       
-      const deficit = accountAge(userProfile?.dob)>=18 ? e('deficitSlider').value : 0;
+      const deficit = e('deficitSlider').value;
       const deficitAmount = Math.round(target * (deficit / 100));
       const dailyTarget = target - deficitAmount;
       
@@ -2381,7 +2372,7 @@
     
     // Regenerate display
     const target = updateCalorieTarget();
-    const deficit = accountAge(userProfile?.dob)>=18 ? e('deficitSlider').value : 0;
+    const deficit = e('deficitSlider').value;
     const deficitAmount = Math.round(target * (deficit / 100));
     const dailyTarget = target - deficitAmount;
     displayMealPlan(window.currentMealPlan, dailyTarget);
@@ -2401,7 +2392,7 @@
     
     // Regenerate display
     const target = updateCalorieTarget();
-    const deficit = accountAge(userProfile?.dob)>=18 ? e('deficitSlider').value : 0;
+    const deficit = e('deficitSlider').value;
     const deficitAmount = Math.round(target * (deficit / 100));
     const dailyTarget = target - deficitAmount;
     displayMealPlan(window.currentMealPlan, dailyTarget);
@@ -2425,7 +2416,7 @@
       await setDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId), {
         plan: window.currentMealPlan,
         dailyTarget: window.currentMealDailyTarget,
-        deficit: accountAge(userProfile?.dob)>=18 ? e('deficitSlider').value : 0,
+        deficit: e('deficitSlider').value,
         updatedAt: new Date()
       });
       

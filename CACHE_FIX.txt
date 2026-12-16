@@ -1,0 +1,29 @@
+BROWSER CACHE FIX INSTRUCTIONS
+================================
+
+The updated code is on the server, but your browser is serving a cached copy.
+
+SOLUTION 1 - Open in a NEW BROWSER or INCOGNITO WINDOW (EASIEST):
+1. Close CutIQ completely
+2. Open NEW BROWSER or use Ctrl+Shift+N for Incognito
+3. Go to: http://localhost:8000/public/index.html
+4. Log in and test - the NEW code should work!
+
+SOLUTION 2 - Try the new URL:
+http://localhost:8000/public/cutiq.html
+
+SOLUTION 3 - Manual Cache Clear (Advanced):
+1. Quit browser completely (all windows)
+2. On Linux: rm -rf ~/.cache/google-chrome/Default/Cache/*
+   On Mac: rm -rf ~/Library/Application\ Support/Google/Chrome/Default/Cache/
+   On Windows: Close Chrome, delete C:\Users\[name]\AppData\Local\Google\Chrome\User Data\Default\Cache
+3. Reopen browser
+4. Go to: http://localhost:8000/public/index.html
+
+After any of these, when you generate a meal plan, the console should show:
+✓ Adding ingredients from meal plan to grocery list
+✓ Total unique ingredients to add: 49
+✓ Finished adding ingredients. Added: 49, Skipped: 0
+✓ Grocery list loaded and displayed
+
+Then click "Grocery List" tab and ingredients appear!
