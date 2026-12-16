@@ -591,7 +591,7 @@
     } else {
       // Logged in - check if user is a coach or athlete
       try {
-        // First check if they're a coach
+        // First check if they're a coach - MUST HAPPEN FIRST
         const coachSnap = await getDoc(doc(db, 'coaches', user.uid));
         console.log('Coach check:', coachSnap.exists() ? 'COACH FOUND' : 'No coach document');
         
@@ -599,9 +599,11 @@
           // User is a coach - show coach dashboard (no onboarding needed)
           console.log('Loading coach dashboard');
           coachMode = true;
+          
+          // ALWAYS hide onboarding for coaches
+          e('onboardingModal').hidden = true;
           e('authScreen').hidden = true;
           e('mainDashboard').hidden = false;
-          e('onboardingModal').hidden = true;
           
           // Show only coach-relevant tabs
           document.querySelectorAll('.nav button').forEach(btn => {
@@ -660,10 +662,10 @@
         }
       } catch (err) {
         console.log('Auth check error:', err);
-        // Error loading - show onboarding to create profile
-        e('authScreen').hidden = true;
+        // Error loading - show auth screen, NOT onboarding
+        e('authScreen').hidden = false;
         e('mainDashboard').hidden = true;
-        e('onboardingModal').hidden = false;
+        e('onboardingModal').hidden = true;
       }
     }
   });
@@ -778,6 +780,15 @@
         createdAt: new Date(),
         managedAthletes: []
       });
+      
+      // Also update athlete document to mark onboarding as completed
+      // This prevents onboarding modal from showing if system checks athlete first
+      if (userProfile) {
+        await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
+          completedOnboarding: true,
+          convertedToCoach: true
+        });
+      }
       
       alert('Switched to Coach Mode! Reloading...');
       location.reload();
