@@ -15,10 +15,16 @@ service cloud.firestore {
       allow update: if own(resource.data.coachId) && request.resource.data.coachId == resource.data.coachId && request.resource.data.keys().hasOnly(['coachId','teamName']) && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 100;
       allow delete: if own(resource.data.coachId);
     }
+    match /teamAnnouncements/{coachId} {
+      allow get: if own(coachId) || (authed() && get(/databases/$(database)/documents/teamMemberships/$(coachId + '_' + request.auth.uid)).data.status == 'approved');
+      allow create, update: if own(coachId) && exists(/databases/$(database)/documents/coaches/$(coachId)) && request.resource.data.keys().hasOnly(['message']) && request.resource.data.message is string && request.resource.data.message.size() <= 1000;
+      allow delete: if own(coachId);
+    }
     match /teamMemberships/{id} {
       allow get: if authed() && (resource == null || request.auth.uid == resource.data.athleteId || request.auth.uid == resource.data.coachId);
       allow list: if authed() && (request.auth.uid == resource.data.athleteId || request.auth.uid == resource.data.coachId);
       allow create: if authed() && request.resource.data.keys().hasOnly(['coachId','athleteId','code','teamName','athleteName','status']) && request.resource.data.athleteId == request.auth.uid && request.resource.data.coachId != request.auth.uid && id == request.resource.data.coachId + '_' + request.auth.uid && request.resource.data.status == 'pending' && request.resource.data.athleteName is string && request.resource.data.athleteName.size() <= 100 && exists(/databases/$(database)/documents/athletes/$(request.auth.uid)) && get(/databases/$(database)/documents/teamInvites/$(request.resource.data.code)).data.coachId == request.resource.data.coachId && get(/databases/$(database)/documents/teamInvites/$(request.resource.data.code)).data.teamName == request.resource.data.teamName;
+      allow update: if own(resource.data.athleteId) && resource.data.status == 'approved' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['certification']) && (request.resource.data.certification == null || (request.resource.data.certification is map && request.resource.data.certification.keys().hasOnly(['weightClass','minimum','eligible']) && request.resource.data.certification.weightClass is string && request.resource.data.certification.weightClass.size() <= 30 && request.resource.data.certification.minimum is number && request.resource.data.certification.minimum >= 1 && request.resource.data.certification.minimum <= 500 && request.resource.data.certification.eligible is string && request.resource.data.certification.eligible.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')));
       allow update: if own(resource.data.coachId) && resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['approved','declined'];
       allow delete: if own(resource.data.athleteId) || own(resource.data.coachId);
     }
