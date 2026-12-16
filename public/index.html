@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>CutIQ - Version 27 - Wrestling Weight Management</title>
+  <title>CutIQ - Version 28 - Wrestling Weight Management</title>
   <style>
     * { box-sizing: border-box; }
     body { background: #101210; color: #fff; font: 16px system-ui; margin: 0; }
@@ -54,7 +54,7 @@
 <!-- AUTH SCREEN -->
 <div id="authScreen">
   <h1 style="text-align: center;">CutIQ</h1>
-  <p style="text-align: center; color: #999;">Wrestling Weight Management · Version 27</p>
+  <p style="text-align: center; color: #999;">Wrestling Weight Management · Version 28</p>
   
   <div id="signInView">
     <h2 style="font-size: 20px; margin-top: 0;">Sign In</h2>
@@ -357,15 +357,15 @@
   <!-- MEAL PLANNER PAGE -->
   <div id="mealsPage" hidden>
     <section>
-      <h2>Weekly Meal Planner</h2>
+      <h2>Weekly Meal Planner</h2><p>Recipe nutrition values are estimates, not verified prescriptions. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p>
       
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Daily Calorie Target</p>
+          <p style="margin: 0; font-size: 12px;">Legacy reference (not a prescription)</p>
           <p id="calorieTarget" class="card-value">-</p>
         </div>
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">With Deficit</p>
+          <p style="margin: 0; font-size: 12px;">Reference only</p>
           <p id="calorieDeficitTarget" class="card-value">-</p>
         </div>
       </div>
@@ -400,7 +400,7 @@
   <div id="energyPage" hidden>
     <section style="overflow: visible; min-height: auto;">
       <h2>Quick Energy Options</h2>
-      <p style="color: #999;">Post-weigh-in quick fueling recipes</p>
+      <p style="color: #999;">Post-weigh-in quick fueling recipes</p><div class="card"><h3>Competition fueling</h3><p>After weigh-in: sip water or an electrolyte drink and eat familiar carbohydrate-rich foods such as a banana, applesauce or bagel. Between matches: small familiar snacks and regular fluids as tolerated. After competition: a balanced meal with carbohydrates, protein and fluids. Do not deliberately dehydrate to make weight. Seek medical help for fainting, confusion or severe dizziness.</p></div>
       
       <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 4px; margin-bottom: 20px; border: 2px solid #b7ff25;">
         <label style="display: block;">
@@ -2061,6 +2061,7 @@
     else if (goal >= 113) target = 1700;
     else target = 1600;
     
+    e("deficitSlider").value=0; e("deficitSlider").disabled=true; e("deficitDisplay").textContent="No automatic calorie restriction";
     e('calorieTarget').textContent = target + ' cal';
     updateCalorieDeficit();
     return target;
@@ -2125,8 +2126,18 @@
     ]
   };
   
+  function mealWeekId(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+  function eligibleMeals(category){
+    const avoid=[...(userProfile?.dislikes||[]),...e('mealAvoid').value.split(',')].map(x=>String(x).trim().toLowerCase()).filter(Boolean);
+    return (mealDatabase[category]||[]).filter(m=>!avoid.some(x=>(m.name+' '+m.ingredients+' '+Object.keys(m.portions||{}).join(' ')).toLowerCase().includes(x)));
+  }
+  e('applyMealAvoid').onclick=async()=>{
+    if(!auth.currentUser||!userProfile)return;
+    try{const avoid=e('mealAvoid').value.split(',').map(x=>x.trim()).filter(Boolean);await updateDoc(doc(db,'athletes',auth.currentUser.uid),{mealAvoid:avoid});userProfile.mealAvoid=avoid;e('mealAvoidStatus').textContent='Saved. Generate a new plan to apply preferences.';}catch(err){e('mealAvoidStatus').textContent='Unable to save preferences.';}
+  };
   function getRandomMeal(category) {
-    const meals = mealDatabase[category];
+    const meals = eligibleMeals(category);
+    if(!meals.length)throw new Error("No matching recipes for "+category+". Review your food preferences.");
     const meal = meals[Math.floor(Math.random() * meals.length)];
     console.log('getRandomMeal selected:', meal.name, 'has portions:', !!meal.portions, 'portions keys:', meal.portions ? Object.keys(meal.portions) : 'N/A');
     return meal;
@@ -2177,7 +2188,7 @@
       try {
         const user = auth.currentUser;
         if (user) {
-          const weekId = new Date().toISOString().split('T')[0];
+          const weekId = mealWeekId();
           await setDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId), {
             plan,
             dailyTarget,
@@ -2281,7 +2292,7 @@
           
           <div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 12px;">
             <p style="margin: 0; color: #b7ff25; font-weight: bold; font-size: 14px;">
-              Daily Total: ${totalCals} / ${dailyTarget} cal
+              Estimated recipe total: ${totalCals} cal (not a daily intake limit)
             </p>
             <small style="color: #999;">Protein: ${totalProtein}g | Carbs: ${totalCarbs}g | Fat: ${totalFat}g</small>
           </div>
@@ -2292,15 +2303,20 @@
     console.log('Generated HTML, setting innerHTML');
     container.innerHTML = html;
     
-    // Add event listeners to meal inputs
-    document.querySelectorAll('.mealInput').forEach(input => {
-      input.oninput = () => {
-        const day = input.dataset.day;
-        const mealType = input.dataset.meal;
-        window.currentMealPlan[day][mealType].name = input.value;
-      };
+    // Select complete recipes rather than renaming nutrition records.
+    container.querySelectorAll('.mealInput').forEach(input=>{
+      const day=input.dataset.day,type=input.dataset.meal;
+      const select=document.createElement('select');
+      select.style.width='100%';
+      const current=window.currentMealPlan[day][type];
+      const placeholder=new Option(current.name,'');select.add(placeholder);
+      const choices=eligibleMeals(type==='lunch'?'lunches':type+'s');
+      choices.forEach((m,i)=>select.add(new Option(m.name+' — ~'+m.cals+' kcal',String(i))));
+      select.onchange=()=>{if(select.value==='')return;window.currentMealPlan[day][type]=choices[Number(select.value)];displayMealPlan(window.currentMealPlan,dailyTarget);queueCartSync();};
+      input.replaceWith(select);
+      const prep=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Preparation & food safety';prep.append(summary);
+      const p=document.createElement('p');p.textContent='Measure the listed portions. Follow package cooking directions; cook poultry to 165°F, ground meat to 160°F and fish to 145°F. Refrigerate perishables promptly. Adjust portions with your dietitian as needed.';prep.append(p);select.after(prep);
     });
-    
     // Add swap meal button handlers
     document.querySelectorAll('.swapMealBtn').forEach(btn => {
       btn.onclick = (evt) => {
@@ -2327,7 +2343,8 @@
   }
   
   function swapMeal(day, mealType) {
-    const meals = mealDatabase[mealType + 's'];
+    const meals = eligibleMeals(mealType==='lunch'?'lunches':mealType+'s');
+    if(!meals.length){alert('No matching recipes. Review food preferences.');return;}
     const currentMeal = window.currentMealPlan[day][mealType];
     
     // Find next meal that's not the current one
@@ -2382,7 +2399,7 @@
         return;
       }
       
-      const weekId = new Date().toISOString().split('T')[0];
+      const weekId = mealWeekId();
       await setDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId), {
         plan: window.currentMealPlan,
         dailyTarget: window.currentMealDailyTarget,
@@ -2399,12 +2416,14 @@
   }
   
   async function loadMealPlan() {
+    e('mealAvoid').value=(userProfile?.mealAvoid||[]).join(', ');
     try {
       const user = auth.currentUser;
       if (!user) return;
       
-      const weekId = new Date().toISOString().split('T')[0];
-      const snap = await getDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId));
+      const weekId = mealWeekId();
+      let snap = await getDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId));
+      if(!snap.exists()) snap=await getDoc(doc(db,'athletes',user.uid,'mealPlans',new Date().toISOString().split('T')[0]));
       
       if (snap.exists()) {
         const data = snap.data();
