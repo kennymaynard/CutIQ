@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>CutIQ - v1797398640 - Wrestling Weight Management</title>
+  <title>CutIQ - Version 27 - Wrestling Weight Management</title>
   <style>
     * { box-sizing: border-box; }
     body { background: #101210; color: #fff; font: 16px system-ui; margin: 0; }
@@ -54,13 +54,13 @@
 <!-- AUTH SCREEN -->
 <div id="authScreen">
   <h1 style="text-align: center;">CutIQ</h1>
-  <p style="text-align: center; color: #999;">Wrestling Weight Management</p>
+  <p style="text-align: center; color: #999;">Wrestling Weight Management · Version 27</p>
   
   <div id="signInView">
     <h2 style="font-size: 20px; margin-top: 0;">Sign In</h2>
     <input id="authEmail" autocomplete="username" type="email" placeholder="Email">
     <input id="authPassword" autocomplete="current-password" type="password" placeholder="Password">
-    <label style="display:flex;align-items:center;gap:8px"><input id="rememberDevice" type="checkbox" style="width:auto"> Remember This Device</label><button id="signInBtn">Sign In</button>
+    <label style="display:flex;align-items:center;gap:8px"><input id="rememberDevice" type="checkbox" style="width:auto"> Remember This Device</label><button id="signInBtn">Sign In</button><button id="forgotPasswordBtn" style="background:none;color:#b7ff25;border:0">Forgot password?</button>
     <p style="text-align: center; margin-top: 16px;">
       <button id="signUpToggle" style="background: none; color: #b7ff25; padding: 0; border: none;">Create account</button>
     </p>
@@ -81,9 +81,9 @@
       </label>
     </div>
     
-    <input id="signupEmail" type="email" placeholder="Email" required>
-    <input id="signupPassword" type="password" placeholder="Password (8+ chars)" required>
-    <input id="signupPasswordConfirm" type="password" placeholder="Confirm Password" required>
+    <input id="signupEmail" autocomplete="email" type="email" placeholder="Email" required>
+    <input id="signupPassword" autocomplete="new-password" type="password" placeholder="Password (8+ chars)" required>
+    <input id="signupPasswordConfirm" autocomplete="new-password" type="password" placeholder="Confirm Password" required>
     <button id="signUpBtn">Create Account</button>
     <p style="text-align: center; margin-top: 16px;">
       <button id="signInToggle" style="background: none; color: #b7ff25; padding: 0; border: none;">Sign in instead</button>
@@ -597,7 +597,7 @@
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
   import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
   
   const app = initializeApp({
@@ -654,6 +654,7 @@
     const password = e('signupPassword').value;
     const confirm = e('signupPasswordConfirm').value;
     
+    if (!email || !e('signupEmail').checkValidity()) {e('signupStatus').textContent='Enter a valid email address';return;}
     if (!accountType) {
       e('signupStatus').textContent = 'Please select an account type';
       return;
@@ -698,13 +699,25 @@
   };
   
   try { const saved = localStorage.getItem("cutiq.email"); if(saved){e("authEmail").value=saved;e("rememberDevice").checked=true;} } catch (_) {}
+  e('forgotPasswordBtn').onclick=async()=>{
+    const email=e('authEmail').value.trim();
+    const status=e('authStatus');
+    if(!email || !e('authEmail').checkValidity()){status.textContent='Enter a valid email address first.';return;}
+    e('forgotPasswordBtn').disabled=true;
+    try {await sendPasswordResetEmail(auth,email);status.textContent='If an account exists, a password reset email will be sent. Check your inbox and spam.';}
+    catch(err){status.textContent=err.code==='auth/user-not-found'?'If an account exists, a password reset email will be sent.':'Unable to request reset right now. Please try again later.';}
+    finally{e('forgotPasswordBtn').disabled=false;}
+  };
+  e('authPassword').addEventListener('keydown',evt=>{if(evt.key==='Enter'&&!e('signInBtn').disabled)e('signInBtn').click();});
   // SIGN IN
   e('signInBtn').onclick = async () => {
     const email = e('authEmail').value.trim();
     const password = e('authPassword').value;
     
     try {
+      if(!email || !e('authEmail').checkValidity() || !password){e('authStatus').textContent='Enter your email and password.';return;}
       e('signInBtn').disabled = true;
+      e('authStatus').textContent='Signing in...';
       await setPersistence(auth, e("rememberDevice").checked ? browserLocalPersistence : browserSessionPersistence);
       await signInWithEmailAndPassword(auth, email, password);
       try { if(e("rememberDevice").checked) localStorage.setItem("cutiq.email",email); else localStorage.removeItem("cutiq.email"); } catch (_) {}
