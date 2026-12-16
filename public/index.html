@@ -508,24 +508,16 @@
       
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 20px;">
         <div style="background: #222; border-radius: 8px; padding: 20px; border: 1px solid #555;">
-          <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">📋 Weekly Grocery Totals</h3>
-          <p style="color: #999; font-size: 12px; margin: 0 0 12px 0;">With portions for meal prep</p>
-          <div id="groceryMealIngredientsContainer" style="display: flex; flex-direction: column; gap: 8px;">
-            <p style="color: #999; font-size: 14px;">Generate a meal plan to see ingredients</p>
-          </div>
-        </div>
-        
-        <div style="background: #222; border-radius: 8px; padding: 20px; border: 1px solid #555;">
-          <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">🛍️ Shopping Checklist</h3>
+          <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">🛒 Weekly Shopping Cart</h3>
           <p style="color: #999; font-size: 12px; margin: 0 0 12px 0; display: flex; justify-content: space-between;">
-            <span>Item</span>
+            <span>Item • total needed for seven days</span>
             <span style="display: flex; gap: 8px; font-size: 10px;"><span title="Bought">✓</span> <span title="Meal Prep">📌</span></span>
           </p>
           <div id="groceryChecklistContainer" style="display: flex; flex-direction: column; gap: 10px;">
             <p style="color: #999; font-size: 14px;">Add items to build your shopping list</p>
           </div>
           <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #555;">
-            <button id="groceryClearCheckedBtn" style="width: 100%; background: #333; color: #fff; border: 1px solid #666;">Clear Checked Items</button>
+            <button id="printWeeklyCart" style="width:100%">Print Weekly Shopping Cart</button><p id="cartProgress" aria-live="polite"></p><button id="groceryClearCheckedBtn" style="width: 100%; background: #333; color: #fff; border: 1px solid #666;">Clear Checked Items</button>
           </div>
         </div>
       </div>
@@ -1572,6 +1564,8 @@
   }
   
   // GROCERY LIST FUNCTIONS
+  let cartSync=Promise.resolve();
+  function queueCartSync(){cartSync=cartSync.catch(()=>{}).then(()=>addIngredientsFromMealPlan());return cartSync;}
   async function addIngredientsFromMealPlan() {
     const user = auth.currentUser;
     if (!user || !window.currentMealPlan) {
@@ -1611,7 +1605,7 @@
       
       // Add each ingredient to Firestore if not already there
       for (const [ingredient, portion] of ingrToAdd) {
-        const itemId = ingredient.toLowerCase().replace(/\s+/g, '-');
+        const itemId = ingredient.toLowerCase().replace(/\s+/g, '-').replace(/\//g,'-');
         const docRef = doc(db, 'athletes', user.uid, 'groceryList', itemId);
         
         try {
@@ -1660,6 +1654,22 @@
     }
   }
   
+  function groceryCategory(name) {
+    const n=name.toLowerCase();
+    if(/chicken|turkey|beef|salmon|tuna|pork|fish|shrimp|bacon|sausage|eggs/.test(n)) return 'Protein';
+    if(/yogurt|milk|cheese|cottage/.test(n)) return 'Dairy';
+    if(/berries|banana|apple|orange|avocado|broccoli|lettuce|tomato|potato|onion|garlic|greens|celery|asparagus|spinach|carrot|pepper|fruit|vegetable/.test(n)) return 'Produce';
+    if(/rice|oats|bread|tortilla|pasta|granola|quinoa|flour|toast/.test(n)) return 'Grains and bread';
+    return 'Pantry and other';
+  }
+  let weeklyCartPrintItems=[];
+  e('printWeeklyCart').onclick=()=>{
+    const w=window.open('','','width=700,height=800');
+    if(!w){alert('Allow pop-ups to print the cart.');return;}
+    const h=w.document.createElement('h1');h.textContent='CutIQ Weekly Shopping Cart';w.document.body.appendChild(h);
+    for(const item of weeklyCartPrintItems){const p=w.document.createElement('p');p.textContent=(item.checked?'☑ ':'☐ ')+groceryCategory(item.name)+' — '+item.name+' '+(item.portion||'');w.document.body.appendChild(p);}
+    w.print();
+  };
   async function loadGroceryList() {
     const user = auth.currentUser;
     if (!user) {
@@ -1693,7 +1703,13 @@
       
       if (checklistContainer && items.length > 0) {
         checklistContainer.innerHTML = '';
+        items.sort((a,b)=>groceryCategory(a.name).localeCompare(groceryCategory(b.name))||a.name.localeCompare(b.name));
+        weeklyCartPrintItems=items;
+        e('cartProgress').textContent=items.filter(x=>x.checked).length+' of '+items.length+' purchased';
+        let lastCategory='';
         items.forEach(item => {
+          const category=groceryCategory(item.name);
+          if(category!==lastCategory){const heading=document.createElement('h4');heading.textContent=category;heading.style.color='#b7ff25';checklistContainer.appendChild(heading);lastCategory=category;}
           const div = document.createElement('div');
           div.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 10px; background: #333; border-radius: 4px;';
           
@@ -1754,6 +1770,7 @@
           checklistContainer.appendChild(div);
         });
       } else if (checklistContainer) {
+        weeklyCartPrintItems=[];e('cartProgress').textContent='0 items';
         checklistContainer.innerHTML = '<p style="color: #999; font-size: 14px;">Generate a meal plan to auto-populate ingredients, or add items manually</p>';
       }
     } catch (err) {
@@ -2313,6 +2330,7 @@
     const deficitAmount = Math.round(target * (deficit / 100));
     const dailyTarget = target - deficitAmount;
     displayMealPlan(window.currentMealPlan, dailyTarget);
+    queueCartSync();
   }
   
   function regenerateDay(day) {
@@ -2332,6 +2350,7 @@
     const deficitAmount = Math.round(target * (deficit / 100));
     const dailyTarget = target - deficitAmount;
     displayMealPlan(window.currentMealPlan, dailyTarget);
+    queueCartSync();
   }
   
   async function saveMealPlan() {
@@ -2357,10 +2376,7 @@
       
       alert('Meal plan saved!');
       
-      // Update grocery list with new meal ingredients
-      if (typeof loadGroceryList === 'function') {
-        loadGroceryList();
-      }
+      await queueCartSync();
     } catch (err) {
       alert('Error saving: ' + err.message);
     }
