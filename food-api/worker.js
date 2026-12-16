@@ -19,3 +19,4 @@ export default {async fetch(request,env){
  const data=await response.json();return reply({source:'USDA FoodData Central',foods:(data.foods||[]).map(f=>({fdcId:f.fdcId,description:f.description,dataType:f.dataType,brandOwner:f.brandOwner,servingSize:f.servingSize,servingSizeUnit:f.servingSizeUnit,nutrients:f.foodNutrients||[]}))});
  }catch{return reply({error:'Nutrition lookup unavailable'},502);}
 }};
+// Dedicated API deployment revision 2.
