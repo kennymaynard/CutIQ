@@ -590,7 +590,7 @@
         console.log('Coach check:', coachSnap.exists() ? 'COACH FOUND' : 'No coach document');
         
         if (coachSnap.exists()) {
-          // User is a coach - show coach dashboard
+          // User is a coach - show coach dashboard (no onboarding needed)
           console.log('Loading coach dashboard');
           coachMode = true;
           e('authScreen').hidden = true;
@@ -610,46 +610,47 @@
           // Set coach name
           e('dashboardName').textContent = 'Coach';
           loadCoachAthletes();
-        } else {
-          // Check if they're an athlete
-          const athleteSnap = await getDoc(doc(db, 'athletes', user.uid));
-          console.log('Athlete check:', athleteSnap.exists() ? 'ATHLETE FOUND' : 'No athlete document');
+          return;  // Exit early - coach is set up, don't check for athlete
+        }
+        
+        // Not a coach - check if they're an athlete
+        const athleteSnap = await getDoc(doc(db, 'athletes', user.uid));
+        console.log('Athlete check:', athleteSnap.exists() ? 'ATHLETE FOUND' : 'No athlete document');
+        
+        if (athleteSnap.exists() && athleteSnap.data().completedOnboarding) {
+          // Profile exists and completed - load dashboard
+          console.log('Loading athlete dashboard');
+          userProfile = athleteSnap.data();
+          coachMode = false;
+          e('authScreen').hidden = true;
+          e('onboardingModal').hidden = true;
+          e('mainDashboard').hidden = false;
           
-          if (athleteSnap.exists() && athleteSnap.data().completedOnboarding) {
-            // Profile exists and completed - load dashboard
-            console.log('Loading athlete dashboard');
-            userProfile = athleteSnap.data();
-            coachMode = false;
-            e('authScreen').hidden = true;
-            e('onboardingModal').hidden = true;
-            e('mainDashboard').hidden = false;
-            
-            // Show all athlete tabs except coach
-            document.querySelectorAll('.nav button').forEach(btn => {
-              const page = btn.dataset.page;
-              if (page === 'coach') {
-                btn.style.display = 'none';
-              } else {
-                btn.style.display = 'block';
-              }
-            });
-            
-            loadDashboard();
-          } else if (athleteSnap.exists() && !athleteSnap.data().completedOnboarding) {
-            // Athlete profile exists but incomplete - show onboarding
-            console.log('Showing athlete onboarding');
-            coachMode = false;
-            e('authScreen').hidden = true;
-            e('mainDashboard').hidden = true;
-            e('onboardingModal').hidden = false;
-          } else {
-            // No profile at all - this shouldn't happen after signup, but show onboarding just in case
-            console.log('No athlete document found - showing onboarding');
-            coachMode = false;
-            e('authScreen').hidden = true;
-            e('mainDashboard').hidden = true;
-            e('onboardingModal').hidden = false;
-          }
+          // Show all athlete tabs except coach
+          document.querySelectorAll('.nav button').forEach(btn => {
+            const page = btn.dataset.page;
+            if (page === 'coach') {
+              btn.style.display = 'none';
+            } else {
+              btn.style.display = 'block';
+            }
+          });
+          
+          loadDashboard();
+        } else if (athleteSnap.exists() && !athleteSnap.data().completedOnboarding) {
+          // Athlete profile exists but incomplete - show onboarding
+          console.log('Showing athlete onboarding');
+          coachMode = false;
+          e('authScreen').hidden = true;
+          e('mainDashboard').hidden = true;
+          e('onboardingModal').hidden = false;
+        } else {
+          // No profile at all - this shouldn't happen after signup, but show onboarding just in case
+          console.log('No athlete document found - showing onboarding');
+          coachMode = false;
+          e('authScreen').hidden = true;
+          e('mainDashboard').hidden = true;
+          e('onboardingModal').hidden = false;
         }
       } catch (err) {
         console.log('Auth check error:', err);
