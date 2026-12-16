@@ -58,9 +58,9 @@
   
   <div id="signInView">
     <h2 style="font-size: 20px; margin-top: 0;">Sign In</h2>
-    <input id="authEmail" type="email" placeholder="Email">
-    <input id="authPassword" type="password" placeholder="Password">
-    <button id="signInBtn">Sign In</button>
+    <input id="authEmail" autocomplete="username" type="email" placeholder="Email">
+    <input id="authPassword" autocomplete="current-password" type="password" placeholder="Password">
+    <label style="display:flex;align-items:center;gap:8px"><input id="rememberDevice" type="checkbox" style="width:auto"> Remember This Device</label><button id="signInBtn">Sign In</button>
     <p style="text-align: center; margin-top: 16px;">
       <button id="signUpToggle" style="background: none; color: #b7ff25; padding: 0; border: none;">Create account</button>
     </p>
@@ -508,7 +508,7 @@
       
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 20px;">
         <div style="background: #222; border-radius: 8px; padding: 20px; border: 1px solid #555;">
-          <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">📋 Meal Plan Ingredients</h3>
+          <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">📋 Weekly Grocery Totals</h3>
           <p style="color: #999; font-size: 12px; margin: 0 0 12px 0;">With portions for meal prep</p>
           <div id="groceryMealIngredientsContainer" style="display: flex; flex-direction: column; gap: 8px;">
             <p style="color: #999; font-size: 14px;">Generate a meal plan to see ingredients</p>
@@ -605,7 +605,7 @@
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
   import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
   
   const app = initializeApp({
@@ -705,6 +705,7 @@
     }
   };
   
+  try { const saved = localStorage.getItem("cutiq.email"); if(saved){e("authEmail").value=saved;e("rememberDevice").checked=true;} } catch (_) {}
   // SIGN IN
   e('signInBtn').onclick = async () => {
     const email = e('authEmail').value.trim();
@@ -712,7 +713,9 @@
     
     try {
       e('signInBtn').disabled = true;
+      await setPersistence(auth, e("rememberDevice").checked ? browserLocalPersistence : browserSessionPersistence);
       await signInWithEmailAndPassword(auth, email, password);
+      try { if(e("rememberDevice").checked) localStorage.setItem("cutiq.email",email); else localStorage.removeItem("cutiq.email"); } catch (_) {}
       e('authStatus').textContent = 'Signing in...';
     } catch (err) {
       e('authStatus').textContent = err.message;
@@ -1580,42 +1583,29 @@
       console.log('Adding ingredients from meal plan to grocery list');
       console.log('currentMealPlan structure:', window.currentMealPlan);
       
-      // Extract all ingredients from the meal plan with their portions
-      const ingrToAdd = new Map(); // ingredient name -> portions map
-      
-      for (const day in window.currentMealPlan) {
-        const meals = window.currentMealPlan[day];
-        console.log(`Processing day ${day}:`, meals);
-        for (const mealType in meals) {
-          const meal = meals[mealType];
-          console.log(`  ${mealType}:`, meal.name, 'has ingredients:', !!meal.ingredients, 'has portions:', !!meal.portions);
-          if (meal && meal.ingredients && meal.portions) {
-            meal.ingredients.split(',').forEach(ing => {
-              const ingredient = ing.trim();
-              if (!ingrToAdd.has(ingredient)) {
-                // Find matching portion - try exact match first, then case-insensitive
-                let portion = meal.portions[ingredient];
-                
-                if (!portion) {
-                  // Try case-insensitive match
-                  const portionKeys = Object.keys(meal.portions);
-                  const matchedKey = portionKeys.find(key => 
-                    key.toLowerCase().trim() === ingredient.toLowerCase().trim()
-                  );
-                  portion = matchedKey ? meal.portions[matchedKey] : '';
-                }
-                
-                console.log(`Ingredient: "${ingredient}" => Portion: "${portion}"`);
-                ingrToAdd.set(ingredient, portion);
-              }
-            });
+      const totals = new Map();
+      for (const day of Object.values(window.currentMealPlan)) {
+        for (const meal of Object.values(day)) {
+          if (!meal) continue;
+          for (const [name, raw] of Object.entries(meal.portions || {})) {
+            const key = name.trim().toLowerCase();
+            const value = String(raw).trim();
+            const m = value.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+            if (!totals.has(key)) totals.set(key, new Map());
+            const units = totals.get(key);
+            let unit = m ? m[2].trim().toLowerCase() : value;
+            let n = m ? Number(m[1]) : 1;
+            unit = unit.replace(/\b(cups|slices|cloves|links|scoops|cans)\b/g, x=>x.slice(0,-1));
+            if(unit === 'lb' || unit === 'lbs'){n*=16;unit='oz';}
+            units.set(unit,(units.get(unit)||0)+n);
           }
         }
       }
-      
-      console.log('Total unique ingredients to add:', ingrToAdd.size);
-      console.log('Ingredients:', Array.from(ingrToAdd.keys()).join(', '));
-      
+      const ingrToAdd = new Map([...totals].map(([name,units])=>[name,[...units].map(([unit,n])=>Number(n.toFixed(2))+(unit?' '+unit:'')).join(' + ')]));
+      const panel = e('groceryMealIngredientsContainer');
+      if(panel){panel.replaceChildren();for(const [name,portion] of ingrToAdd){const row=document.createElement('div');row.textContent=name+': '+portion;panel.appendChild(row);}}
+      const oldItems = await getDocs(collection(db,'athletes',user.uid,'groceryList'));
+      for(const item of oldItems.docs){if(item.data().fromMealPlan && !ingrToAdd.has(String(item.data().name).toLowerCase().trim())) await deleteDoc(item.ref);}
       let addedCount = 0;
       let skippedCount = 0;
       
@@ -2392,6 +2382,7 @@
         e('deficitDisplay').textContent = (data.deficit || 0) + '% deficit';
         updateCalorieDeficit();
         displayMealPlan(data.plan, data.dailyTarget);
+        await addIngredientsFromMealPlan();
       } else {
         e('mealPlanContainer').style.display = 'none';
         e('noMealPlan').style.display = 'block';
