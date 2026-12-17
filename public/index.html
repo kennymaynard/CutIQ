@@ -1652,94 +1652,30 @@
   // GROCERY LIST FUNCTIONS
   let cartSync=Promise.resolve();
   function queueCartSync(){cartSync=cartSync.catch(()=>{}).then(()=>addIngredientsFromMealPlan());return cartSync;}
-  async function addIngredientsFromMealPlan() {
-    const user = auth.currentUser;
-    if (!user || !window.currentMealPlan) {
-      console.log('Cannot add ingredients - user:', !!user, 'mealPlan:', !!window.currentMealPlan);
-      return;
-    }
-    
-    try {
-      console.log('Adding ingredients from meal plan to grocery list');
-      console.log('currentMealPlan structure:', window.currentMealPlan);
-      
-      const totals = new Map();
-      for (const day of Object.values(window.currentMealPlan)) {
-        for (const meal of Object.values(day)) {
-          if (!meal) continue;
-          for (const [name, raw] of Object.entries(meal.portions || {})) {
-            const key = name.trim().toLowerCase();
-            const value = String(raw).trim();
-            const m = value.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
-            if (!totals.has(key)) totals.set(key, new Map());
-            const units = totals.get(key);
-            let unit = m ? m[2].trim().toLowerCase() : value;
-            let n = m ? Number(m[1]) : 1;
-            unit = unit.replace(/\b(cups|slices|cloves|links|scoops|cans)\b/g, x=>x.slice(0,-1));
-            if(unit === 'lb' || unit === 'lbs'){n*=16;unit='oz';}
-            units.set(unit,(units.get(unit)||0)+n);
-          }
-        }
+  async function addIngredientsFromMealPlan(){
+    const user=auth.currentUser;if(!user)return;
+    const totals=new Map();
+    for(const day of Object.values(window.currentMealPlan||{}))for(const meal of Object.values(day)){
+      if(!meal?.locked)continue;
+      for(const [name,raw] of Object.entries(meal.portions||{})){
+        const key=name.trim().toLowerCase();if(!key)continue;
+        const units=totals.get(key)||new Map();totals.set(key,units);
+        const value=String(raw).trim(),m=value.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+        let unit=m?m[2].trim().toLowerCase():value,n=m?Number(m[1]):1;
+        unit=unit.replace(/\b(cups|slices|cloves|links|scoops|cans|tablespoons|teaspoons)\b/g,x=>x.slice(0,-1));
+        if(unit==='lb'||unit==='lbs'){n*=16;unit='oz';}if(unit==='tablespoon')unit='tbsp';if(unit==='teaspoon')unit='tsp';
+        units.set(unit,(units.get(unit)||0)+n);
       }
-      const ingrToAdd = new Map([...totals].map(([name,units])=>[name,[...units].map(([unit,n])=>Number(n.toFixed(2))+(unit?' '+unit:'')).join(' + ')]));
-      const panel = e('groceryMealIngredientsContainer');
-      if(panel){panel.replaceChildren();for(const [name,portion] of ingrToAdd){const row=document.createElement('div');row.textContent=name+': '+portion;panel.appendChild(row);}}
-      const oldItems = await getDocs(collection(db,'athletes',user.uid,'groceryList'));
-      for(const item of oldItems.docs){if(item.data().fromMealPlan && !ingrToAdd.has(String(item.data().name).toLowerCase().trim())) await deleteDoc(item.ref);}
-      let addedCount = 0;
-      let skippedCount = 0;
-      
-      // Add each ingredient to Firestore if not already there
-      for (const [ingredient, portion] of ingrToAdd) {
-        const itemId = ingredient.toLowerCase().replace(/\s+/g, '-').replace(/\//g,'-');
-        const docRef = doc(db, 'athletes', user.uid, 'groceryList', itemId);
-        
-        try {
-          // Check if ingredient already exists
-          try {
-            const existing = await getDoc(docRef);
-            if (existing.exists()) {
-              console.log('Ingredient already exists, updating portion:', ingredient, 'portion:', portion || '(empty)');
-              // Update the portion for existing ingredients
-              await updateDoc(docRef, {
-                portion: portion || '', // Update with new portion
-                fromMealPlan: true
-              });
-              console.log('✓ Updated ingredient:', ingredient, 'portion:', portion || '(empty)');
-              addedCount++;
-              continue;
-            }
-          } catch (checkErr) {
-            // If we can't check if it exists, still try to add it
-            console.log('Could not check if ingredient exists:', ingredient, checkErr.message);
-          }
-          
-          // Add the ingredient with portion info
-          await setDoc(docRef, {
-            name: ingredient,
-            portion: portion || '', // Ensure portion is always a string
-            checked: false,
-            mealPrep: false,
-            createdAt: new Date(),
-            fromMealPlan: true
-          });
-          console.log('✓ Added ingredient:', ingredient, 'portion:', portion || '(empty)');
-          addedCount++;
-        } catch (err) {
-          console.error('✗ Error adding ingredient ' + ingredient + ':', err.message);
-        }
-      }
-      
-      console.log('Finished adding ingredients. Added/Updated:', addedCount, 'Skipped:', skippedCount);
-      console.log('Now loading grocery list to display updates');
-      // Reload grocery list to show updates
-      await loadGroceryList();
-      console.log('Grocery list loaded and displayed');
-    } catch (err) {
-      console.error('Error adding ingredients:', err);
     }
+    const needed=new Map([...totals].map(([name,units])=>[name,[...units].map(([unit,n])=>Number(n.toFixed(2))+(unit?' '+unit:'')).join(' + ')]));
+    const old=await getDocs(collection(db,'athletes',user.uid,'groceryList'));
+    if(auth.currentUser?.uid!==user.uid)return;
+    const prior=new Map();
+    for(const item of old.docs){const v=item.data();if(v.fromMealPlan){const name=String(v.name).trim().toLowerCase();prior.set(name,v);if(!needed.has(name)||item.id!=='weekly-'+encodeURIComponent(name))await deleteDoc(item.ref);}}
+    for(const [name,portion] of needed){const previous=prior.get(name);await setDoc(doc(db,'athletes',user.uid,'groceryList','weekly-'+encodeURIComponent(name)),{name,portion,checked:previous?.portion===portion&&!!previous.checked,mealPrep:previous?.portion===portion&&!!previous.mealPrep,createdAt:previous?.createdAt||new Date(),fromMealPlan:true});}
+    await loadGroceryList();
   }
-  
+
   function groceryCategory(name) {
     const n=name.toLowerCase();
     if(/chicken|turkey|beef|salmon|tuna|pork|fish|shrimp|bacon|sausage|eggs/.test(n)) return 'Protein';
@@ -1791,7 +1727,7 @@
         checklistContainer.innerHTML = '';
         items.sort((a,b)=>groceryCategory(a.name).localeCompare(groceryCategory(b.name))||a.name.localeCompare(b.name));
         weeklyCartPrintItems=items;
-        e('cartProgress').textContent=items.filter(x=>x.checked).length+' of '+items.length+' purchased';
+        e('cartProgress').textContent=items.filter(x=>x.checked).length+' of '+items.length+' purchased · Weekly totals from locked meals + manual extras';
         let lastCategory='';
         items.forEach(item => {
           const category=groceryCategory(item.name);
@@ -1856,8 +1792,8 @@
           checklistContainer.appendChild(div);
         });
       } else if (checklistContainer) {
-        weeklyCartPrintItems=[];e('cartProgress').textContent='0 items';
-        checklistContainer.innerHTML = '<p style="color: #999; font-size: 14px;">Generate a meal plan to auto-populate ingredients, or add items manually</p>';
+        weeklyCartPrintItems=[];e('cartProgress').textContent='0 items · Lock meals to build weekly totals';
+        checklistContainer.innerHTML = '<p style="color: #999; font-size: 14px;">Lock meals in your Weekly Planner to build your weekly shopping list, or add items manually.</p>';
       }
     } catch (err) {
       console.error('Error loading grocery list:', err);
@@ -1934,7 +1870,7 @@
       
       // Load grocery list when grocery page is shown
       if (page === 'grocery') {
-        loadGroceryList();
+        if(window.currentMealPlan)queueCartSync().catch(()=>loadGroceryList());else loadGroceryList();
       }
     };
   });
@@ -2375,7 +2311,7 @@
     const totals=add('div','',root,'weekly-macro-grid');for(const [k,label,unit] of [['cals','Calories','kcal'],['protein','Protein','g'],['carbs','Carbs','g'],['fat','Fat','g']]){const box=add('div','',totals,'weekly-macro');add('small',label,box);add('strong',Math.round(weeklySlots.reduce((n,t)=>n+(Number(meals[t]?.[k])||0),0))+' '+unit,box);}
     add('p',weeklyAdult()&&dailyTarget?'Selected planning estimate: '+dailyTarget+' kcal. Actual recipe totals may differ; this is not an intake limit.':'Estimated meal totals, not daily intake limits. Add food as needed for training and recovery.');
     const actions=add('div','',root,'weekly-actions');const locked=weeklySlots.every(k=>meals[k]?.locked);
-    const refresh=()=>{displayMealPlan(plan,dailyTarget);e('mealSaveStatus').textContent='Unsaved changes — save your week.';};
+    const refresh=()=>{displayMealPlan(plan,dailyTarget);e('mealSaveStatus').textContent='Unsaved changes — save your week. Locked meals update your weekly shopping cart.';queueCartSync().catch(err=>{e('mealSaveStatus').textContent='Cart sync failed: '+err.message;});};
     button(locked?'Unlock Day':'Lock Day',()=>{for(const k of weeklySlots)if(meals[k])meals[k].locked=!locked;refresh();},actions);
     function replace(d,k){if(plan[d][k]?.locked)return;const choices=eligibleMeals(k==='lunch'?'lunches':k+'s').filter(m=>m.name!==plan[d][k]?.name);if(choices.length)plan[d][k]={...choices[Math.floor(Math.random()*choices.length)],locked:false};}
     button('Regenerate Day',()=>{weeklySlots.forEach(k=>replace(day,k));if(weeklyAdult())weeklyFitDay(meals,Number(e('calorieDeficitTarget').textContent.split(' ')[0]));refresh();},actions);
