@@ -173,7 +173,7 @@
   <!-- NAVIGATION -->
   <div class="nav">
     <button data-page="profile" data-active="false">Profile</button>
-    <button data-page="weight" data-active="false">Weight Calendar</button>
+    <button data-page="weight" data-active="false">Weight Descent Plan</button>
     <button data-page="meals" data-active="false">Meal Planner</button>
     <button data-page="energy" data-active="false">Quick Energy</button>
     <button data-page="grocery" data-active="false">🛒 Grocery List</button>
@@ -288,7 +288,7 @@
   <!-- WEIGHT CALENDAR PAGE -->
   <div id="weightPage" hidden>
     <section>
-      <h2>Weight Loss Calendar</h2>
+      <h2>Weight Descent Plan</h2>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
         <div class="card">
           <p style="margin: 0; font-size: 12px;">Current Weight</p>
@@ -352,7 +352,7 @@
       <label style="display: block; margin: 16px 0;">Water Intake (oz)<input id="logWaterInput" type="number" min="0" step="0.5"></label>
       <button id="logWaterBtn">Save Water</button>
       
-      <h3 style="margin-top: 24px;">Weight Timeline</h3>
+      <h3 style="margin-top: 24px;">Weight Timeline</h3><p>Existing estimated eligibility schedule for reference only. Confirm dates and classes with your official certified descent plan; this is not a weight-loss prescription.</p>
       <div style="font-size: 12px; color: #999; margin-bottom: 10px;">
         <div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs 
           <button id="editAssessmentBtn" style="padding: 4px 8px; font-size: 11px; margin-left: 8px; cursor: pointer; background: #b7ff25; border: 1px solid #999; border-radius: 4px;">Edit</button>
@@ -1205,7 +1205,7 @@
     e('profileHeight').textContent = userProfile.height;
     e('profileAssessment').textContent = userProfile.assessmentWeight;
     e('profileGoal').textContent = userProfile.goalWeight;
-    e('profileDislikes').textContent = userProfile.dislikes.join(', ') || 'None';
+    e('profileDislikes').textContent = (Array.isArray(userProfile.dislikes)?userProfile.dislikes:[]).join(', ') || 'None';
     
     // Weight page
     e('currentWeightDisplay').textContent = userProfile.todayWeight + ' lbs';
@@ -1432,8 +1432,11 @@
       start = new Date();
     }
     
-    const assessment = userProfile.assessmentWeight;
-    const goal = userProfile.goalWeight;
+    const assessment = Number(userProfile.assessmentWeight);
+    const goal = Number(userProfile.goalWeight);
+    if(!Number.isFinite(assessment)||assessment<=0||!Number.isFinite(goal)||goal<=0||Number.isNaN(start.getTime())){
+      tbody.replaceChildren();const row=tbody.insertRow();const cell=row.insertCell();cell.colSpan=5;cell.textContent='Complete your assessment weight, date and goal to view the plan.';return;
+    }
     
     // Track Wrestling 1.5% rule: Loss per week = assessment weight × 0.015
     const lossPerWeek = assessment * 0.015;
@@ -1898,6 +1901,10 @@
       e(page + 'Page').hidden = false;
       btn.dataset.active = 'true';
       
+      if(page==='weight' && userProfile && !coachMode){
+        try { generateTimeline(); displayWeightChart(); }
+        catch(err){console.error('Descent plan:',err);e('weightTimeline').replaceChildren();const row=e('weightTimeline').insertRow();const cell=row.insertCell();cell.colSpan=5;cell.textContent='Unable to display assessment. Check your saved assessment information.';}
+      }
       // Load coach athletes when coach page is shown
       if (page === 'coach') {
         loadCoachAthletes();
@@ -2959,7 +2966,7 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
  const target=by('calorieTarget');if(target)group('Generate & Save Weekly Plan',target.parentElement.parentElement,by('printPlanBtn').parentElement);
  card('mealPlanContainer','Weekly Meals');
  const pending=by('pendingTeamRequests');if(pending)group('Pending Join Requests',pending.previousElementSibling.previousElementSibling,pending);
- for(const page of ['profilePage','weightPage','coachPage','groceryPage','settingsPage'])headingCards(page);
+ for(const page of ['profilePage','coachPage','groceryPage','settingsPage'])headingCards(page);
  card('energyCardsContainer','Quick Energy Recipes');
  const quick=by('quickLogBtn');if(quick){const sec=quick.closest('section');if(sec)group('Daily Weight & Hydration Log',sec);}
  function collapseCards(root,selector){if(!root)return;const run=()=>{for(const el of root.querySelectorAll(selector)){if(el.parentElement?.classList.contains('cutiq-dropdown'))continue;const h=el.querySelector('h3,h4');if(h)group(h.textContent.trim(),el);}};run();new MutationObserver(run).observe(root,{childList:true});}
