@@ -559,7 +559,7 @@
             <span>Item • estimated shopping quantity for locked meals</span>
             <span style="display: flex; gap: 8px; font-size: 10px;"><span title="Bought">✓</span> <span title="Meal Prep">📌</span></span>
           </p>
-          <div id="groceryChecklistContainer" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button id="cartExpand" type="button">Expand All</button><button id="cartCollapse" type="button">Collapse All</button><label><input id="cartHide" type="checkbox"> Hide purchased</label></div><div id="groceryChecklistContainer" style="display: flex; flex-direction: column; gap: 10px;">
             <p style="color: #999; font-size: 14px;">Add items to build your shopping list</p>
           </div>
           <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #555;">
@@ -1686,29 +1686,27 @@
   }
   function groceryPrefs(){try{return JSON.parse(localStorage.getItem('cutiq-cart-'+auth.currentUser.uid+'-'+mealWeekId())||'{}');}catch{return {};}}
   function saveGroceryPrefs(p){localStorage.setItem('cutiq-cart-'+auth.currentUser.uid+'-'+mealWeekId(),JSON.stringify(p));}
-  function groceryRemaining(item){const p=groceryPrefs()[item.id]||{};const m=String(item.portion||'').match(/^(\d+(?:\.\d+)?)\s*([^+]*?)$/);if(!m)return item;return {...item,portion:Math.max(0,Number(m[1])-Math.max(0,Number(p.have)||0))+' '+m[2]};}
-  function groceryBuyQuantity(item){
-    item=groceryRemaining(item);
-    if(/^0(?:\s|$)/.test(item.portion||''))return 'None — in pantry';
-    if(!item.fromMealPlan)return item.portion||'Quantity not specified';
-    const result=[];
-    for(const part of String(item.portion||'').split(' + ')){
-      const m=part.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);if(!m){result.push(part);continue;}
-      const n=Number(m[1]),u=m[2].trim().toLowerCase(),name=item.name.toLowerCase();
-      const round=(v,step)=>Number((Math.ceil(v/step-1e-9)*step).toFixed(2));
-      const pack=(size,label)=>Math.ceil(n/size)+' '+label+(Math.ceil(n/size)>1?'s':'');
-      if(u==='oz'||u==='g'||u==='kg'||u==='lb'||u==='lbs'){const lb=u==='oz'?n/16:u==='g'?n/453.592:u==='kg'?n*2.20462:n;result.push(round(lb,.25)+' lb');}
-      else if(u==='slice'&&/bread|toast/.test(name))result.push(pack(20,'loaf').replace('loafs','loaves')+' (approx. 20 slices each)');
-      else if((!u||u==='large'||u==='medium'||u==='small')&&/\beggs?\b/.test(name))result.push(pack(12,'dozen'));
-      else if(u==='cup'&&/milk|juice/.test(name))result.push(Math.ceil(n/4)+' qt');
-      else if(u==='cup'&&/yogurt/.test(name))result.push(pack(4,'32-fl-oz tub')+' (approx.)');
-      else if(u==='tbsp'||u==='tsp'){result.push(round(n/(u==='tbsp'?16:48),.25)+' cup total');
-      }else if(!u||/^(medium|large|small|slice|link|can|clove)$/.test(u))result.push(Math.ceil(n)+(u?' '+u:' whole'));
-      else if(u==='cup')result.push(round(n,.25)+' cups total');
-      else result.push(part+' (check package size)');
-    }
-    return result.filter(Boolean).join(' + ')||'Quantity not specified';
+  function groceryMeasure(item){const m=String(item.portion||'').match(/^(\d+(?:\.\d+)?)\s*([^+]*?)$/);return m?{n:Number(m[1]),unit:m[2].trim()}:null;}
+  function groceryPackage(item,m){
+    const name=item.name.toLowerCase(),u=m.unit,n=m.n;
+    const produce=[[/^(red |white |yellow |sweet )?onions?$/,1,'onion'],[/^(bell |red |green |yellow )?peppers?$/,1,'pepper'],[/^tomato(es)?$/,0.75,'tomato'],[/^carrots?$/,0.5,'carrot'],[/^cucumbers?$/,1,'cucumber'],[/^apples?$/,1,'apple'],[/^bananas?$/,0.75,'banana'],[/^avocados?$/,0.75,'avocado']];
+    const p=produce.find(x=>x[0].test(name));if(p&&u==='cup')return {size:p[1],label:p[2],estimated:true};
+    if(p&&(!u||/^(whole|medium|large|small)$/.test(u)))return {size:1,label:p[2]};
+    if(/\beggs?\b/.test(name)&&(!u||/^(large|medium|small|whole)$/.test(u)))return {size:12,label:'dozen eggs'};
+    if(u==='slice'&&/bread|toast/.test(name))return {size:20,label:'loaf',estimated:true};
+    if(u==='cup'&&/milk|juice/.test(name))return {size:8,label:'half-gallon'};
+    if(u==='cup'&&/yogurt/.test(name))return {size:4,label:'tub (approx. 4 cups)',estimated:true};
+    if(['oz','g','kg','lb','lbs'].includes(u))return {size:{oz:16,g:453.592,kg:0.453592,lb:1,lbs:1}[u],label:'lb'};
+    if(u==='cup'&&/rice|oats|flour|pasta/.test(name))return {size:1,label:'cup (check dry package)'};
+    if(!u||/^(slice|link|can|clove|whole|medium|large|small)$/.test(u))return {size:1,label:u||'whole'};
+    return null;
   }
+  function groceryPurchase(item){const m=groceryMeasure(item);if(!m||!item.fromMealPlan)return null;const have=Math.max(0,Number(groceryPrefs()[item.id]?.have)||0),need=Math.max(0,m.n-have),p=groceryPackage(item,m);const count=p?Math.ceil(need/p.size-1e-9):need;return {m,have,need,p,count,left:Math.max(0,have+(item.checked?(p?count*p.size:need):0)-m.n)};}
+  function groceryBuyQuantity(item){const x=groceryPurchase(item);if(!x)return item.portion||'Quantity not specified';if(!x.need)return 'None — in pantry';if(!x.p)return Number(x.need.toFixed(2))+' '+x.m.unit+' (check package size)';const label=x.p.label;return x.count+' '+(x.count>1?({onion:'onions',tomato:'tomatoes',loaf:'loaves',lb:'lb','dozen eggs':'dozen eggs'}[label]||label+'s'):label)+(x.p.estimated?' (estimated)':'');}
+  function groceryCarryKey(){return 'cutiq-carry-'+auth.currentUser.uid;}
+  function groceryCarry(){try{return JSON.parse(localStorage.getItem(groceryCarryKey())||'{}');}catch{return {};}}
+  function groceryRecordCarry(item){if(!item.fromMealPlan)return;const x=groceryPurchase(item);if(!x)return;const all=groceryCarry();if(item.checked&&x.left>0)all[item.id]={name:item.name,amount:Number(x.left.toFixed(3)),unit:x.m.unit,week:mealWeekId()};else if(all[item.id]?.week===mealWeekId())delete all[item.id];localStorage.setItem(groceryCarryKey(),JSON.stringify(all));}
+  let groceryOpen=new Set(),groceryHide=false,groceryOwner='';
   let weeklyCartPrintItems=[];
   e('printWeeklyCart').onclick=()=>{
     const w=window.open('','','width=700,height=800');
@@ -1720,115 +1718,29 @@
   e('cartRefresh').onclick=()=>queueCartSync().catch(err=>alert(err.message));
   e('cartShare').onclick=async()=>{const text='CutIQ Weekly Shopping List\n'+weeklyCartPrintItems.map(i=>i.name+' — '+groceryBuyQuantity(i)).join('\n');try{if(navigator.share)await navigator.share({title:'CutIQ Shopping List',text});else if(navigator.clipboard)await navigator.clipboard.writeText(text);else prompt('Copy shopping list',text);}catch(err){if(err.name!=='AbortError')prompt('Copy shopping list',text);}};
   e('cartNew').onclick=async()=>{if(!confirm('Reset purchased and prep checkmarks and pantry/price entries for this week? Locked meals stay unchanged.'))return;const u=auth.currentUser;if(!u)return;saveGroceryPrefs({});const snap=await getDocs(collection(db,'athletes',u.uid,'groceryList'));for(const d of snap.docs)await updateDoc(d.ref,{checked:false,mealPrep:false});await loadGroceryList();};
-  async function loadGroceryList() {
-    const user = auth.currentUser;
-    if (!user) {
-      console.log('loadGroceryList: no user logged in');
-      return;
-    }
-    
-    try {
-      console.log('loadGroceryList called for user:', user.uid);
-      
-      // Load user's grocery items from Firestore
-      const groceryRef = collection(db, 'athletes', user.uid, 'groceryList');
-      const snap = await getDocs(groceryRef);
-      
-      let items = [];
-      snap.forEach(doc => {
-        items.push({ id: doc.id, ...doc.data() });
-      });
-      
-      console.log('Grocery items loaded:', items.length);
-      items.forEach(item => {
-        console.log('  - ' + item.name + ' (fromMealPlan: ' + item.fromMealPlan + ', portion: "' + (item.portion || 'MISSING') + '")');
-      });
-      
-      const days=Object.values(window.currentMealPlan||{});const count=days.reduce((n,d)=>n+Object.values(d).filter(m=>m?.locked).length,0);e('cartSummary').textContent=count+' of 28 meals locked · '+days.filter(d=>['breakfast','lunch','dinner','snack'].every(k=>d[k]?.locked)).length+' of 7 days complete · '+items.length+' grocery items'+(count<28?' — Lock remaining meals before shopping.':'');const prefs=groceryPrefs();e('cartCost').textContent='Estimated entered shopping cost: $'+items.reduce((n,i)=>n+(/None —/.test(groceryBuyQuantity(i))?0:Math.max(0,Number(prefs[i.id]?.cost)||0)),0).toFixed(2);
-      // Display shopping checklist
-      const checklistContainer = e('groceryChecklistContainer');
-      if (!checklistContainer) {
-        console.log('ERROR: Grocery checklist container not found!');
-        // Don't return - the container should exist
-      }
-      
-      if (checklistContainer && items.length > 0) {
-        checklistContainer.innerHTML = '';
-        items.sort((a,b)=>groceryCategory(a.name).localeCompare(groceryCategory(b.name))||a.name.localeCompare(b.name));
-        weeklyCartPrintItems=items;
-        e('cartProgress').textContent=items.filter(x=>x.checked).length+' of '+items.length+' purchased · Weekly totals from locked meals + manual extras';
-        let lastCategory='';
-        items.forEach(item => {
-          const category=groceryCategory(item.name);
-          if(category!==lastCategory){const heading=document.createElement('h4');heading.textContent=category;heading.style.color='#b7ff25';checklistContainer.appendChild(heading);lastCategory=category;}
-          const div = document.createElement('div');
-          div.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 10px; background: #333; border-radius: 4px;';
-          
-          const checkbox = document.createElement('input');
-          checkbox.type = 'checkbox';
-          checkbox.checked = item.checked || false;
-          checkbox.style.cssText = 'cursor: pointer; width: 18px; height: 18px;';
-          checkbox.onchange = async () => {
-            await updateDoc(doc(db, 'athletes', user.uid, 'groceryList', item.id), { checked: checkbox.checked });
-            loadGroceryList();
-          };
-          
-          const text = document.createElement('span');
-          text.style.cssText = 'flex: 1; ' + (item.checked ? 'text-decoration: line-through; opacity: 0.5;' : '');
-          
-          // Create container for name and portion
-          const nameContainer = document.createElement('div');
-          nameContainer.style.cssText = 'display: flex; flex-direction: column; gap: 2px;';
-          
-          const nameSpan = document.createElement('span');
-          nameSpan.textContent = item.name;
-          nameSpan.style.cssText = 'font-weight: 500;';
-          nameContainer.appendChild(nameSpan);
-          
-          // Add portion (always show, even if empty)
-          const portionSpan = document.createElement('small');
-          const portionText = groceryBuyQuantity(item);
-          portionSpan.textContent = (item.fromMealPlan?'Buy: ':'Quantity: ') + portionText;
-          portionSpan.style.cssText = 'color: ' + (item.portion && item.portion.trim() ? '#aaa' : '#888') + '; font-size: 12px;';
-          nameContainer.appendChild(portionSpan);
-          
-          text.appendChild(nameContainer);
-          
-          // Meal prep checkbox
-          const mealPrepCheckbox = document.createElement('input');
-          mealPrepCheckbox.type = 'checkbox';
-          mealPrepCheckbox.checked = item.mealPrep || false;
-          mealPrepCheckbox.style.cssText = 'cursor: pointer; width: 16px; height: 16px;';
-          mealPrepCheckbox.title = 'Mark for meal prep';
-          mealPrepCheckbox.onchange = async () => {
-            await updateDoc(doc(db, 'athletes', user.uid, 'groceryList', item.id), { mealPrep: mealPrepCheckbox.checked });
-            loadGroceryList();
-          };
-          
-          const deleteBtn = document.createElement('button');
-          deleteBtn.textContent = '✕';
-          deleteBtn.style.cssText = 'background: #555; color: #fff; border: none; padding: 4px 8px; border-radius: 2px; cursor: pointer; font-size: 12px;';
-          deleteBtn.onclick = async (e) => {
-            e.preventDefault();
-            await deleteDoc(doc(db, 'athletes', user.uid, 'groceryList', item.id));
-            loadGroceryList();
-          };
-          
-          div.appendChild(checkbox);
-          div.appendChild(text);
-          div.appendChild(mealPrepCheckbox);
-          div.appendChild(deleteBtn);
-          checklistContainer.appendChild(div);
-        });
-      } else if (checklistContainer) {
-        weeklyCartPrintItems=[];e('cartProgress').textContent='0 items · Lock meals to build weekly totals';
-        checklistContainer.innerHTML = '<p style="color: #999; font-size: 14px;">Lock meals in your Weekly Planner to build your weekly shopping list, or add items manually.</p>';
-      }
-    } catch (err) {
-      console.error('Error loading grocery list:', err);
-    }
+  e('cartExpand').onclick=()=>{for(const d of e('groceryChecklistContainer').querySelectorAll('details[data-department]')){d.open=true;groceryOpen.add(d.dataset.department);}};
+  e('cartCollapse').onclick=()=>{groceryOpen.clear();for(const d of e('groceryChecklistContainer').querySelectorAll('details[data-department]'))d.open=false;};
+  e('cartHide').onchange=()=>{groceryHide=e('cartHide').checked;loadGroceryList();};
+  async function loadGroceryList(){
+    const user=auth.currentUser;if(!user)return;
+    try{
+      if(groceryOwner!==user.uid){groceryOwner=user.uid;groceryOpen.clear();groceryHide=false;e('cartHide').checked=false;}
+      const snap=await getDocs(collection(db,'athletes',user.uid,'groceryList'));if(auth.currentUser?.uid!==user.uid)return;
+      const items=snap.docs.map(d=>({id:d.id,...d.data()}));items.sort((a,b)=>groceryCategory(a.name).localeCompare(groceryCategory(b.name))||a.name.localeCompare(b.name));weeklyCartPrintItems=items;
+      const root=e('groceryChecklistContainer');root.replaceChildren();const prefs=groceryPrefs(),carry=groceryCarry();
+      const days=Object.values(window.currentMealPlan||{}),locked=days.reduce((n,d)=>n+Object.values(d).filter(m=>m?.locked).length,0);
+      e('cartSummary').textContent=locked+' / 28 meals locked · '+days.filter(d=>['breakfast','lunch','dinner','snack'].every(k=>d[k]?.locked)).length+' / 7 days complete';
+      e('cartProgress').textContent=items.filter(i=>i.checked).length+' / '+items.length+' purchased';
+      e('cartCost').textContent='Estimated entered cost: '+items.reduce((n,i)=>n+Math.max(0,Number(prefs[i.id]?.cost)||0),0).toFixed(2)+' USD';
+      const make=(tag,t,parent)=>{const x=document.createElement(tag);x.textContent=t;parent.append(x);return x;};
+      const btn=(t,parent,fn)=>{const x=make('button',t,parent);x.type='button';x.onclick=fn;return x;};
+      const department=(name,summary)=>{const d=make('details','',root);d.dataset.department=name;d.open=groceryOpen.has(name);d.style.cssText='background:#202420;border:1px solid #454b45;border-radius:10px;padding:12px';make('summary',summary,d).style.cssText='color:#b7ff25;cursor:pointer;font-weight:600';d.ontoggle=()=>{if(d.open)groceryOpen.add(name);else groceryOpen.delete(name);};return d;};
+      const leftovers=Object.entries(carry).filter(([id,v])=>v.week<mealWeekId());
+      if(leftovers.length){const d=department('Leftover Inventory','Leftover Inventory · '+leftovers.length+' to review');make('p','Confirm only food still available and safe to eat. Estimated leftovers are not automatically treated as usable.',d);for(const [id,v] of leftovers){const row=make('div','',d);make('p',v.name+' — estimated '+v.amount+' '+v.unit,row);const input=make('input','',row);input.type='number';input.min='0';input.step='any';input.value=v.amount;const item=items.find(i=>i.id===id),m=item&&groceryMeasure(item);if(m&&m.unit===v.unit)btn('Confirm available',row,()=>{const p=groceryPrefs();(p[id]??={}).have=Math.max(0,Number(input.value)||0);saveGroceryPrefs(p);const c=groceryCarry();delete c[id];localStorage.setItem(groceryCarryKey(),JSON.stringify(c));loadGroceryList();});else make('small','No matching ingredient/unit in this week yet.',row);btn('Discard',row,()=>{const c=groceryCarry();delete c[id];localStorage.setItem(groceryCarryKey(),JSON.stringify(c));loadGroceryList();});}}
+      for(const cat of [...new Set(items.map(i=>groceryCategory(i.name)))]){const group=items.filter(i=>groceryCategory(i.name)===cat),d=department(cat,cat+' · '+group.filter(i=>i.checked).length+' / '+group.length+' purchased');for(const item of group){if(groceryHide&&item.checked)continue;const row=make('div','',d);row.style.cssText='padding:12px 0;border-bottom:1px solid #454b45';const label=make('label','',row),check=make('input','',label);check.type='checkbox';check.checked=!!item.checked;make('strong',' '+item.name,label);check.onchange=async()=>{await updateDoc(doc(db,'athletes',user.uid,'groceryList',item.id),{checked:check.checked});groceryRecordCarry({...item,checked:check.checked});loadGroceryList();};make('p','Buy: '+groceryBuyQuantity(item),row).style.color='#b7ff25';const detail=make('details','',row);make('summary','Quantity, pantry & price',detail);make('p','Weekly need: '+(item.portion||'Not specified'),detail);const x=groceryPurchase(item);if(x){make('p','Estimated leftover after purchase: '+Number(Math.max(0,x.have+(x.p?x.count*x.p.size:x.need)-x.m.n).toFixed(2))+' '+x.m.unit,detail);}for(const [key,title] of [['have','Already have ('+(x?.m.unit||'whole')+')'],['cost','Total purchase cost (USD)']]){if(key==='have'&&!x)continue;const l=make('label',title,detail),input=make('input','',l);input.type='number';input.min='0';input.step='any';input.value=prefs[item.id]?.[key]??'';input.onchange=()=>{const p=groceryPrefs();(p[item.id]??={})[key]=Math.max(0,Number(input.value)||0);saveGroceryPrefs(p);groceryRecordCarry(item);loadGroceryList();};}const prep=make('label','Meal prep ',detail),pc=make('input','',prep);pc.type='checkbox';pc.checked=!!item.mealPrep;pc.onchange=()=>updateDoc(doc(db,'athletes',user.uid,'groceryList',item.id),{mealPrep:pc.checked});if(!item.fromMealPlan)btn('Remove',detail,async()=>{await deleteDoc(doc(db,'athletes',user.uid,'groceryList',item.id));loadGroceryList();});}}
+      if(!items.length)make('p','Lock meals in the Weekly Planner to build your cart.',root);
+    }catch(err){console.error(err);e('cartProgress').textContent='Unable to load shopping cart: '+err.message;}
   }
-  
   // Add grocery item
   if (e('groceryAddBtn')) {
     e('groceryAddBtn').onclick = async () => {
