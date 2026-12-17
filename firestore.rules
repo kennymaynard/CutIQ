@@ -62,6 +62,16 @@ service cloud.firestore {
       allow read: if own(coach) && approved(coach, athlete);
       allow create, update: if own(coach) && approved(coach, athlete) && request.resource.data.keys().hasOnly(['clearedThrough','reviewedAt']) && request.resource.data.clearedThrough is string && request.resource.data.clearedThrough.size() <= 10 && request.resource.data.reviewedAt is timestamp;
     }
+    match /matchVideos/{athlete}/videos/{video} {
+      allow read: if own(athlete);
+      allow create, update: if own(athlete) && request.resource.data.keys().hasOnly(['event','opponent','date','result','createdAt']) && request.resource.data.event is string && request.resource.data.event.size() <= 100 && request.resource.data.opponent is string && request.resource.data.opponent.size() <= 100 && request.resource.data.date is string && request.resource.data.result is string && request.resource.data.result.size() <= 50 && request.resource.data.createdAt is timestamp;
+      allow delete: if own(athlete);
+    }
+    match /videoShares/{coach}/athletes/{athlete}/videos/{video} {
+      allow read: if own(athlete) || (own(coach) && approved(coach, athlete));
+      allow create, update: if own(athlete) && approved(coach, athlete) && exists(/databases/$(database)/documents/matchVideos/$(athlete)/videos/$(video)) && request.resource.data.keys().hasOnly(['event','opponent','date','result']) && request.resource.data.event is string && request.resource.data.event.size() <= 100 && request.resource.data.opponent is string && request.resource.data.opponent.size() <= 100 && request.resource.data.date is string && request.resource.data.result is string && request.resource.data.result.size() <= 50;
+      allow delete: if own(athlete);
+    }
     // Athletes - main user profiles
     match /athletes/{uid} {
       allow read, write: if own(uid);
