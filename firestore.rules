@@ -51,7 +51,7 @@ service cloud.firestore {
     match /teamInvites/{code} {
       allow get: if authed();
       allow list: if false;
-      allow create: if authed() && code.matches('[A-Z0-9]{6,24}') && exists(/databases/$(database)/documents/coaches/$(request.auth.uid)) && request.resource.data.keys().hasOnly(['coachId','teamName']) && request.resource.data.coachId == request.auth.uid && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 100;
+      allow create: if authed() && code.matches('[A-Z0-9]{3,24}') && exists(/databases/$(database)/documents/coaches/$(request.auth.uid)) && request.resource.data.keys().hasOnly(['coachId','teamName']) && request.resource.data.coachId == request.auth.uid && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 100;
       allow update: if own(resource.data.coachId) && request.resource.data.coachId == resource.data.coachId && request.resource.data.keys().hasOnly(['coachId','teamName']) && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 100;
       allow delete: if own(resource.data.coachId);
     }
@@ -69,9 +69,45 @@ service cloud.firestore {
       allow delete: if own(resource.data.athleteId) || teamHead(resource.data.coachId);
     }
 
+    function approved(coach, athlete) { return authed() && exists(/databases/$(database)/documents/teamMemberships/$(coach + '_' + athlete)) && get(/databases/$(database)/documents/teamMemberships/$(coach + '_' + athlete)).data.status == 'approved'; }
+    match /athleteShares/{coach}/members/{athlete} {
+      allow get: if own(athlete) || (own(coach) && approved(coach, athlete));
+      allow create, update: if own(athlete) && approved(coach, athlete) && request.resource.data.keys().hasOnly(['profile','academics','updatedAt']) && request.resource.data.profile is map && request.resource.data.profile.keys().hasOnly(['name','age','height','assessmentDate','assessment','minimum','weight','bodyFat','weights','hydration','meals','competition']) && request.resource.data.academics is string && request.resource.data.academics.size() <= 8000 && request.resource.data.updatedAt is timestamp;
+      allow delete: if own(athlete);
+    }
+    match /coaches/{coach}/athleteNotes/{athlete}/entries/{note} {
+      allow read: if own(coach) && approved(coach, athlete);
+      allow create: if own(coach) && approved(coach, athlete) && request.resource.data.keys().hasOnly(['text','category','createdAt']) && request.resource.data.text is string && request.resource.data.text.size() <= 2000 && request.resource.data.category in ['General','Technique','Training','Competition','Development','Academic','Follow-up'] && request.resource.data.createdAt is timestamp;
+      allow delete: if own(coach);
+    }
+    match /coaches/{coach}/accountability/{athlete} {
+      allow read: if own(coach) && approved(coach, athlete);
+      allow create, update: if own(coach) && approved(coach, athlete) && request.resource.data.keys().hasOnly(['clearedThrough','reviewedAt']) && request.resource.data.clearedThrough is string && request.resource.data.clearedThrough.size() <= 10 && request.resource.data.reviewedAt is timestamp;
+    }
+    match /matchVideos/{athlete}/videos/{video} {
+      allow read: if own(athlete);
+      allow create, update: if own(athlete) && request.resource.data.keys().hasOnly(['event','opponent','date','result','createdAt']) && request.resource.data.event is string && request.resource.data.event.size() <= 100 && request.resource.data.opponent is string && request.resource.data.opponent.size() <= 100 && request.resource.data.date is string && request.resource.data.result is string && request.resource.data.result.size() <= 50 && request.resource.data.createdAt is timestamp;
+      allow delete: if own(athlete);
+    }
+    match /videoShares/{coach}/athletes/{athlete}/videos/{video} {
+      allow read: if own(athlete) || (own(coach) && approved(coach, athlete));
+      allow create, update: if own(athlete) && approved(coach, athlete) && exists(/databases/$(database)/documents/matchVideos/$(athlete)/videos/$(video)) && request.resource.data.keys().hasOnly(['event','opponent','date','result']) && request.resource.data.event is string && request.resource.data.event.size() <= 100 && request.resource.data.opponent is string && request.resource.data.opponent.size() <= 100 && request.resource.data.date is string && request.resource.data.result is string && request.resource.data.result.size() <= 50;
+      allow delete: if own(athlete);
+    }
+    match /competitionWeighIns/{athlete}/records/{date} {
+      allow read: if own(athlete) || (authed() && approved(request.auth.uid, athlete));
+      allow create, update: if (own(athlete) || (authed() && approved(request.auth.uid, athlete))) && date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.keys().hasOnly(['event','weight','recordedBy','updatedAt','officialDate']) && request.resource.data.event is string && request.resource.data.event.size() <= 100 && request.resource.data.weight is number && request.resource.data.weight > 0 && request.resource.data.weight <= 500 && request.resource.data.recordedBy == request.auth.uid && request.resource.data.updatedAt == request.time && request.resource.data.officialDate is string && (request.resource.data.officialDate == '' || request.resource.data.officialDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'));
+      allow delete: if own(athlete);
+    }
+    match /videoShares/{coach}/athletes/{athlete}/videos/{video}/feedback/{note} {
+      allow read: if own(athlete) || (own(coach) && approved(coach, athlete));
+      allow create: if own(coach) && approved(coach, athlete) && exists(/databases/$(database)/documents/videoShares/$(coach)/athletes/$(athlete)/videos/$(video)) && request.resource.data.keys().hasOnly(['seconds','text','createdAt']) && request.resource.data.seconds is number && request.resource.data.seconds >= 0 && request.resource.data.seconds <= 86400 && request.resource.data.text is string && request.resource.data.text.size() <= 2000 && request.resource.data.createdAt == request.time;
+      allow delete: if own(coach) || own(athlete);
+    }
     // Athletes - main user profiles
     match /athletes/{uid} {
       allow read, write: if own(uid);
+      allow update: if authed() && approved(request.auth.uid, uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['assessmentDate','assessmentDateAudit']) && request.resource.data.assessmentDate is string && request.resource.data.assessmentDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.assessmentDateAudit.keys().hasOnly(['coachId','changedAt']) && request.resource.data.assessmentDateAudit.coachId == request.auth.uid && request.resource.data.assessmentDateAudit.changedAt == request.time;
       
       // Weight log
       match /weightLog/{document=**} {
