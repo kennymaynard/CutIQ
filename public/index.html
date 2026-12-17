@@ -2115,6 +2115,7 @@
   };
   
   // CALORIE TARGET
+  function weeklyAdult(){const dob=new Date(userProfile?.dob);if(!Number.isFinite(dob.getTime()))return false;const now=new Date();let age=now.getFullYear()-dob.getUTCFullYear();if(now.getMonth()<dob.getUTCMonth()||(now.getMonth()===dob.getUTCMonth()&&now.getDate()<dob.getUTCDate()))age--;return age>=18;}
   function updateCalorieTarget() {
     if (!userProfile) return 2000;
     const goal = userProfile.goalWeight;
@@ -2133,7 +2134,7 @@
     else if (goal >= 113) target = 1700;
     else target = 1600;
     
-    e("deficitSlider").disabled=false;
+    const adult=weeklyAdult();e("deficitSlider").disabled=!adult;if(!adult)e("deficitSlider").value=0;
     e('calorieTarget').textContent = target + ' cal';
     updateCalorieDeficit();
     return target;
@@ -2297,7 +2298,7 @@
         return;
       }
       
-      const deficit = e('deficitSlider').value;
+      const deficit = weeklyAdult()&&!e('deficitSlider').disabled ? Number(e('deficitSlider').value) : 0;
       const deficitAmount = Math.round(target * (deficit / 100));
       const dailyTarget = target - deficitAmount;
       
@@ -2315,6 +2316,7 @@
       });
       
       for(const day of days)for(const k of ['breakfast','lunch','dinner','snack'])if(window.currentMealPlan?.[day]?.[k]?.locked)plan[day][k]=window.currentMealPlan[day][k];
+      if(weeklyAdult())for(const day of days)weeklyFitDay(plan[day],dailyTarget);
       console.log('Plan created:', plan);
       
       // Store in component state
@@ -2352,6 +2354,15 @@
   
   let weeklySelected='Monday';
   const weeklySlots=['breakfast','lunch','dinner','snack'];
+  function weeklyFitDay(meals,target){
+    if(!weeklyAdult()||!Number.isFinite(target)||target<=0)return;
+    const slots=weeklySlots.filter(k=>!meals[k]?.locked);
+    const pools=slots.map(k=>eligibleMeals(k==='lunch'?'lunches':k+'s'));
+    if(!slots.length||pools.some(p=>!p.length))return;
+    let best=null,score=Infinity;
+    for(let i=0;i<600;i++){const candidate={...meals};slots.forEach((k,j)=>candidate[k]=pools[j][Math.floor(Math.random()*pools[j].length)]);const total=weeklySlots.reduce((n,k)=>n+(Number(candidate[k]?.cals)||0),0);const diff=Math.abs(total-target);if(diff<score){score=diff;best=candidate;}}
+    if(best)for(const k of slots)meals[k]={...best[k],locked:false};
+  }
   function displayMealPlan(plan,dailyTarget){
     const root=e('weeklyMeals');root.replaceChildren();if(!plan)return;
     const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].filter(d=>plan[d]);
@@ -2362,13 +2373,13 @@
     for(const d of days){const n=button(d.slice(0,3)+(weeklySlots.every(k=>plan[d][k]?.locked)?' ✓':''),()=>{weeklySelected=d;displayMealPlan(plan,dailyTarget);},nav);n.setAttribute('aria-pressed',String(d===weeklySelected));}
     const day=weeklySelected,meals=plan[day];add('h3',day);
     const totals=add('div','',root,'weekly-macro-grid');for(const [k,label,unit] of [['cals','Calories','kcal'],['protein','Protein','g'],['carbs','Carbs','g'],['fat','Fat','g']]){const box=add('div','',totals,'weekly-macro');add('small',label,box);add('strong',Math.round(weeklySlots.reduce((n,t)=>n+(Number(meals[t]?.[k])||0),0))+' '+unit,box);}
-    add('p','Estimated meal totals, not daily intake limits. Add food as needed for training and recovery.');
+    add('p',weeklyAdult()&&dailyTarget?'Selected planning estimate: '+dailyTarget+' kcal. Actual recipe totals may differ; this is not an intake limit.':'Estimated meal totals, not daily intake limits. Add food as needed for training and recovery.');
     const actions=add('div','',root,'weekly-actions');const locked=weeklySlots.every(k=>meals[k]?.locked);
     const refresh=()=>{displayMealPlan(plan,dailyTarget);e('mealSaveStatus').textContent='Unsaved changes — save your week.';};
     button(locked?'Unlock Day':'Lock Day',()=>{for(const k of weeklySlots)if(meals[k])meals[k].locked=!locked;refresh();},actions);
     function replace(d,k){if(plan[d][k]?.locked)return;const choices=eligibleMeals(k==='lunch'?'lunches':k+'s').filter(m=>m.name!==plan[d][k]?.name);if(choices.length)plan[d][k]={...choices[Math.floor(Math.random()*choices.length)],locked:false};}
-    button('Regenerate Day',()=>{weeklySlots.forEach(k=>replace(day,k));refresh();},actions);
-    button('Regenerate Week',()=>{if(confirm('Replace all unlocked meals this week?')){days.forEach(d=>weeklySlots.forEach(k=>replace(d,k)));refresh();}},actions);
+    button('Regenerate Day',()=>{weeklySlots.forEach(k=>replace(day,k));if(weeklyAdult())weeklyFitDay(meals,Number(e('calorieDeficitTarget').textContent.split(' ')[0]));refresh();},actions);
+    button('Regenerate Week',()=>{if(confirm('Replace all unlocked meals this week?')){days.forEach(d=>{weeklySlots.forEach(k=>replace(d,k));if(weeklyAdult())weeklyFitDay(plan[d],Number(e('calorieDeficitTarget').textContent.split(' ')[0]));});refresh();}},actions);
     button('Print Week',printMealPlan,actions);
     for(const k of weeklySlots){const m=meals[k];if(!m)continue;const card=add('article','',root,'weekly-meal-card');add('small',k.toUpperCase()+(m.locked?' · LOCKED':''),card);add('h3',m.name,card);add('p',[m.cals+' kcal',m.protein+' g protein',m.carbs+' g carbs',m.fat+' g fat'].join(' · '),card);add('small',m.usdaSources?.length&&m.usdaSources.every(x=>x.fdcId)?'USDA-sourced estimate':'Estimated nutrition',card);const bar=add('div','',card,'weekly-actions');
     button('View Recipe',()=>{const dialog=document.createElement('dialog');dialog.className='weekly-recipe-dialog';add('h3',m.name,dialog);for(const [name,qty] of Object.entries(m.portions||{}))add('p',name+': '+qty,dialog);add('p',m.instructions||'Follow package cooking directions and use safe cooking temperatures.',dialog);if(m.minutes)add('p',m.minutes+' minutes',dialog);button('Close',()=>dialog.close(),dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();},bar);
@@ -2874,6 +2885,6 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
 </script><script>
 (()=>{const d=id=>document.getElementById(id);let remaining=120000,deadline=0,timer=null,screen=null;function draw(){const n=Math.ceil(remaining/1000),label=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');d('clockDisplay').textContent=label;if(screen&&!screen.closed){screen.document.getElementById('spectatorClock').textContent=label;screen.document.getElementById('spectatorPeriod').textContent='Period '+d('clockPeriod').value;screen.document.getElementById('spectatorScore').textContent=(d('dualHome').value||'Home')+' vs '+(d('dualAway').value||'Away')+' — '+d('dualTotal').textContent;}}function pause(){if(timer){remaining=Math.max(0,deadline-Date.now());clearInterval(timer);timer=null;}draw();}d('clockStart').onclick=()=>{if(timer||remaining<=0)return;deadline=Date.now()+remaining;timer=setInterval(()=>{remaining=Math.max(0,deadline-Date.now());draw();if(!remaining)pause();},100);};d('clockPause').onclick=pause;d('clockReset').onclick=()=>{pause();remaining=Math.min(600,Math.max(1,Number(d('clockDuration').value)||120))*1000;draw();};d('clockPeriod').onchange=()=>{pause();draw();};d('clockSpectator').onclick=()=>{screen=window.open('','cutiqScoreboard');if(!screen)return;screen.document.body.replaceChildren();screen.document.body.style.cssText='background:#101210;color:#b7ff25;text-align:center;font: bold 5vw system-ui';for(const id of ['spectatorPeriod','spectatorClock','spectatorScore']){const el=screen.document.createElement('div');el.id=id;screen.document.body.append(el);}screen.document.getElementById('spectatorClock').style.fontSize='20vw';draw();};new MutationObserver(draw).observe(d('dualTotal'),{childList:true,subtree:true});for(const id of ['dualHome','dualAway'])d(id).addEventListener('input',draw);draw();})();
 </script><script>
-(()=>{const d=id=>document.getElementById(id),nav=d('mealBubbleNav'),root=d('mealBubblePanels');const entries=[];function panel(title,nodes,activate){const b=document.createElement('button'),p=document.createElement('div');b.type='button';b.className='meal-bubble';b.textContent=title;b.dataset.section=title;b.setAttribute('aria-pressed','false');p.hidden=true;nav.append(b);root.append(p);for(const n of nodes)if(n)p.append(n);entries.push({b,p});b.onclick=()=>{for(const x of entries){x.p.hidden=x.p!==p;x.b.setAttribute('aria-pressed',String(x.p===p));}if(activate)activate();};return b;}function range(first,last){const a=[];for(let n=first;n;n=n.nextSibling){a.push(n);if(n===last)return a;}return [];}const recipe=d('showRecipeLibrary'),fuel=d('competitionFuelingBtn'),card=recipe.parentElement;const advanced=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#manualWeek'));const usda=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#usdaSearchForm'));const custom=usda.querySelector('details');function unwrap(detail){const nodes=[...detail.children].filter(n=>n.tagName!=='SUMMARY');detail.remove();return nodes;}panel('Weekly Planner',[d('mealPlanContainer'),d('noMealPlan')]);panel('Build Meal Plan',range(d('calorieTarget').parentElement.parentElement,d('printPlanBtn').parentElement));panel('Recipe Library',[recipe,d('recipeLibrary')],()=>{if(d('recipeLibrary').hidden)recipe.click();});recipe.style.display='none';panel('Preferences',range(d('mealAvoid').closest('label'),d('mealAvoidStatus')));panel('Advanced Planning',unwrap(advanced));panel('Food Search',unwrap(usda).filter(n=>n!==custom));panel('My Recipes',unwrap(custom));panel('Competition Week',[fuel,d('competitionFuelingPanel'),d('competitionWeek')],()=>{d('competitionFuelingPanel').hidden=true;window.openCompetitionWeek?.();});fuel.style.display='none';const energy=d('energyPage');const quick=d('cwQuick');const match=d('firstMatchTime');quick.append(match.closest('label').parentElement,d('energyCardsContainer'));const quickTitle=document.createElement('h3');quickTitle.textContent='Quick Energy & Match Timing';quick.prepend(quickTitle);card.remove();d('mealDisclaimer').onclick=()=>d('mealDisclaimerDialog').showModal();d('mealDisclaimerClose').onclick=()=>d('mealDisclaimerDialog').close();d('mealSaveFixed').onclick=()=>d('savePlanBtn').click();entries[0].b.click();d('generatePlanBtn').addEventListener('click',()=>entries[0].b.click());})();
+(()=>{const d=id=>document.getElementById(id),nav=d('mealBubbleNav'),root=d('mealBubblePanels');const entries=[];function panel(title,nodes,activate){const b=document.createElement('button'),p=document.createElement('div');b.type='button';b.className='meal-bubble';b.textContent=title;b.dataset.section=title;b.setAttribute('aria-pressed','false');p.hidden=true;nav.append(b);root.append(p);for(const n of nodes)if(n)p.append(n);entries.push({b,p});b.onclick=()=>{for(const x of entries){x.p.hidden=x.p!==p;x.b.setAttribute('aria-pressed',String(x.p===p));}if(activate)activate();};return b;}function range(first,last){const a=[];for(let n=first;n;n=n.nextSibling){a.push(n);if(n===last)return a;}return [];}const recipe=d('showRecipeLibrary'),fuel=d('competitionFuelingBtn'),card=recipe.parentElement;const advanced=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#manualWeek'));const usda=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#usdaSearchForm'));const custom=usda.querySelector('details');function unwrap(detail){const nodes=[...detail.children].filter(n=>n.tagName!=='SUMMARY');detail.remove();return nodes;}panel('Weekly Planner',[...range(d('calorieTarget').parentElement.parentElement,d('printPlanBtn').parentElement),d('mealPlanContainer'),d('noMealPlan')]);panel('Recipe Library',[recipe,d('recipeLibrary')],()=>{if(d('recipeLibrary').hidden)recipe.click();});recipe.style.display='none';panel('Preferences',range(d('mealAvoid').closest('label'),d('mealAvoidStatus')));panel('Advanced Planning',unwrap(advanced));panel('Food Search',unwrap(usda).filter(n=>n!==custom));panel('My Recipes',unwrap(custom));panel('Competition Week',[fuel,d('competitionFuelingPanel'),d('competitionWeek')],()=>{d('competitionFuelingPanel').hidden=true;window.openCompetitionWeek?.();});fuel.style.display='none';const energy=d('energyPage');const quick=d('cwQuick');const match=d('firstMatchTime');quick.append(match.closest('label').parentElement,d('energyCardsContainer'));const quickTitle=document.createElement('h3');quickTitle.textContent='Quick Energy & Match Timing';quick.prepend(quickTitle);card.remove();d('mealDisclaimer').onclick=()=>d('mealDisclaimerDialog').showModal();d('mealDisclaimerClose').onclick=()=>d('mealDisclaimerDialog').close();d('mealSaveFixed').onclick=()=>d('savePlanBtn').click();entries[0].b.click();d('generatePlanBtn').addEventListener('click',()=>entries[0].b.click());})();
 </script></body>
 </html>
