@@ -3,28 +3,45 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function authed() { return request.auth != null; }
     function own(uid) { return authed() && request.auth.uid == uid; }
+    function teamRole(teamId) {
+      return own(teamId) && exists(/databases/$(database)/documents/coaches/$(teamId))
+        ? 'headCoach'
+        : (authed() && exists(/databases/$(database)/documents/coachAccess/$(request.auth.uid))
+          && get(/databases/$(database)/documents/coachAccess/$(request.auth.uid)).data.teamId == teamId
+          ? get(/databases/$(database)/documents/coachAccess/$(request.auth.uid)).data.role
+          : 'none');
+    }
+    function teamStaff(teamId) { return teamRole(teamId) in ['headCoach', 'assistantCoach', 'volunteerCoach']; }
+    function teamAssistant(teamId) { return teamRole(teamId) in ['headCoach', 'assistantCoach']; }
+    function teamHead(teamId) { return teamRole(teamId) == 'headCoach'; }
     
 
     match /coaches/{uid} {
       match /recruiting/{athleteId} {
-        allow read, delete: if own(uid);
-        allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['athleteId','year','awards','video']) && request.resource.data.athleteId == athleteId && request.resource.data.year is string && request.resource.data.year.size() <= 4 && request.resource.data.awards is string && request.resource.data.awards.size() <= 2000 && request.resource.data.video is string && request.resource.data.video.size() <= 500 && get(/databases/$(database)/documents/teamMemberships/$(uid + '_' + athleteId)).data.status == 'approved';
+        allow read: if teamStaff(uid);
+        allow delete: if teamHead(uid);
+        allow create, update: if teamAssistant(uid) && request.resource.data.keys().hasOnly(['athleteId','year','awards','video']) && request.resource.data.athleteId == athleteId && request.resource.data.year is string && request.resource.data.year.size() <= 4 && request.resource.data.awards is string && request.resource.data.awards.size() <= 2000 && request.resource.data.video is string && request.resource.data.video.size() <= 500 && get(/databases/$(database)/documents/teamMemberships/$(uid + '_' + athleteId)).data.status == 'approved';
       }
       match /scouting/{id} {
-        allow read, delete: if own(uid);
-        allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['id','name','notes','strengths','plan']) && request.resource.data.id == id && request.resource.data.name is string && request.resource.data.name.size() <= 100 && request.resource.data.notes is string && request.resource.data.notes.size() <= 4000 && request.resource.data.strengths is string && request.resource.data.strengths.size() <= 4000 && request.resource.data.plan is string && request.resource.data.plan.size() <= 4000;
+        allow read: if teamStaff(uid);
+        allow delete: if teamAssistant(uid);
+        allow create, update: if teamAssistant(uid) && request.resource.data.keys().hasOnly(['id','name','notes','strengths','plan','observations','videoConsent','updatedAt']) && request.resource.data.id == id && request.resource.data.name is string && request.resource.data.name.size() <= 100 && request.resource.data.notes is string && request.resource.data.notes.size() <= 4000 && request.resource.data.strengths is string && request.resource.data.strengths.size() <= 4000 && request.resource.data.plan is string && request.resource.data.plan.size() <= 4000 && (!('observations' in request.resource.data) || (request.resource.data.observations is list && request.resource.data.observations.size() <= 100));
       }
 
-      match /duals/{id} { allow read, delete: if own(uid); allow create, update: if own(uid) && exists(/databases/$(database)/documents/coaches/$(uid)) && request.resource.data.keys().hasOnly(['id','fields','rows']) && request.resource.data.id == id && request.resource.data.fields is map && request.resource.data.rows is map && request.resource.data.rows.size() <= 14; }
-      match /tournaments/{id} { allow read, delete: if own(uid); allow create, update: if own(uid) && exists(/databases/$(database)/documents/coaches/$(uid)) && request.resource.data.keys().hasOnly(['id','name','date','rows']) && request.resource.data.id == id && request.resource.data.name is string && request.resource.data.name.size() <= 100 && request.resource.data.date is string && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.rows is list && request.resource.data.rows.size() <= 300; }
+      match /duals/{id} { allow read: if teamStaff(uid); allow delete: if teamAssistant(uid); allow create, update: if teamAssistant(uid) && exists(/databases/$(database)/documents/coaches/$(uid)) && request.resource.data.keys().hasOnly(['id','fields','rows']) && request.resource.data.id == id && request.resource.data.fields is map && request.resource.data.rows is map && request.resource.data.rows.size() <= 14; }
+      match /tournaments/{id} { allow read: if teamStaff(uid); allow delete: if teamAssistant(uid); allow create, update: if teamAssistant(uid) && exists(/databases/$(database)/documents/coaches/$(uid)) && request.resource.data.keys().hasOnly(['id','name','date','rows']) && request.resource.data.id == id && request.resource.data.name is string && request.resource.data.name.size() <= 100 && request.resource.data.date is string && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.rows is list && request.resource.data.rows.size() <= 300; }
       match /matches/{matchId} {
-        allow read, delete: if own(uid);
-        allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['athleteId','date','result','opponent','event','actions']) && request.resource.data.athleteId is string && request.resource.data.date is string && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.result in ['Win - Pin','Win - Technical fall','Win - Major decision','Win - Decision','Win - Forfeit','Loss - Pin','Loss - Technical fall','Loss - Major decision','Loss - Decision','Loss - Forfeit','Win - Default','Loss - Default','Win - Disqualification','Loss - Disqualification','No contest'] && request.resource.data.opponent is string && request.resource.data.opponent.size() <= 100 && request.resource.data.event is string && request.resource.data.event.size() <= 100 && request.resource.data.actions is list && request.resource.data.actions.size() <= 500 && get(/databases/$(database)/documents/teamMemberships/$(uid + '_' + request.resource.data.athleteId)).data.status == 'approved';
+        allow read: if teamStaff(uid);
+        allow delete: if teamAssistant(uid);
+        allow create, update: if teamAssistant(uid) && request.resource.data.keys().hasOnly(['athleteId','date','result','opponent','event','actions']) && request.resource.data.athleteId is string && request.resource.data.date is string && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.result in ['Win - Pin','Win - Technical fall','Win - Major decision','Win - Decision','Win - Forfeit','Loss - Pin','Loss - Technical fall','Loss - Major decision','Loss - Decision','Loss - Forfeit','Win - Default','Loss - Default','Win - Disqualification','Loss - Disqualification','No contest'] && request.resource.data.opponent is string && request.resource.data.opponent.size() <= 100 && request.resource.data.event is string && request.resource.data.event.size() <= 100 && request.resource.data.actions is list && request.resource.data.actions.size() <= 500 && get(/databases/$(database)/documents/teamMemberships/$(uid + '_' + request.resource.data.athleteId)).data.status == 'approved';
       }
 
-      allow read, create, update, delete: if own(uid);
-      match /events/{date} { allow read, delete: if own(uid); allow create, update: if own(uid) && date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.keys().hasOnly(['name']) && request.resource.data.name is string && request.resource.data.name.size() <= 100; }
-      match /attendance/{date} { allow read, delete: if own(uid); allow create, update: if own(uid) && date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.keys().hasOnly(['statuses']) && request.resource.data.statuses is map && request.resource.data.statuses.size() <= 300; }
+      allow read: if teamStaff(uid);
+      allow create, update, delete: if own(uid);
+      match /events/{date} { allow read: if teamStaff(uid); allow delete: if teamAssistant(uid); allow create, update: if teamAssistant(uid) && date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.keys().hasOnly(['name']) && request.resource.data.name is string && request.resource.data.name.size() <= 100; }
+      match /attendance/{date} { allow read: if teamStaff(uid); allow delete: if teamAssistant(uid); allow create, update: if teamAssistant(uid) && date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.keys().hasOnly(['statuses']) && request.resource.data.statuses is map && request.resource.data.statuses.size() <= 300; }
+      match /practicePlans/{id} { allow read: if teamStaff(uid); allow delete: if teamAssistant(uid); allow create, update: if teamAssistant(uid) && request.resource.data.keys().hasOnly(['id','title','content','updatedAt']) && request.resource.data.id == id && request.resource.data.title is string && request.resource.data.title.size() <= 120 && request.resource.data.content is string && request.resource.data.content.size() <= 10000; }
+      match /lineups/{id} { allow read: if teamStaff(uid); allow delete: if teamAssistant(uid); allow create, update: if teamAssistant(uid) && request.resource.data.keys().hasOnly(['id','date','entries']) && request.resource.data.id == id && request.resource.data.date is string && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.entries is map && request.resource.data.entries.size() <= 30; }
     }
     match /teamInvites/{code} {
       allow get: if authed();
@@ -39,12 +56,12 @@ service cloud.firestore {
       allow delete: if own(coachId);
     }
     match /teamMemberships/{id} {
-      allow get: if authed() && (resource == null || request.auth.uid == resource.data.athleteId || request.auth.uid == resource.data.coachId);
-      allow list: if authed() && (request.auth.uid == resource.data.athleteId || request.auth.uid == resource.data.coachId);
+      allow get: if authed() && (resource == null || request.auth.uid == resource.data.athleteId || teamStaff(resource.data.coachId));
+      allow list: if authed() && (request.auth.uid == resource.data.athleteId || teamStaff(resource.data.coachId));
       allow create: if authed() && request.resource.data.keys().hasOnly(['coachId','athleteId','code','teamName','athleteName','status']) && request.resource.data.athleteId == request.auth.uid && request.resource.data.coachId != request.auth.uid && id == request.resource.data.coachId + '_' + request.auth.uid && request.resource.data.status == 'pending' && request.resource.data.athleteName is string && request.resource.data.athleteName.size() <= 100 && exists(/databases/$(database)/documents/athletes/$(request.auth.uid)) && get(/databases/$(database)/documents/teamInvites/$(request.resource.data.code)).data.coachId == request.resource.data.coachId && get(/databases/$(database)/documents/teamInvites/$(request.resource.data.code)).data.teamName == request.resource.data.teamName;
       allow update: if own(resource.data.athleteId) && resource.data.status == 'approved' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['certification']) && (request.resource.data.certification == null || (request.resource.data.certification is map && request.resource.data.certification.keys().hasOnly(['weightClass','minimum','eligible']) && request.resource.data.certification.weightClass is string && request.resource.data.certification.weightClass.size() <= 30 && request.resource.data.certification.minimum is number && request.resource.data.certification.minimum >= 1 && request.resource.data.certification.minimum <= 500 && request.resource.data.certification.eligible is string && request.resource.data.certification.eligible.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')));
-      allow update: if own(resource.data.coachId) && resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['approved','declined'];
-      allow delete: if own(resource.data.athleteId) || own(resource.data.coachId);
+      allow update: if teamHead(resource.data.coachId) && resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['approved','declined'];
+      allow delete: if own(resource.data.athleteId) || teamHead(resource.data.coachId);
     }
 
     // Athletes - main user profiles
@@ -117,6 +134,30 @@ service cloud.firestore {
         allow create: if request.auth != null;
         allow read, write: if request.auth.uid == get(/databases/$(database)/documents/teams/$(teamId)).data.createdBy;
       }
+    }
+
+    // Shared staff access is deliberately separate from coach-owned records.
+    // Only the team head can invite/revoke staff or change team metadata.
+    match /coachingTeams/{teamId} {
+      allow get: if teamStaff(teamId);
+      allow list: if false;
+      allow create: if teamHead(teamId) && request.resource.data.keys().hasOnly(['teamId','headCoachId','name','createdAt','active']) && request.resource.data.teamId == teamId && request.resource.data.headCoachId == request.auth.uid && request.resource.data.name is string && request.resource.data.name.size() <= 100 && request.resource.data.active == true;
+      allow update: if teamHead(teamId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','active']) && request.resource.data.name is string && request.resource.data.name.size() <= 100 && request.resource.data.active is bool;
+      allow delete: if teamHead(teamId);
+    }
+    match /coachAccess/{uid} {
+      allow get: if own(uid) || (authed() && teamHead(resource.data.teamId));
+      allow list: if authed() && teamStaff(resource.data.teamId);
+      allow create: if own(uid) && request.auth.token.email_verified == true && request.resource.data.keys().hasOnly(['teamId','role','email','inviteCode']) && request.resource.data.role in ['assistantCoach','volunteerCoach'] && request.resource.data.email == request.auth.token.email && request.resource.data.inviteCode is string && exists(/databases/$(database)/documents/coachInvites/$(request.resource.data.inviteCode)) && get(/databases/$(database)/documents/coachInvites/$(request.resource.data.inviteCode)).data.teamId == request.resource.data.teamId && get(/databases/$(database)/documents/coachInvites/$(request.resource.data.inviteCode)).data.role == request.resource.data.role && get(/databases/$(database)/documents/coachInvites/$(request.resource.data.inviteCode)).data.email == request.auth.token.email && get(/databases/$(database)/documents/coachInvites/$(request.resource.data.inviteCode)).data.expiresAt > request.time && get(/databases/$(database)/documents/coachingTeams/$(request.resource.data.teamId)).data.active == true;
+      allow update: if false;
+      allow delete: if authed() && teamHead(resource.data.teamId);
+    }
+    match /coachInvites/{code} {
+      allow get: if authed() && (teamHead(resource.data.teamId) || (resource.data.email == request.auth.token.email && resource.data.expiresAt > request.time));
+      allow list: if authed() && teamHead(resource.data.teamId);
+      allow create: if authed() && teamHead(request.resource.data.teamId) && code.matches('[A-Za-z0-9_-]{20,80}') && request.resource.data.keys().hasOnly(['teamId','email','role','expiresAt','createdBy']) && request.resource.data.email is string && request.resource.data.email.size() <= 254 && request.resource.data.role in ['assistantCoach','volunteerCoach'] && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time && request.resource.data.expiresAt < request.time + duration.value(8, 'd') && request.resource.data.createdBy == request.auth.uid;
+      allow update: if false;
+      allow delete: if authed() && teamHead(resource.data.teamId);
     }
     
     // Recipes - public read, authenticated users can contribute

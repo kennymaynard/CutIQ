@@ -1,0 +1,145 @@
+const { before, after, test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
+const { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, query, where } = require('firebase/firestore');
+
+const projectId = 'demo-cutiq-team-rules';
+let environment;
+
+before(async () => {
+  environment = await initializeTestEnvironment({
+    projectId,
+    firestore: {
+      host: '127.0.0.1',
+      port: 8080,
+      rules: fs.readFileSync(path.join(__dirname, '..', 'firestore.rules'), 'utf8')
+    }
+  });
+  await environment.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'coaches/head'), { teamName: 'Demo Team', activeTeamCode: 'TEAM123456' });
+    await setDoc(doc(db, 'coachingTeams/head'), { teamId: 'head', headCoachId: 'head', name: 'Demo Team', active: true });
+    await setDoc(doc(db, 'coachAccess/assistant'), { teamId: 'head', role: 'assistantCoach', email: 'assistant@example.test', inviteCode: 'seeded-assistant-invite' });
+    await setDoc(doc(db, 'coachAccess/volunteer'), { teamId: 'head', role: 'volunteerCoach', email: 'volunteer@example.test', inviteCode: 'seeded-volunteer-invite' });
+    await setDoc(doc(db, 'teamMemberships/head_athlete'), { coachId: 'head', athleteId: 'athlete', status: 'approved', athleteName: 'Athlete' });
+    await setDoc(doc(db, 'teamMemberships/head_athlete2'), { coachId: 'head', athleteId: 'athlete2', status: 'approved', athleteName: 'Athlete 2' });
+    await setDoc(doc(db, 'teamMemberships/head_pending'), { coachId: 'head', athleteId: 'pending', status: 'pending', athleteName: 'Pending' });
+    await setDoc(doc(db, 'teamMemberships/head_pending2'), { coachId: 'head', athleteId: 'pending2', status: 'pending', athleteName: 'Pending 2' });
+    await setDoc(doc(db, 'coaches/head/events/2026-12-20'), { name: 'Tournament' });
+    await setDoc(doc(db, 'coaches/head/practicePlans/plan1'), { id: 'plan1', title: 'Practice', content: 'Drills', updatedAt: '2026-12-16' });
+    await setDoc(doc(db, 'coaches/head/matches/match1'), {
+      athleteId: 'athlete', date: '2026-12-16', result: 'Win - Decision', opponent: 'Opponent', event: 'Dual', actions: []
+    });
+    await setDoc(doc(db, 'coachInvites/valid-invite-code-123456789'), {
+      teamId: 'head', email: 'newcoach@example.test', role: 'assistantCoach',
+      expiresAt: new Date(Date.now() + 86400000), createdBy: 'head'
+    });
+    await setDoc(doc(db, 'coachInvites/expired-invite-code-123456789'), {
+      teamId: 'head', email: 'expired@example.test', role: 'volunteerCoach',
+      expiresAt: new Date(Date.now() - 86400000), createdBy: 'head'
+    });
+  });
+});
+
+after(async () => environment?.cleanup());
+
+const account = (uid, email, verified = true) => environment.authenticatedContext(uid, {
+  email,
+  email_verified: verified
+}).firestore();
+
+const approvedMembership = db => doc(db, 'teamMemberships/head_athlete');
+const pendingMembership = db => doc(db, 'teamMemberships/head_pending');
+const approvedMembershipForRemoval = db => doc(db, 'teamMemberships/head_athlete2');
+const pendingMembershipForApproval = db => doc(db, 'teamMemberships/head_pending2');
+
+
+test('head coach can approve and remove athletes and manage team records', async () => {
+  const db = account('head', 'head@example.test');
+  await assertSucceeds(updateDoc(pendingMembershipForApproval(db), { status: 'approved' }));
+  await assertSucceeds(deleteDoc(approvedMembershipForRemoval(db)));
+  await assertSucceeds(setDoc(doc(db, 'coaches/head/events/2026-12-21'), { name: 'Practice' }));
+  await assertSucceeds(setDoc(doc(db, 'coachInvites/new-invite-code-123456789'), {
+    teamId: 'head', email: 'new@example.test', role: 'assistantCoach',
+    expiresAt: new Date(Date.now() + 86400000), createdBy: 'head'
+  }));
+});
+
+test('assistant can read roster and manage approved team operations', async () => {
+  const db = account('assistant', 'assistant@example.test');
+  await assertSucceeds(getDoc(approvedMembership(db)));
+  await assertSucceeds(getDocs(query(collection(db, 'teamMemberships'), where('coachId', '==', 'head'))));
+  await assertSucceeds(getDoc(doc(db, 'coaches/head/events/2026-12-20')));
+  await assertSucceeds(setDoc(doc(db, 'coaches/head/practicePlans/new-plan'), {
+    id: 'new-plan', title: 'Assistant Plan', content: 'Practice', updatedAt: '2026-12-16'
+  }));
+  await assertSucceeds(setDoc(doc(db, 'coaches/head/lineups/lineup1'), {
+    id: 'lineup1', date: '2026-12-20', entries: { '120': 'athlete' }
+  }));
+  await assertSucceeds(setDoc(doc(db, 'coaches/head/matches/match2'), {
+    athleteId: 'athlete', date: '2026-12-16', result: 'Win - Decision', opponent: 'Opponent', event: 'Dual', actions: []
+  }));
+});
+
+test('assistant cannot approve/remove athletes, change coaching roles, or delete team', async () => {
+  const db = account('assistant', 'assistant@example.test');
+  await assertFails(updateDoc(pendingMembership(db), { status: 'approved' }));
+  await assertFails(deleteDoc(approvedMembership(db)));
+  await assertFails(setDoc(doc(db, 'coachInvites/escalation-invite-code-123456'), {
+    teamId: 'head', email: 'attacker@example.test', role: 'assistantCoach',
+    expiresAt: new Date(Date.now() + 86400000), createdBy: 'assistant'
+  }));
+  await assertFails(deleteDoc(doc(db, 'coachAccess/volunteer')));
+  await assertFails(updateDoc(doc(db, 'coachingTeams/head'), { active: false }));
+  await assertFails(deleteDoc(doc(db, 'coachingTeams/head')));
+  await assertFails(updateDoc(doc(db, 'coaches/head'), { teamName: 'Hijacked' }));
+});
+
+test('volunteer can view roster, schedule, and plans but cannot write team data', async () => {
+  const db = account('volunteer', 'volunteer@example.test');
+  await assertSucceeds(getDoc(approvedMembership(db)));
+  await assertSucceeds(getDoc(doc(db, 'coaches/head/events/2026-12-20')));
+  await assertSucceeds(getDoc(doc(db, 'coaches/head/practicePlans/plan1')));
+  await assertFails(setDoc(doc(db, 'coaches/head/practicePlans/unauthorized'), {
+    id: 'unauthorized', title: 'No', content: 'No', updatedAt: '2026-12-16'
+  }));
+  await assertFails(setDoc(doc(db, 'coaches/head/matches/unauthorized'), {
+    athleteId: 'athlete', date: '2026-12-16', result: 'Win - Decision', opponent: 'Opponent', event: 'Dual', actions: []
+  }));
+  await assertFails(deleteDoc(approvedMembership(db)));
+  await assertFails(deleteDoc(doc(db, 'coachAccess/assistant')));
+});
+
+test('unrelated users cannot view or mutate team records', async () => {
+  const db = account('outsider', 'outsider@example.test');
+  await assertFails(getDoc(approvedMembership(db)));
+  await assertFails(getDoc(doc(db, 'coaches/head/practicePlans/plan1')));
+  await assertFails(setDoc(doc(db, 'coaches/head/events/2026-12-22'), { name: 'Unauthorized' }));
+  await assertFails(getDoc(doc(db, 'coachingTeams/head')));
+});
+
+test('invitation is bound to the exact verified email and cannot grant head coach', async () => {
+  const invited = account('new-coach', 'newcoach@example.test');
+  await assertSucceeds(setDoc(doc(invited, 'coachAccess/new-coach'), {
+    teamId: 'head', role: 'assistantCoach', email: 'newcoach@example.test', inviteCode: 'valid-invite-code-123456789'
+  }));
+
+  const wrongEmail = account('wrong-email', 'wrong@example.test');
+  await assertFails(setDoc(doc(wrongEmail, 'coachAccess/wrong-email'), {
+    teamId: 'head', role: 'assistantCoach', email: 'wrong@example.test', inviteCode: 'valid-invite-code-123456789'
+  }));
+  const unverified = account('unverified', 'newcoach@example.test', false);
+  await assertFails(setDoc(doc(unverified, 'coachAccess/unverified'), {
+    teamId: 'head', role: 'assistantCoach', email: 'newcoach@example.test', inviteCode: 'valid-invite-code-123456789'
+  }));
+  const escalated = account('escalated', 'newcoach@example.test');
+  await assertFails(setDoc(doc(escalated, 'coachAccess/escalated'), {
+    teamId: 'head', role: 'headCoach', email: 'newcoach@example.test', inviteCode: 'valid-invite-code-123456789'
+  }));
+  const expired = account('expired', 'expired@example.test');
+  await assertFails(setDoc(doc(expired, 'coachAccess/expired'), {
+    teamId: 'head', role: 'volunteerCoach', email: 'expired@example.test', inviteCode: 'expired-invite-code-123456789'
+  }));
+});
