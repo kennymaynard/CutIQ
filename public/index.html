@@ -292,7 +292,7 @@
         <h3 style="margin-top: 0; color: #b7ff25;">👥 Join a Coach's Team</h3>
         <p style="color: #999; font-size: 14px; margin-bottom: 12px;">If your coach gave you a join code, enter it here to connect with them.</p>
         <div style="display:grid;gap:8px;min-width:0"><label>Team join code<input id="joinCoachCode" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter team code" style="width:100%;min-width:0;text-transform:uppercase"></label><button id="joinCoachBtn" type="button" style="width:100%">Request to Join</button></div>
-        <button id="refreshTeamsBtn">Refresh my teams</button><div id="myTeamList"></div><details class="card"><summary>Match Video Library</summary><p>Private by default. Upload only footage you have permission to record and share, including appropriate permission for minors. Maximum 100 MB per video.</p><label>Event<input id="videoEvent" maxlength="100"></label><label>Opponent<input id="videoOpponent" maxlength="100"></label><label>Match date<input id="videoDate" type="date"></label><label>Result<input id="videoResult" maxlength="50"></label><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm"><label><input id="videoConsent" type="checkbox"> I have permission to upload this footage.</label><button type="button" id="videoUpload">Upload private video</button><button type="button" id="videoRefresh">Refresh library</button><p id="videoStatus" role="status"></p><div id="videoLibrary"></div></details><details class="card"><summary>Read-only coach sharing & academics</summary><p>Share only information you and your parent or school are authorized to share. Coaches cannot edit these records. Snapshots are updated only when you share again.</p><label><input type="checkbox" id="shareHealth"> Include weight, assessment, hydration and meal records</label><label>Academic grades and grading period (optional; self-reported)<textarea id="shareAcademics" maxlength="8000" placeholder="Fall term — English 85%, Mathematics 90%, GPA 3.5"></textarea></label></details><p id="joinCoachMessage" style="margin-top: 8px; min-height: 20px; font-size: 12px;"></p>
+        <button id="refreshTeamsBtn">Refresh my teams</button><div id="myTeamList"></div><details class="card"><summary>Match Video Library</summary><p>Private by default. Upload only footage you have permission to record and share, including appropriate permission for minors. Maximum 100 MB per video.</p><label>Event<input id="videoEvent" maxlength="100"></label><label>Opponent<input id="videoOpponent" maxlength="100"></label><label>Match date<input id="videoDate" type="date"></label><label>Result<input id="videoResult" maxlength="50"></label><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm"><label><input id="videoConsent" type="checkbox"> I have permission to upload this footage.</label><button type="button" id="videoUpload">Upload private video</button><button type="button" id="videoRefresh">Refresh library</button><p id="videoStatus" role="status"></p><div id="videoLibrary"></div></details><details class="card"><summary>Private academic records</summary><p>Self-reported grades and school-reported GPA. Records stay private unless you explicitly share a summary with your coach.</p><label>Grading period<input id="academicPeriod" maxlength="60" placeholder="2026–27 Fall"></label><label>Subject<input id="academicSubject" maxlength="80"></label><label>Grade<input id="academicGrade" maxlength="20" placeholder="A or 92%"></label><label>School-reported GPA (optional)<input id="academicGpa" type="number" min="0" max="6" step="0.01"></label><button type="button" id="academicSave">Save subject / period GPA</button><button type="button" id="academicRefresh">Refresh records</button><p id="academicStatus" role="status"></p><div id="academicRecords"></div></details><details class="card"><summary>Read-only coach sharing & academics</summary><p>Share only information you and your parent or school are authorized to share. Coaches cannot edit these records. Snapshots are updated only when you share again.</p><label><input type="checkbox" id="shareHealth"> Include weight, assessment, hydration and meal records</label><label>Academic grades and grading period (optional; self-reported)<textarea id="shareAcademics" maxlength="8000" placeholder="Fall term — English 85%, Mathematics 90%, GPA 3.5"></textarea></label></details><p id="joinCoachMessage" style="margin-top: 8px; min-height: 20px; font-size: 12px;"></p>
       </div><details class="card"><summary>Competition certification sharing</summary><p>Share only your competition class, official certified minimum and eligibility date with approved coaches. No private nutrition or health logs are shared.</p><label>Competition class<input id="shareClass" maxlength="30"></label><label>Official certified minimum (lb)<input id="shareMinimum" type="number" min="1" max="500" step="0.1"></label><label>Official eligibility date<input id="shareEligible" type="date"></label></details>
 
       <div style="margin-top: 24px; padding: 16px; background: rgba(183,255,37,0.1); border-radius: 8px; border: 2px solid #b7ff25;">
@@ -1195,6 +1195,40 @@
     }
   };
 
+  // Private academic history uses the existing owner-only athlete profile.
+  async function renderAcademicRecords(){
+    const u=auth.currentUser;if(!u||coachMode)return;
+    const root=e('academicRecords');root.replaceChildren();
+    const snap=await getDoc(doc(db,'athletes',u.uid));
+    if(auth.currentUser?.uid!==u.uid)return;
+    const records=Array.isArray(snap.data()?.academicHistory)?snap.data().academicHistory:[];
+    for(const period of records){
+      const box=document.createElement('div');box.className='card';
+      const title=document.createElement('h3');title.textContent=period.period+(period.gpa!=null?' · GPA '+period.gpa:'');box.append(title);
+      for(const subject of period.subjects||[]){const row=document.createElement('p');row.textContent=subject.name+': '+subject.grade;box.append(row);}
+      root.append(box);
+    }
+    e('academicStatus').textContent=records.length?'Private records loaded.':'No academic records yet.';
+  }
+  e('academicRefresh').onclick=()=>renderAcademicRecords().catch(err=>e('academicStatus').textContent=err.message);
+  e('academicSave').onclick=async()=>{
+    const u=auth.currentUser;if(!u||coachMode)return;
+    const period=e('academicPeriod').value.trim(),name=e('academicSubject').value.trim(),grade=e('academicGrade').value.trim(),raw=e('academicGpa').value;
+    const gpa=raw===''?null:Number(raw);
+    if(!period||period.length>60||name.length>80||grade.length>20||Boolean(name)!==Boolean(grade)||(!name&&gpa===null)||(gpa!==null&&(!Number.isFinite(gpa)||gpa<0||gpa>6))){e('academicStatus').textContent='Enter a period and a subject with grade, or a school-reported GPA.';return;}
+    const btn=e('academicSave');btn.disabled=true;
+    try{
+      const ref=doc(db,'athletes',u.uid),snap=await getDoc(ref);
+      if(auth.currentUser?.uid!==u.uid)throw Error('Account changed.');
+      const history=Array.isArray(snap.data()?.academicHistory)?snap.data().academicHistory:[];
+      let entry=history.find(x=>x.period===period);
+      if(!entry){if(history.length>=40)throw Error('Maximum 40 grading periods.');entry={period,gpa:null,subjects:[]};history.push(entry);}
+      if(gpa!==null)entry.gpa=gpa;
+      if(name){const i=entry.subjects.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());if(i>=0)entry.subjects[i]={name,grade};else{if(entry.subjects.length>=30)throw Error('Maximum 30 subjects per period.');entry.subjects.push({name,grade});}}
+      await updateDoc(ref,{academicHistory:history});
+      await renderAcademicRecords();e('academicStatus').textContent='Private academic record saved.';
+    }catch(err){e('academicStatus').textContent='Save failed: '+err.message;}finally{btn.disabled=false;}
+  };
   // PROFILE EDITING
   if (e('editProfileBtn')) {
     e('editProfileBtn').onclick = () => {
@@ -1868,6 +1902,7 @@
       btn.dataset.active = 'true';
       if(page==='home')renderHome();
       if(page==='settings')loadSettings();
+      if(page==='profile'&&!coachMode)renderAcademicRecords().catch(err=>e('academicStatus').textContent=err.message);
 
       if(page==='weight' && userProfile && !coachMode){
         try { generateTimeline(); displayWeightChart(); }
