@@ -82,6 +82,18 @@
 #mealDisclaimerDialog{background:#191c19;color:white;border:1px solid #b7ff25;border-radius:16px;max-width:min(540px,90vw);padding:20px}
 #mealDisclaimerDialog::backdrop{background:#000b}
 #mealSaveStatus{color:#b7ff25}
+</style><style>
+#mealBubbleNav,#cwStages{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;align-items:stretch}
+#mealsPage .meal-bubble{min-height:44px;border-radius:12px;white-space:normal;line-height:1.2;text-align:center;font-size:13px;padding:10px 8px}
+#mealBubbleNav .meal-bubble,#cwStages .meal-bubble{width:100%;height:100%;margin:0}
+.weekly-day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekly-day-grid button{min-width:0;padding:10px 2px!important}
+.weekly-macro-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.weekly-macro,.weekly-meal-card{background:#202620;border:1px solid #394437;border-radius:12px;padding:14px;min-width:0}
+.weekly-macro small,.weekly-macro strong{display:block}.weekly-macro strong{color:#b7ff25;margin-top:5px}
+.weekly-meal-card h3{margin:6px 0}.weekly-meal-card small{color:#b7ff25}.weekly-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.weekly-recipe-dialog{background:#191c19;color:#fff;border:1px solid #b7ff25;border-radius:14px;max-width:min(540px,90vw);padding:20px}.weekly-recipe-dialog::backdrop{background:#000b}
+@media(max-width:600px){#mealBubbleNav,#cwStages{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-macro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-day-grid button{font-size:11px!important}}
 </style></head>
 <body>
 
@@ -2239,7 +2251,7 @@
   function recipeActions(recipe,parent,canPlan){
     const status=document.createElement('p');const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.type='button';parent.appendChild(b);b.onclick=async()=>{b.disabled=true;try{await fn();status.textContent='Saved.';}catch(err){status.textContent=err.message;}finally{b.disabled=false;}};};
     button('Add to Weekly Shopping Cart',()=>addRecipeToCart(recipe));
-    if(canPlan){const day=document.createElement('select'),slot=document.createElement('select');for(const v of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'])day.add(new Option(v,v));for(const v of ['breakfast','lunch','dinner','snack'])slot.add(new Option(v,v));parent.append(day,slot);button('Add to Meal Planner',async()=>{if(!window.currentMealPlan?.[day.value])throw Error('Generate or load a weekly plan first.');window.currentMealPlan[day.value][slot.value]=recipe;displayMealPlan(window.currentMealPlan,window.currentMealDailyTarget);await saveMealPlan();});}
+    if(canPlan){const day=document.createElement('select'),slot=document.createElement('select');for(const v of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'])day.add(new Option(v,v));for(const v of ['breakfast','lunch','dinner','snack'])slot.add(new Option(v,v));parent.append(day,slot);button('Add to Meal Planner',async()=>{if(!window.currentMealPlan?.[day.value])throw Error('Generate or load a weekly plan first.');if(window.currentMealPlan[day.value][slot.value]?.locked)throw Error('Unlock this meal first.');window.currentMealPlan[day.value][slot.value]=recipe;displayMealPlan(window.currentMealPlan,window.currentMealDailyTarget);await saveMealPlan();});}
     else {const note=document.createElement('p');note.textContent='Meal planner nutrition totals require verified nutrition data for this recipe.';parent.appendChild(note);}
     parent.appendChild(status);
   }
@@ -2302,6 +2314,7 @@
         };
       });
       
+      for(const day of days)for(const k of ['breakfast','lunch','dinner','snack'])if(window.currentMealPlan?.[day]?.[k]?.locked)plan[day][k]=window.currentMealPlan[day][k];
       console.log('Plan created:', plan);
       
       // Store in component state
@@ -2337,179 +2350,34 @@
     }
   }
   
-  function displayMealPlan(plan, dailyTarget) {
-    console.log('displayMealPlan called with:', plan, dailyTarget);
-    const container = e('weeklyMeals');
-    if (!container) {
-      console.error('weeklyMeals container not found!');
-      return;
+  let weeklySelected='Monday';
+  const weeklySlots=['breakfast','lunch','dinner','snack'];
+  function displayMealPlan(plan,dailyTarget){
+    const root=e('weeklyMeals');root.replaceChildren();if(!plan)return;
+    const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].filter(d=>plan[d]);
+    if(!days.includes(weeklySelected))weeklySelected=days[0];if(!weeklySelected)return;
+    const add=(tag,t,parent=root,cls)=>{const n=document.createElement(tag);n.textContent=t;if(cls)n.className=cls;parent.append(n);return n;};
+    const button=(t,fn,parent=root)=>{const n=add('button',t,parent,'meal-bubble');n.type='button';n.onclick=fn;return n;};
+    const nav=add('div','',root,'weekly-day-grid');
+    for(const d of days){const n=button(d.slice(0,3)+(weeklySlots.every(k=>plan[d][k]?.locked)?' ✓':''),()=>{weeklySelected=d;displayMealPlan(plan,dailyTarget);},nav);n.setAttribute('aria-pressed',String(d===weeklySelected));}
+    const day=weeklySelected,meals=plan[day];add('h3',day);
+    const totals=add('div','',root,'weekly-macro-grid');for(const [k,label,unit] of [['cals','Calories','kcal'],['protein','Protein','g'],['carbs','Carbs','g'],['fat','Fat','g']]){const box=add('div','',totals,'weekly-macro');add('small',label,box);add('strong',Math.round(weeklySlots.reduce((n,t)=>n+(Number(meals[t]?.[k])||0),0))+' '+unit,box);}
+    add('p','Estimated meal totals, not daily intake limits. Add food as needed for training and recovery.');
+    const actions=add('div','',root,'weekly-actions');const locked=weeklySlots.every(k=>meals[k]?.locked);
+    const refresh=()=>{displayMealPlan(plan,dailyTarget);e('mealSaveStatus').textContent='Unsaved changes — save your week.';};
+    button(locked?'Unlock Day':'Lock Day',()=>{for(const k of weeklySlots)if(meals[k])meals[k].locked=!locked;refresh();},actions);
+    function replace(d,k){if(plan[d][k]?.locked)return;const choices=eligibleMeals(k==='lunch'?'lunches':k+'s').filter(m=>m.name!==plan[d][k]?.name);if(choices.length)plan[d][k]={...choices[Math.floor(Math.random()*choices.length)],locked:false};}
+    button('Regenerate Day',()=>{weeklySlots.forEach(k=>replace(day,k));refresh();},actions);
+    button('Regenerate Week',()=>{if(confirm('Replace all unlocked meals this week?')){days.forEach(d=>weeklySlots.forEach(k=>replace(d,k)));refresh();}},actions);
+    button('Print Week',printMealPlan,actions);
+    for(const k of weeklySlots){const m=meals[k];if(!m)continue;const card=add('article','',root,'weekly-meal-card');add('small',k.toUpperCase()+(m.locked?' · LOCKED':''),card);add('h3',m.name,card);add('p',[m.cals+' kcal',m.protein+' g protein',m.carbs+' g carbs',m.fat+' g fat'].join(' · '),card);add('small',m.usdaSources?.length&&m.usdaSources.every(x=>x.fdcId)?'USDA-sourced estimate':'Estimated nutrition',card);const bar=add('div','',card,'weekly-actions');
+    button('View Recipe',()=>{const dialog=document.createElement('dialog');dialog.className='weekly-recipe-dialog';add('h3',m.name,dialog);for(const [name,qty] of Object.entries(m.portions||{}))add('p',name+': '+qty,dialog);add('p',m.instructions||'Follow package cooking directions and use safe cooking temperatures.',dialog);if(m.minutes)add('p',m.minutes+' minutes',dialog);button('Close',()=>dialog.close(),dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();},bar);
+    const swap=button('Regenerate',()=>{replace(day,k);refresh();},bar);swap.disabled=!!m.locked;
+    button(m.locked?'Unlock':'Lock Meal',()=>{meals[k]={...m,locked:!m.locked};refresh();},bar);
+    const select=add('select','',card);select.add(new Option('Choose another recipe…',''));const choices=eligibleMeals(k==='lunch'?'lunches':k+'s');choices.forEach((x,i)=>select.add(new Option(x.name,String(i))));select.disabled=!!m.locked;select.onchange=()=>{if(select.value!==''){meals[k]={...choices[Number(select.value)],locked:false};refresh();}};
     }
-    console.log('Container found, clearing');
-    container.innerHTML = '';
-    
-    let html = '';
-    for (const day in plan) {
-      const meals = plan[day];
-      const totalCals = meals.breakfast.cals + meals.lunch.cals + meals.dinner.cals + meals.snack.cals;
-      const totalProtein = meals.breakfast.protein + meals.lunch.protein + meals.dinner.protein + meals.snack.protein;
-      const totalCarbs = meals.breakfast.carbs + meals.lunch.carbs + meals.dinner.carbs + meals.snack.carbs;
-      const totalFat = meals.breakfast.fat + meals.lunch.fat + meals.dinner.fat + meals.snack.fat;
-      
-      html += `
-        <div class="card" style="border: 1px solid #555; border-left: 4px solid #b7ff25;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <h4 style="margin: 0; color: #b7ff25;">${day}</h4>
-            <button class="regenerateDayBtn" data-day="${day}" style="padding: 4px 8px; font-size: 12px; background: #333; border: 1px solid #666;">🔄 Regenerate</button>
-          </div>
-          
-          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
-            <div>
-              <strong style="color: #b7ff25;">🍳 Breakfast</strong>
-              <input type="text" value="${meals.breakfast.name}" class="mealInput" data-day="${day}" data-meal="breakfast" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
-              <small style="color: #999;">💪 ${meals.breakfast.cals} cal | P:${meals.breakfast.protein}g | C:${meals.breakfast.carbs}g | F:${meals.breakfast.fat}g</small>
-              ${meals.breakfast.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
-                <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
-                <small style="color: #ccc;">${Object.entries(meals.breakfast.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
-              </div>` : ''}
-            </div>
-            <button class="swapMealBtn" data-day="${day}" data-meal="breakfast" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
-          </div>
-          
-          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
-            <div>
-              <strong style="color: #b7ff25;">🍗 Lunch</strong>
-              <input type="text" value="${meals.lunch.name}" class="mealInput" data-day="${day}" data-meal="lunch" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
-              <small style="color: #999;">💪 ${meals.lunch.cals} cal | P:${meals.lunch.protein}g | C:${meals.lunch.carbs}g | F:${meals.lunch.fat}g</small>
-              ${meals.lunch.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
-                <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
-                <small style="color: #ccc;">${Object.entries(meals.lunch.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
-              </div>` : ''}
-            </div>
-            <button class="swapMealBtn" data-day="${day}" data-meal="lunch" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
-          </div>
-          
-          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
-            <div>
-              <strong style="color: #b7ff25;">🍽️ Dinner</strong>
-              <input type="text" value="${meals.dinner.name}" class="mealInput" data-day="${day}" data-meal="dinner" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
-              <small style="color: #999;">💪 ${meals.dinner.cals} cal | P:${meals.dinner.protein}g | C:${meals.dinner.carbs}g | F:${meals.dinner.fat}g</small>
-              ${meals.dinner.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
-                <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
-                <small style="color: #ccc;">${Object.entries(meals.dinner.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
-              </div>` : ''}
-            </div>
-            <button class="swapMealBtn" data-day="${day}" data-meal="dinner" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
-          </div>
-          
-          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px;">
-            <div>
-              <strong style="color: #b7ff25;">🍎 Snack</strong>
-              <input type="text" value="${meals.snack.name}" class="mealInput" data-day="${day}" data-meal="snack" style="font-size: 14px; padding: 8px; width: 100%; margin: 4px 0;">
-              <small style="color: #999;">💪 ${meals.snack.cals} cal | P:${meals.snack.protein}g | C:${meals.snack.carbs}g | F:${meals.snack.fat}g</small>
-              ${meals.snack.portions ? `<div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid #b7ff25;">
-                <small style="color: #b7ff25; font-weight: bold;">📏 PORTIONS:</small><br>
-                <small style="color: #ccc;">${Object.entries(meals.snack.portions).map(([k, v]) => `<div>• ${k}: <strong>${v}</strong></div>`).join('')}</small>
-              </div>` : ''}
-            </div>
-            <button class="swapMealBtn" data-day="${day}" data-meal="snack" style="padding: 4px 8px; height: fit-content; align-self: flex-end;">↻ Swap</button>
-          </div>
-          
-          <div style="background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 12px;">
-            <p style="margin: 0; color: #b7ff25; font-weight: bold; font-size: 14px;">
-              Estimated recipe total: ${totalCals} cal (not a daily intake limit)
-            </p>
-            <small style="color: #999;">Protein: ${totalProtein}g | Carbs: ${totalCarbs}g | Fat: ${totalFat}g</small>
-          </div>
-        </div>
-      `;
-    }
-    
-    console.log('Generated HTML, setting innerHTML');
-    container.innerHTML = html;
-    
-    // Select complete recipes rather than renaming nutrition records.
-    container.querySelectorAll('.mealInput').forEach(input=>{
-      const day=input.dataset.day,type=input.dataset.meal;
-      const select=document.createElement('select');
-      select.style.width='100%';
-      const current=window.currentMealPlan[day][type];
-      const placeholder=new Option(current.name,'');select.add(placeholder);
-      const choices=eligibleMeals(type==='lunch'?'lunches':type+'s');
-      choices.forEach((m,i)=>select.add(new Option(m.name+' — ~'+m.cals+' kcal',String(i))));
-      select.onchange=()=>{if(select.value==='')return;window.currentMealPlan[day][type]=choices[Number(select.value)];displayMealPlan(window.currentMealPlan,dailyTarget);queueCartSync();};
-      input.replaceWith(select);
-      const prep=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Preparation & food safety';prep.append(summary);
-      const p=document.createElement('p');p.textContent='Measure the listed portions. Follow package cooking directions; cook poultry to 165°F, ground meat to 160°F and fish to 145°F. Refrigerate perishables promptly. Adjust portions with your dietitian as needed.';prep.append(p);select.after(prep);
-    });
-    // Add swap meal button handlers
-    document.querySelectorAll('.swapMealBtn').forEach(btn => {
-      btn.onclick = (evt) => {
-        evt.preventDefault();
-        const day = btn.dataset.day;
-        const mealType = btn.dataset.meal;
-        swapMeal(day, mealType);
-      };
-    });
-    
-    // Add regenerate day button handlers
-    document.querySelectorAll('.regenerateDayBtn').forEach(btn => {
-      btn.onclick = (evt) => {
-        evt.preventDefault();
-        const day = btn.dataset.day;
-        regenerateDay(day);
-      };
-    });
-    
-    console.log('Setting display containers');
-    e('mealPlanContainer').style.display = 'block';
-    e('noMealPlan').style.display = 'none';
-    console.log('displayMealPlan complete');
+    e('mealPlanContainer').style.display='block';e('noMealPlan').style.display='none';
   }
-  
-  function swapMeal(day, mealType) {
-    const meals = eligibleMeals(mealType==='lunch'?'lunches':mealType+'s');
-    if(!meals.length){alert('No matching recipes. Review food preferences.');return;}
-    const currentMeal = window.currentMealPlan[day][mealType];
-    
-    // Find next meal that's not the current one
-    let nextMeal = currentMeal;
-    let attempts = 0;
-    while (nextMeal === currentMeal && attempts < 20) {
-      nextMeal = meals[Math.floor(Math.random() * meals.length)];
-      attempts++;
-    }
-    
-    window.currentMealPlan[day][mealType] = nextMeal;
-    
-    // Regenerate display
-    const target = updateCalorieTarget();
-    const deficit = e('deficitSlider').value;
-    const deficitAmount = Math.round(target * (deficit / 100));
-    const dailyTarget = target - deficitAmount;
-    displayMealPlan(window.currentMealPlan, dailyTarget);
-    queueCartSync();
-  }
-  
-  function regenerateDay(day) {
-    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    if (!days.includes(day)) return;
-    
-    window.currentMealPlan[day] = {
-      breakfast: getRandomMeal('breakfasts'),
-      lunch: getRandomMeal('lunches'),
-      dinner: getRandomMeal('dinners'),
-      snack: getRandomMeal('snacks')
-    };
-    
-    // Regenerate display
-    const target = updateCalorieTarget();
-    const deficit = e('deficitSlider').value;
-    const deficitAmount = Math.round(target * (deficit / 100));
-    const dailyTarget = target - deficitAmount;
-    displayMealPlan(window.currentMealPlan, dailyTarget);
-    queueCartSync();
-  }
-  
   async function saveMealPlan() {
     if (!window.currentMealPlan) {
       alert('No meal plan to save');
@@ -2844,7 +2712,7 @@
     const recipe={name,portions:{[name]:grams+' g'}};
     if(!day){await addRecipeToCart(recipe);return;}
     const meal=window.currentMealPlan?.[day]?.[slot];
-    if(!meal)throw Error('Generate or load a weekly plan first.');
+    if(!meal)throw Error('Generate or load a weekly plan first.');if(meal.locked)throw Error('Unlock this meal first.');
     const nutrients=food.nutrients||[];
     for(const [key,id,unit] of [['cals',1008,'KCAL'],['protein',1003,'G'],['carbs',1005,'G'],['fat',1004,'G']]){
       const n=nutrients.find(n=>Number(n.nutrientId)===id&&String(n.unitName||n.unit).toUpperCase()===unit);
@@ -2870,9 +2738,9 @@
   function templates(){try{return JSON.parse(localStorage.getItem(templateKey())||'[]');}catch{return [];}}
   function refreshTemplates(){e('templateSelect').replaceChildren();templates().forEach((t,i)=>e('templateSelect').add(new Option(t.name,String(i))));}
   function advancedAction(id,fn){e(id).onclick=async()=>{try{if(!auth.currentUser)throw Error('Sign in first.');await fn();e('advancedStatus').textContent='Done.';}catch(err){e('advancedStatus').textContent=err.message;}};}
-  async function applyAdvancedPlan(plan){window.currentMealPlan=plan;window.currentMealDailyTarget=window.currentMealDailyTarget||0;displayMealPlan(plan,window.currentMealDailyTarget);await saveMealPlan();}
+  async function applyAdvancedPlan(plan){for(const [day,meals] of Object.entries(window.currentMealPlan||{}))for(const [slot,meal] of Object.entries(meals))if(meal.locked&&plan[day])plan[day][slot]=meal;window.currentMealPlan=plan;window.currentMealDailyTarget=window.currentMealDailyTarget||0;displayMealPlan(plan,window.currentMealDailyTarget);await saveMealPlan();}
   advancedAction('manualWeek',async()=>{if(window.currentMealPlan&&!confirm('Replace the current weekly plan?'))return;await applyAdvancedPlan(Object.fromEntries(advancedDays.map(d=>[d,Object.fromEntries(advancedSlots.map(t=>[t,emptyMeal()]))])));});
-  advancedAction('copyDay',async()=>{const p=window.currentMealPlan;if(!p?.[e('copyFrom').value])throw Error('Create a plan first.');if(!confirm('Replace meals on the destination day?'))return;p[e('copyTo').value]=JSON.parse(JSON.stringify(p[e('copyFrom').value]));await applyAdvancedPlan(p);});
+  advancedAction('copyDay',async()=>{const p=window.currentMealPlan;if(!p?.[e('copyFrom').value])throw Error('Create a plan first.');if(!confirm('Replace meals on the destination day?'))return;if(Object.values(p[e('copyTo').value]||{}).some(m=>m.locked))throw Error('Unlock destination meals first.');p[e('copyTo').value]=JSON.parse(JSON.stringify(p[e('copyFrom').value]));await applyAdvancedPlan(p);});
   advancedAction('saveTemplate',()=>{const name=e('templateName').value.trim();if(!name||!window.currentMealPlan)throw Error('Enter a name and create a plan first.');const all=templates().filter(t=>t.name!==name);all.push({name,plan:window.currentMealPlan});localStorage.setItem(templateKey(),JSON.stringify(all.slice(-20)));refreshTemplates();});
   advancedAction('loadTemplate',async()=>{const t=templates()[Number(e('templateSelect').value)];if(!t)throw Error('Choose a saved template.');if(!confirm('Replace current plan with this template?'))return;await applyAdvancedPlan(t.plan);});
   e('templateSelect').onfocus=refreshTemplates;
@@ -2976,7 +2844,7 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
  for(const t of ['breakfast','lunch','dinner','snack'])slot.add(new Option(t,t));
  const feedback=document.createElement('p');feedback.setAttribute('role','status');
  const action=(title,plan)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=async()=>{b.disabled=true;try{await window.addUSDAFoodToCutIQ(food,Number(grams.value),plan?day.value:null,slot.value);feedback.textContent=plan?'Ingredient added to selected meal.':'Added to weekly shopping cart.';}catch(err){feedback.textContent=err.message;}finally{b.disabled=false;}};card.append(b);};
- const builder=document.createElement('button');builder.type='button';builder.textContent='Add to Custom Recipe';builder.onclick=()=>{try{window.addCustomUSDAIngredient(food,Number(grams.value));feedback.textContent='Added to recipe builder.';document.querySelector('#mealBubbleNav button[data-section="Custom Recipe Builder"]')?.click();}catch(err){feedback.textContent=err.message;}};card.append(builder);action('Add to Weekly Shopping Cart',false);card.append(day,slot);action('Add Ingredient to Meal Planner',true);card.append(feedback);results.append(card);
+ const builder=document.createElement('button');builder.type='button';builder.textContent='Add to Custom Recipe';builder.onclick=()=>{try{window.addCustomUSDAIngredient(food,Number(grams.value));feedback.textContent='Added to recipe builder.';document.querySelector('#mealBubbleNav button[data-section="My Recipes"]')?.click();}catch(err){feedback.textContent=err.message;}};card.append(builder);action('Add to Weekly Shopping Cart',false);card.append(day,slot);action('Add Ingredient to Meal Planner',true);card.append(feedback);results.append(card);
  }
  }catch(err){status.textContent='USDA search: '+err.message;}finally{button.disabled=false;}
 });
@@ -3006,6 +2874,6 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
 </script><script>
 (()=>{const d=id=>document.getElementById(id);let remaining=120000,deadline=0,timer=null,screen=null;function draw(){const n=Math.ceil(remaining/1000),label=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');d('clockDisplay').textContent=label;if(screen&&!screen.closed){screen.document.getElementById('spectatorClock').textContent=label;screen.document.getElementById('spectatorPeriod').textContent='Period '+d('clockPeriod').value;screen.document.getElementById('spectatorScore').textContent=(d('dualHome').value||'Home')+' vs '+(d('dualAway').value||'Away')+' — '+d('dualTotal').textContent;}}function pause(){if(timer){remaining=Math.max(0,deadline-Date.now());clearInterval(timer);timer=null;}draw();}d('clockStart').onclick=()=>{if(timer||remaining<=0)return;deadline=Date.now()+remaining;timer=setInterval(()=>{remaining=Math.max(0,deadline-Date.now());draw();if(!remaining)pause();},100);};d('clockPause').onclick=pause;d('clockReset').onclick=()=>{pause();remaining=Math.min(600,Math.max(1,Number(d('clockDuration').value)||120))*1000;draw();};d('clockPeriod').onchange=()=>{pause();draw();};d('clockSpectator').onclick=()=>{screen=window.open('','cutiqScoreboard');if(!screen)return;screen.document.body.replaceChildren();screen.document.body.style.cssText='background:#101210;color:#b7ff25;text-align:center;font: bold 5vw system-ui';for(const id of ['spectatorPeriod','spectatorClock','spectatorScore']){const el=screen.document.createElement('div');el.id=id;screen.document.body.append(el);}screen.document.getElementById('spectatorClock').style.fontSize='20vw';draw();};new MutationObserver(draw).observe(d('dualTotal'),{childList:true,subtree:true});for(const id of ['dualHome','dualAway'])d(id).addEventListener('input',draw);draw();})();
 </script><script>
-(()=>{const d=id=>document.getElementById(id),nav=d('mealBubbleNav'),root=d('mealBubblePanels');const entries=[];function panel(title,nodes,activate){const b=document.createElement('button'),p=document.createElement('div');b.type='button';b.className='meal-bubble';b.textContent=title;b.dataset.section=title;b.setAttribute('aria-pressed','false');p.hidden=true;nav.append(b);root.append(p);for(const n of nodes)if(n)p.append(n);entries.push({b,p});b.onclick=()=>{for(const x of entries){x.p.hidden=x.p!==p;x.b.setAttribute('aria-pressed',String(x.p===p));}if(activate)activate();};return b;}function range(first,last){const a=[];for(let n=first;n;n=n.nextSibling){a.push(n);if(n===last)return a;}return [];}const recipe=d('showRecipeLibrary'),fuel=d('competitionFuelingBtn'),card=recipe.parentElement;const advanced=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#manualWeek'));const usda=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#usdaSearchForm'));const custom=usda.querySelector('details');function unwrap(detail){const nodes=[...detail.children].filter(n=>n.tagName!=='SUMMARY');detail.remove();return nodes;}panel('Weekly Meals',[d('mealPlanContainer'),d('noMealPlan')]);panel('Build Meal Plan',range(d('calorieTarget').parentElement.parentElement,d('printPlanBtn').parentElement));panel('Browse Recipes',[recipe,d('recipeLibrary')],()=>{if(d('recipeLibrary').hidden)recipe.click();});recipe.style.display='none';panel('Food Preferences',range(d('mealAvoid').closest('label'),d('mealAvoidStatus')));panel('Advanced Planning',unwrap(advanced));panel('USDA Food Search',unwrap(usda).filter(n=>n!==custom));panel('Custom Recipe Builder',unwrap(custom));panel('Competition Week',[fuel,d('competitionFuelingPanel'),d('competitionWeek')],()=>{d('competitionFuelingPanel').hidden=true;window.openCompetitionWeek?.();});fuel.style.display='none';const energy=d('energyPage');const quick=d('cwQuick');const match=d('firstMatchTime');quick.append(match.closest('label').parentElement,d('energyCardsContainer'));const quickTitle=document.createElement('h3');quickTitle.textContent='Quick Energy & Match Timing';quick.prepend(quickTitle);card.remove();d('mealDisclaimer').onclick=()=>d('mealDisclaimerDialog').showModal();d('mealDisclaimerClose').onclick=()=>d('mealDisclaimerDialog').close();d('mealSaveFixed').onclick=()=>d('savePlanBtn').click();entries[0].b.click();d('generatePlanBtn').addEventListener('click',()=>entries[0].b.click());})();
+(()=>{const d=id=>document.getElementById(id),nav=d('mealBubbleNav'),root=d('mealBubblePanels');const entries=[];function panel(title,nodes,activate){const b=document.createElement('button'),p=document.createElement('div');b.type='button';b.className='meal-bubble';b.textContent=title;b.dataset.section=title;b.setAttribute('aria-pressed','false');p.hidden=true;nav.append(b);root.append(p);for(const n of nodes)if(n)p.append(n);entries.push({b,p});b.onclick=()=>{for(const x of entries){x.p.hidden=x.p!==p;x.b.setAttribute('aria-pressed',String(x.p===p));}if(activate)activate();};return b;}function range(first,last){const a=[];for(let n=first;n;n=n.nextSibling){a.push(n);if(n===last)return a;}return [];}const recipe=d('showRecipeLibrary'),fuel=d('competitionFuelingBtn'),card=recipe.parentElement;const advanced=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#manualWeek'));const usda=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#usdaSearchForm'));const custom=usda.querySelector('details');function unwrap(detail){const nodes=[...detail.children].filter(n=>n.tagName!=='SUMMARY');detail.remove();return nodes;}panel('Weekly Planner',[d('mealPlanContainer'),d('noMealPlan')]);panel('Build Meal Plan',range(d('calorieTarget').parentElement.parentElement,d('printPlanBtn').parentElement));panel('Recipe Library',[recipe,d('recipeLibrary')],()=>{if(d('recipeLibrary').hidden)recipe.click();});recipe.style.display='none';panel('Preferences',range(d('mealAvoid').closest('label'),d('mealAvoidStatus')));panel('Advanced Planning',unwrap(advanced));panel('Food Search',unwrap(usda).filter(n=>n!==custom));panel('My Recipes',unwrap(custom));panel('Competition Week',[fuel,d('competitionFuelingPanel'),d('competitionWeek')],()=>{d('competitionFuelingPanel').hidden=true;window.openCompetitionWeek?.();});fuel.style.display='none';const energy=d('energyPage');const quick=d('cwQuick');const match=d('firstMatchTime');quick.append(match.closest('label').parentElement,d('energyCardsContainer'));const quickTitle=document.createElement('h3');quickTitle.textContent='Quick Energy & Match Timing';quick.prepend(quickTitle);card.remove();d('mealDisclaimer').onclick=()=>d('mealDisclaimerDialog').showModal();d('mealDisclaimerClose').onclick=()=>d('mealDisclaimerDialog').close();d('mealSaveFixed').onclick=()=>d('savePlanBtn').click();entries[0].b.click();d('generatePlanBtn').addEventListener('click',()=>entries[0].b.click());})();
 </script></body>
 </html>
