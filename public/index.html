@@ -386,7 +386,7 @@
               <th>Date</th>
               <th>Day</th>
               <th>Estimated weight</th>
-              <th>Weight Class</th>
+              <th>Estimated class (not certification)</th>
               <th>Daily log</th>
             </tr>
           </thead>
@@ -1617,23 +1617,20 @@
     }
   }
   
+  // Competition classes are association-specific; never infer official eligibility
+  // from a personal goal or projected weight.
   function getWeightClass(weight) {
-    // Round up to nearest weight, then find the class
-    const rounded = Math.ceil(weight);
-    
-    if (rounded >= 182) return '182';
-    if (rounded >= 170) return '170';
-    if (rounded >= 160) return '160';
-    if (rounded >= 152) return '152';
-    if (rounded >= 145) return '145';
-    if (rounded >= 138) return '138';
-    if (rounded >= 132) return '132';
-    if (rounded >= 126) return '126';
-    if (rounded >= 120) return '120';
-    if (rounded >= 113) return '113';
-    return '106';
+    const config = userProfile?.eligibilityRules;
+    const classes = config?.weightClasses;
+    if (!config?.association || !config?.season || config.verified !== true ||
+        !Array.isArray(classes) || !classes.length ||
+        !classes.every(n => typeof n === 'number' && Number.isFinite(n) && n > 0) ||
+        !Number.isFinite(weight) || weight <= 0) return 'Official review';
+    const sorted = [...new Set(classes)].sort((a,b)=>a-b);
+    const match = sorted.find(n=>n >= weight);
+    return match === undefined ? 'Official review' : String(match) + ' (est.)';
   }
-  
+
   // GROCERY LIST FUNCTIONS
   let cartSync=Promise.resolve();
   function queueCartSync(){cartSync=cartSync.catch(()=>{}).then(()=>addIngredientsFromMealPlan());return cartSync;}
