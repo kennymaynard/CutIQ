@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>CutIQ - Version 37 - Wrestling Weight Management</title>
+  <title>CutIQ — UI 1.5</title><link rel="stylesheet" href="/cutiq-ui.css">
   <style>
     * { box-sizing: border-box; }
     body { background: #101210; color: #fff; font: 16px system-ui; margin: 0; }
@@ -192,16 +192,17 @@
   
   <!-- NAVIGATION -->
   <div class="nav">
-    <button data-page="profile" data-active="false">Profile</button>
+    <button data-page="home" data-active="false">Dashboard</button><button data-page="profile" data-active="false">Profile</button>
     <button data-page="weight" data-active="false">Weight Descent Plan</button>
-    <button data-page="meals" data-active="false">Meal Planner</button>
+    <button data-page="meals" data-active="false">Nutrition Center</button>
     
-    <button data-page="grocery" data-active="false">🛒 Grocery List</button>
+    <button data-page="grocery" data-active="false">Shopping Cart</button>
     <button data-page="coach" data-active="false">Coach</button>
-    <button data-page="settings" data-active="false">⚙️ Settings</button>
+    <button data-page="settings" data-active="false">Settings</button>
   </div>
   
-  <!-- QUICK DAILY LOG (Always visible) -->
+  <div id="homePage" hidden><section class="ui-overview"><small>CUTIQ / ATHLETE CENTER</small><h2>Today at a glance</h2><div class="ui-grid"><button type="button" data-go="weight"><small>Current weight</small><strong id="homeWeight">—</strong></button><button type="button" data-go="weight"><small>Descent plan minimum estimate</small><strong id="homeMinimum">—</strong></button><button type="button" data-go="meals"><small>Upcoming competition</small><strong id="homeCompetition">Not set</strong></button><button type="button" data-go="meals"><small>Weekly meals locked</small><strong id="homeMeals">—</strong></button><button type="button" data-go="grocery"><small>Shopping progress</small><strong id="homeCart">Open cart</strong></button><button type="button" data-go="profile"><small>Team & profile</small><strong>View details</strong></button></div><h3>Today's meals</h3><div id="homeTodayMeals"></div></section></div>
+  <!-- DAILY LOG -->
   <section>
     <h2>Today's Quick Log</h2>
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
@@ -836,7 +837,7 @@
               e('dashboardName').textContent = 'Coach';
               const quickSection=e('quickLogBtn').closest('section');
               (quickSection.closest('details.cutiq-dropdown')||quickSection).hidden=true;
-              for(const page of ['profile','weight','meals','energy','grocery','settings','coach']) e(page+'Page').hidden=page!=='coach';
+              for(const page of ['home','profile','weight','meals','energy','grocery','settings','coach']) e(page+'Page').hidden=page!=='coach';
               document.querySelectorAll('.nav button').forEach(btn=>btn.dataset.active=String(btn.dataset.page==='coach'));
               loadCoachAthletes();
               return;  // Exit early - coach is set up, don't check for athlete
@@ -1293,6 +1294,7 @@
     
     // Timeline
     generateTimeline();
+    if(!coachMode){const q=e('quickLogBtn').closest('section');(q.closest('details.cutiq-dropdown')||q).hidden=false;document.querySelector('.nav button[data-page="home"]').click();}
   }
   
   // SKIN FOLD CALCULATIONS (Track Wrestling BFP Formula)
@@ -1788,6 +1790,8 @@
     };
   }
   
+  function renderHome(){if(coachMode||!userProfile)return;e('homeWeight').textContent=e('currentWeightDisplay').textContent;e('homeMinimum').textContent=e('goalWeightDisplay').textContent;e('homeCompetition').textContent=e('plannerCompetitionDate').value||'Not set';const plan=window.currentMealPlan||{};e('homeMeals').textContent=Object.values(plan).reduce((n,d)=>n+Object.values(d).filter(m=>m?.locked).length,0)+' / 28';e('homeCart').textContent=e('cartProgress').textContent||'Open cart';const root=e('homeTodayMeals');root.replaceChildren();const day=new Date().toLocaleDateString('en-US',{weekday:'long'});for(const k of ['breakfast','lunch','dinner','snack']){const p=document.createElement('p');p.textContent=k[0].toUpperCase()+k.slice(1)+': '+(plan[day]?.[k]?.name||'Not planned');root.append(p);}}
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>document.querySelector('.nav button[data-page="'+b.dataset.go+'"]').click());
   // PAGE NAVIGATION
   document.querySelectorAll('.nav button').forEach(btn => {
     btn.onclick = () => {
@@ -1799,6 +1803,7 @@
       
       e(page + 'Page').hidden = false;
       btn.dataset.active = 'true';
+      if(page==='home')renderHome();
       
       if(page==='weight' && userProfile && !coachMode){
         try { generateTimeline(); displayWeightChart(); }
@@ -2302,7 +2307,7 @@
   }
   
   async function loadMealPlan() {
-    e('plannerCompetitionDate').value=localStorage.getItem(plannerDateKey())||'';
+    window.currentMealPlan=null;e('plannerCompetitionDate').value=localStorage.getItem(plannerDateKey())||'';
     e('mealAvoid').value=(userProfile?.mealAvoid||[]).join(', ');
     try {
       const user = auth.currentUser;
@@ -2757,7 +2762,7 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
  function headingCards(page){const root=by(page);if(!root)return;for(const h of root.querySelectorAll('h3')){const p=h.parentElement;if(p.tagName==='DIV'&&p.firstElementChild===h&&!p.closest('details')&&p.parentElement&&p.parentElement.tagName!=='DETAILS'&&!p.querySelector('h3 ~ div h3')){const title=h.textContent.trim();if(title)group(title,p);}}}
 
  const pending=by('pendingTeamRequests');if(pending)group('Pending Join Requests',pending.previousElementSibling.previousElementSibling,pending);
- for(const page of ['profilePage','coachPage','groceryPage','settingsPage'])headingCards(page);
+ for(const page of ['profilePage','coachPage','settingsPage'])headingCards(page);
  
  const quick=by('quickLogBtn');if(quick){const sec=quick.closest('section');if(sec){by('weightPage').prepend(sec);group('Daily Weight & Hydration Log',sec);}}
  function collapseCards(root,selector){if(!root)return;const run=()=>{for(const el of root.querySelectorAll(selector)){if(el.parentElement?.classList.contains('cutiq-dropdown'))continue;const h=el.querySelector('h3,h4');if(h)group(h.textContent.trim(),el);}};run();new MutationObserver(run).observe(root,{childList:true});}
@@ -2770,5 +2775,5 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
 (()=>{const d=id=>document.getElementById(id);let remaining=120000,deadline=0,timer=null,screen=null;function draw(){const n=Math.ceil(remaining/1000),label=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');d('clockDisplay').textContent=label;if(screen&&!screen.closed){screen.document.getElementById('spectatorClock').textContent=label;screen.document.getElementById('spectatorPeriod').textContent='Period '+d('clockPeriod').value;screen.document.getElementById('spectatorScore').textContent=(d('dualHome').value||'Home')+' vs '+(d('dualAway').value||'Away')+' — '+d('dualTotal').textContent;}}function pause(){if(timer){remaining=Math.max(0,deadline-Date.now());clearInterval(timer);timer=null;}draw();}d('clockStart').onclick=()=>{if(timer||remaining<=0)return;deadline=Date.now()+remaining;timer=setInterval(()=>{remaining=Math.max(0,deadline-Date.now());draw();if(!remaining)pause();},100);};d('clockPause').onclick=pause;d('clockReset').onclick=()=>{pause();remaining=Math.min(600,Math.max(1,Number(d('clockDuration').value)||120))*1000;draw();};d('clockPeriod').onchange=()=>{pause();draw();};d('clockSpectator').onclick=()=>{screen=window.open('','cutiqScoreboard');if(!screen)return;screen.document.body.replaceChildren();screen.document.body.style.cssText='background:#101210;color:#b7ff25;text-align:center;font: bold 5vw system-ui';for(const id of ['spectatorPeriod','spectatorClock','spectatorScore']){const el=screen.document.createElement('div');el.id=id;screen.document.body.append(el);}screen.document.getElementById('spectatorClock').style.fontSize='20vw';draw();};new MutationObserver(draw).observe(d('dualTotal'),{childList:true,subtree:true});for(const id of ['dualHome','dualAway'])d(id).addEventListener('input',draw);draw();})();
 </script><script>
 (()=>{const d=id=>document.getElementById(id),nav=d('mealBubbleNav'),root=d('mealBubblePanels');const entries=[];function panel(title,nodes,activate){const b=document.createElement('button'),p=document.createElement('div');b.type='button';b.className='meal-bubble';b.textContent=title;b.dataset.section=title;b.setAttribute('aria-pressed','false');p.hidden=true;nav.append(b);root.append(p);for(const n of nodes)if(n)p.append(n);entries.push({b,p});b.onclick=()=>{for(const x of entries){x.p.hidden=x.p!==p;x.b.setAttribute('aria-pressed',String(x.p===p));}if(activate)activate();};return b;}function range(first,last){const a=[];for(let n=first;n;n=n.nextSibling){a.push(n);if(n===last)return a;}return [];}const recipe=d('showRecipeLibrary'),fuel=d('competitionFuelingBtn'),card=recipe.parentElement;const advanced=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#manualWeek'));const usda=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#usdaSearchForm'));const custom=usda.querySelector('details');function unwrap(detail){const nodes=[...detail.children].filter(n=>n.tagName!=='SUMMARY');detail.remove();return nodes;}panel('Weekly Planner',[d('plannerDateWrap'),...range(d('calorieTarget').parentElement.parentElement,d('printPlanBtn').parentElement),d('mealPlanContainer'),d('noMealPlan')]);panel('Recipe Library',[recipe,d('recipeLibrary')],()=>{if(d('recipeLibrary').hidden)recipe.click();});recipe.style.display='none';panel('Preferences',range(d('mealAvoid').closest('label'),d('mealAvoidStatus')));const extra=document.createElement('details');const extraTitle=document.createElement('summary');extraTitle.textContent='Advanced planner tools';extra.append(extraTitle,...unwrap(advanced));entries[0].p.append(extra);panel('Food Search',unwrap(usda).filter(n=>n!==custom));panel('My Recipes',unwrap(custom));const legacy=document.createElement('div');legacy.hidden=true;legacy.append(fuel,d('competitionFuelingPanel'),d('competitionWeek'));root.append(legacy);fuel.style.display='none';const energy=d('energyPage');const quick=d('cwQuick');const match=d('firstMatchTime');quick.append(match.closest('label').parentElement,d('energyCardsContainer'));const quickTitle=document.createElement('h3');quickTitle.textContent='Quick Energy & Match Timing';quick.prepend(quickTitle);const fueling=document.createElement('details');const fuelTitle=document.createElement('summary');fuelTitle.textContent='Competition fueling & match timing';fueling.append(fuelTitle,quick);quick.hidden=false;entries[0].p.append(fueling);card.remove();d('mealDisclaimer').onclick=()=>d('mealDisclaimerDialog').showModal();d('mealDisclaimerClose').onclick=()=>d('mealDisclaimerDialog').close();d('mealSaveFixed').onclick=()=>d('savePlanBtn').click();entries[0].b.click();d('generatePlanBtn').addEventListener('click',()=>entries[0].b.click());})();
-</script></body>
+</script><script src="/cutiq-ui.js" defer></script></body>
 </html>
