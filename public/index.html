@@ -1087,7 +1087,7 @@
   };
 
   // LOGOUT
-  e('logoutBtn').onclick = () => signOut(auth);
+  e('logoutBtn').onclick = async () => {try{await mealSaveQueue;await signOut(auth);}catch(err){alert('Weekly meal save failed. Retry saving before logging out: '+err.message);}};
 
   // SETTINGS PAGE HANDLERS
   function loadSettings() {
@@ -1096,7 +1096,7 @@
     e('settingsEmail').textContent = auth.currentUser.email || '-';
 
     if (userProfile) {
-      const created = userProfile.createdAt;
+      const created = userProfile.createdAt || auth.currentUser.metadata?.creationTime;
       let dateStr = '-';
       if (created) {
         const date = new Date(created.toDate ? created.toDate() : created);
@@ -1105,6 +1105,7 @@
       e('settingsMemberSince').textContent = dateStr;
     }
 
+    if (!userProfile) e('settingsMemberSince').textContent = auth.currentUser.metadata?.creationTime ? new Date(auth.currentUser.metadata.creationTime).toLocaleDateString() : '-';
     e('settingsAccountType').textContent = coachMode ? 'Coach' : 'Athlete';
   }
 
@@ -1866,6 +1867,7 @@
       e(page + 'Page').hidden = false;
       btn.dataset.active = 'true';
       if(page==='home')renderHome();
+      if(page==='settings')loadSettings();
 
       if(page==='weight' && userProfile && !coachMode){
         try { generateTimeline(); displayWeightChart(); }
@@ -2268,29 +2270,8 @@
       window.currentMealPlan = plan;
       window.currentMealDailyTarget = dailyTarget;
 
-      // Try to save to Firestore
-      try {
-        const user = auth.currentUser;
-        if (user) {
-          const weekId = mealWeekId();
-          await setDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId), {
-            plan,
-            dailyTarget,
-            deficit,
-            createdAt: new Date()
-          });
-
-          // Add meal plan ingredients to grocery list
-          await addIngredientsFromMealPlan();
-        }
-      } catch (err) {
-        console.log('Firestore save skipped, using local state');
-        // Still try to add ingredients even if Firestore save fails
-        await addIngredientsFromMealPlan();
-      }
-
-      console.log('Displaying meal plan');
       displayMealPlan(plan, dailyTarget);
+      await saveMealPlan();
     } catch (err) {
       console.error('Error generating meal plan:', err);
       alert('Error generating meal plan: ' + err.message);
@@ -2325,7 +2306,7 @@
     const totals=add('div','',root,'weekly-macro-grid');for(const [k,label,unit] of [['cals','Calories','kcal'],['protein','Protein','g'],['carbs','Carbs','g'],['fat','Fat','g']]){const box=add('div','',totals,'weekly-macro');add('small',label,box);add('strong',Math.round(weeklySlots.reduce((n,t)=>n+(Number(meals[t]?.[k])||0),0))+' '+unit,box);}
     add('p',weeklyAdult()&&dailyTarget?'Selected planning estimate: '+dailyTarget+' kcal. Actual recipe totals may differ; this is not an intake limit.':'Estimated meal totals, not daily intake limits. Add food as needed for training and recovery.');
     const actions=add('div','',root,'weekly-actions');const locked=weeklySlots.every(k=>meals[k]?.locked);
-    const refresh=()=>{displayMealPlan(plan,dailyTarget);e('mealSaveStatus').textContent='Unsaved changes — save your week. Locked meals update your weekly shopping cart.';queueCartSync().catch(err=>{e('mealSaveStatus').textContent='Cart sync failed: '+err.message;});};
+    const refresh=()=>{displayMealPlan(plan,dailyTarget);e('mealSaveStatus').textContent='Saving weekly changes…';saveMealPlan();};
     function setMealLocks(slots,value){for(const k of slots)if(meals[k])meals[k]={...meals[k],locked:value};window.currentMealPlan=plan;refresh();}
     button(locked?'Unlock Day':'Lock Day',()=>setMealLocks(weeklySlots,!locked),actions);
     function replace(d,k){if(plan[d][k]?.locked)return;const choices=plannerPool(k==='lunch'?'lunches':k+'s',d).filter(m=>m.name!==plan[d][k]?.name);if(choices.length)plan[d][k]={...choices[Math.floor(Math.random()*choices.length)],locked:false};}
@@ -2340,64 +2321,75 @@
     }
     e('mealPlanContainer').style.display='block';e('noMealPlan').style.display='none';
   }
+  let mealSaveQueue = Promise.resolve();
   async function saveMealPlan() {
-    if (!window.currentMealPlan) {
-      alert('No meal plan to save');
-      return;
+    const user = auth.currentUser;
+    if (!user || !window.currentMealPlan) {
+      e('mealSaveStatus').textContent='Sign in and create a meal plan before saving.';
+      return false;
     }
-
+    const weekId = mealWeekId();
+    const payload = {
+      plan: JSON.parse(JSON.stringify(window.currentMealPlan)),
+      dailyTarget: Number(window.currentMealDailyTarget)||0,
+      deficit: e('deficitSlider').disabled ? 0 : Number(e('deficitSlider').value)||0,
+      updatedAt: new Date()
+    };
+    e('mealSaveStatus').textContent='Saving weekly meals…';
+    const write = mealSaveQueue.catch(()=>{}).then(async()=>{
+      if(auth.currentUser?.uid!==user.uid) throw Error('Account changed before save completed.');
+      await setDoc(doc(db,'athletes',user.uid,'mealPlans',weekId),payload,{merge:true});
+    });
+    mealSaveQueue=write;
     try {
-      const user = auth.currentUser;
-      if (!user) {
-        alert('Must be logged in');
-        return;
-      }
-
-      const weekId = mealWeekId();
-      await setDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId), {
-        plan: window.currentMealPlan,
-        dailyTarget: Number(window.currentMealDailyTarget)||0,
-        deficit: e('deficitSlider').value,
-        updatedAt: new Date()
-      });
-
+      await write;
+      if(auth.currentUser?.uid!==user.uid)return false;
       e('mealSaveStatus').textContent='Weekly meals saved to your account.';
-
-      await queueCartSync();
-    } catch (err) {
-      e('mealSaveStatus').textContent='Save failed: '+err.message;
+    } catch(err) {
+      console.error('Meal plan save failed:',err);
+      e('mealSaveStatus').textContent='Save failed: '+err.message+' — retry Save Weekly Meals.';
+      return false;
     }
+    try { await queueCartSync(); }
+    catch(err){console.error('Cart sync failed:',err);e('mealSaveStatus').textContent='Weekly meals saved. Shopping cart sync failed: '+err.message;}
+    return true;
   }
 
   async function loadMealPlan() {
-    window.currentMealPlan=null;e('plannerCompetitionDate').value=localStorage.getItem(plannerDateKey())||'';
-    e('mealAvoid').value=(userProfile?.mealAvoid||[]).join(', ');
+    const user=auth.currentUser;
+    if(!user)return;
+    window.currentMealPlan=null;
+    e('weeklyMeals').replaceChildren();
+    e('mealPlanContainer').style.display='none';
+    e('noMealPlan').style.display='none';
+    e('mealSaveStatus').textContent='Loading saved weekly meals…';
     try {
-      const user = auth.currentUser;
-      if (!user) return;
-
-      const weekId = mealWeekId();
-      let snap = await getDoc(doc(db, 'athletes', user.uid, 'mealPlans', weekId));
-      if(!snap.exists()) snap=await getDoc(doc(db,'athletes',user.uid,'mealPlans',new Date().toISOString().split('T')[0]));
-
-      if (snap.exists()) {
-        const data = snap.data();
-        window.currentMealPlan = data.plan;
-        window.currentMealDailyTarget = data.dailyTarget;
-        e('deficitSlider').value = e('deficitSlider').disabled ? 0 : (data.deficit || 0);
-        updateCalorieDeficit();
-        updateCalorieDeficit();
-        displayMealPlan(data.plan, data.dailyTarget);
-        await addIngredientsFromMealPlan();
-      } else {
-        e('mealPlanContainer').style.display = 'none';
-        e('noMealPlan').style.display = 'block';
+      e('plannerCompetitionDate').value=localStorage.getItem(plannerDateKey())||'';
+      e('mealAvoid').value=(userProfile?.mealAvoid||[]).join(', ');
+      const weekId=mealWeekId();
+      let snap=await getDoc(doc(db,'athletes',user.uid,'mealPlans',weekId));
+      if(!snap.exists())snap=await getDoc(doc(db,'athletes',user.uid,'mealPlans',new Date().toISOString().split('T')[0]));
+      if(auth.currentUser?.uid!==user.uid)return;
+      if(!snap.exists()){
+        e('noMealPlan').style.display='block';
+        e('mealSaveStatus').textContent='No saved plan for this week.';
+        return;
       }
-    } catch (err) {
-      console.log('No saved meal plan');
-      e('mealPlanContainer').style.display = 'none';
-      e('noMealPlan').style.display = 'block';
+      const data=snap.data();
+      if(!data.plan || typeof data.plan!=='object')throw Error('Saved plan has an invalid format.');
+      window.currentMealPlan=data.plan;
+      window.currentMealDailyTarget=data.dailyTarget;
+      e('deficitSlider').value=e('deficitSlider').disabled?0:(data.deficit||0);
+      updateCalorieDeficit();
+      displayMealPlan(data.plan,data.dailyTarget);
+      e('mealSaveStatus').textContent='Saved weekly meals loaded.';
+    }catch(err){
+      console.error('Meal plan load failed:',err);
+      e('mealSaveStatus').textContent='Unable to load saved meals: '+err.message;
+      return;
     }
+    try{await queueCartSync();}
+    catch(err){console.error('Cart sync failed:',err);e('mealSaveStatus').textContent='Saved weekly meals loaded. Shopping cart sync failed: '+err.message;}
   }
 
   function printMealPlan() {
