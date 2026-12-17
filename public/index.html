@@ -542,7 +542,7 @@
   <div id="groceryPage" hidden>
     <section>
       <h2>🛒 Grocery List</h2>
-      <p style="color: #999;">Ingredients from your meal plans + custom items with meal prep tracking</p>
+      <p style="color: #999;">Shopping quantities for locked meals across the week. Package sizes are estimates; check store labels.</p>
       
       <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 8px; border: 2px solid #b7ff25; margin: 20px 0;">
         <h3 style="margin-top: 0; color: #b7ff25;">Add Custom Item</h3>
@@ -556,7 +556,7 @@
         <div style="background: #222; border-radius: 8px; padding: 20px; border: 1px solid #555;">
           <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">🛒 Weekly Shopping Cart</h3>
           <p style="color: #999; font-size: 12px; margin: 0 0 12px 0; display: flex; justify-content: space-between;">
-            <span>Item • total needed for seven days</span>
+            <span>Item • estimated shopping quantity for locked meals</span>
             <span style="display: flex; gap: 8px; font-size: 10px;"><span title="Bought">✓</span> <span title="Meal Prep">📌</span></span>
           </p>
           <div id="groceryChecklistContainer" style="display: flex; flex-direction: column; gap: 10px;">
@@ -1684,12 +1684,32 @@
     if(/rice|oats|bread|tortilla|pasta|granola|quinoa|flour|toast/.test(n)) return 'Grains and bread';
     return 'Pantry and other';
   }
+  function groceryBuyQuantity(item){
+    if(!item.fromMealPlan)return item.portion||'Quantity not specified';
+    const result=[];
+    for(const part of String(item.portion||'').split(' + ')){
+      const m=part.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);if(!m){result.push(part);continue;}
+      const n=Number(m[1]),u=m[2].trim().toLowerCase(),name=item.name.toLowerCase();
+      const round=(v,step)=>Number((Math.ceil(v/step-1e-9)*step).toFixed(2));
+      const pack=(size,label)=>Math.ceil(n/size)+' '+label+(Math.ceil(n/size)>1?'s':'');
+      if(u==='oz'||u==='g'||u==='kg'||u==='lb'||u==='lbs'){const lb=u==='oz'?n/16:u==='g'?n/453.592:u==='kg'?n*2.20462:n;result.push(round(lb,.25)+' lb');}
+      else if(u==='slice'&&/bread|toast/.test(name))result.push(pack(20,'loaf').replace('loafs','loaves')+' (approx. 20 slices each)');
+      else if((!u||u==='large'||u==='medium'||u==='small')&&/\beggs?\b/.test(name))result.push(pack(12,'dozen'));
+      else if(u==='cup'&&/milk|juice/.test(name))result.push(Math.ceil(n/4)+' qt');
+      else if(u==='cup'&&/yogurt/.test(name))result.push(pack(4,'32-fl-oz tub')+' (approx.)');
+      else if(u==='tbsp'||u==='tsp'){result.push(round(n/(u==='tbsp'?16:48),.25)+' cup total');
+      }else if(!u||/^(medium|large|small|slice|link|can|clove)$/.test(u))result.push(Math.ceil(n)+(u?' '+u:' whole'));
+      else if(u==='cup')result.push(round(n,.25)+' cups total');
+      else result.push(part+' (check package size)');
+    }
+    return result.filter(Boolean).join(' + ')||'Quantity not specified';
+  }
   let weeklyCartPrintItems=[];
   e('printWeeklyCart').onclick=()=>{
     const w=window.open('','','width=700,height=800');
     if(!w){alert('Allow pop-ups to print the cart.');return;}
     const h=w.document.createElement('h1');h.textContent='CutIQ Weekly Shopping Cart';w.document.body.appendChild(h);
-    for(const item of weeklyCartPrintItems){const p=w.document.createElement('p');p.textContent=(item.checked?'☑ ':'☐ ')+groceryCategory(item.name)+' — '+item.name+' '+(item.portion||'');w.document.body.appendChild(p);}
+    for(const item of weeklyCartPrintItems){const p=w.document.createElement('p');p.textContent=(item.checked?'☑ ':'☐ ')+groceryCategory(item.name)+' — '+item.name+' ' + groceryBuyQuantity(item);w.document.body.appendChild(p);}
     w.print();
   };
   async function loadGroceryList() {
@@ -1758,8 +1778,8 @@
           
           // Add portion (always show, even if empty)
           const portionSpan = document.createElement('small');
-          const portionText = item.portion && item.portion.trim() ? item.portion : '(no portion info)';
-          portionSpan.textContent = '📏 ' + portionText;
+          const portionText = groceryBuyQuantity(item);
+          portionSpan.textContent = (item.fromMealPlan?'Buy: ':'Quantity: ') + portionText;
           portionSpan.style.cssText = 'color: ' + (item.portion && item.portion.trim() ? '#aaa' : '#888') + '; font-size: 12px;';
           nameContainer.appendChild(portionSpan);
           
