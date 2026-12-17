@@ -48,7 +48,7 @@
       h1 { font-size: 32px; }
     }
   </style>
-</head>
+<style>.cutiq-dropdown{border:1px solid #41483b;border-radius:10px;padding:12px;margin:10px 0;background:#191c19;min-width:0}.cutiq-dropdown>summary,details.card>summary{cursor:pointer;color:#b7ff25;font-weight:700;padding:10px 4px;overflow-wrap:anywhere}.cutiq-dropdown[open]>summary{border-bottom:1px solid #41483b;margin-bottom:10px}.cutiq-dropdown>summary:focus-visible{outline:2px solid #b7ff25} @media(max-width:600px){.cutiq-dropdown{padding:8px}}</style></head>
 <body>
 
 <!-- AUTH SCREEN -->
@@ -2864,6 +2864,30 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
  }
  }catch(err){status.textContent='USDA search unavailable. Please try again later.';}finally{button.disabled=false;}
 });
+</script>
+
+<script>
+(function(){
+ const by=id=>document.getElementById(id);
+ function group(title,first,last=first){
+   if(!first||!last||first.parentNode!==last.parentNode)return;
+   const nodes=[];let n=first;while(n){nodes.push(n);if(n===last)break;n=n.nextSibling;}if(nodes[nodes.length-1]!==last)return;
+   const d=document.createElement('details');d.className='cutiq-dropdown';const h=document.createElement('summary');h.textContent=title;d.append(h);first.before(d);for(const node of nodes)d.append(node);return d;
+ }
+ function card(id,title){const el=by(id);if(el)group(title,el);}
+ function headingCards(page){const root=by(page);if(!root)return;for(const h of root.querySelectorAll('h3')){const p=h.parentElement;if(p.tagName==='DIV'&&p.firstElementChild===h&&!p.closest('details')&&p.parentElement&&p.parentElement.tagName!=='DETAILS'&&!p.querySelector('h3 ~ div h3')){const title=h.textContent.trim();if(title)group(title,p);}}}
+ const recipe=by('showRecipeLibrary'),library=by('recipeLibrary');group('Browse Recipes',recipe,library);
+ const comp=by('competitionFuelingBtn');group('Competition Nutrition',comp,by('competitionFuelingPanel'));
+ const avoid=by('mealAvoid');if(avoid)group('Food Preferences',avoid.closest('label'),by('mealAvoidStatus'));
+ const target=by('calorieTarget');if(target)group('Generate & Save Weekly Plan',target.parentElement.parentElement,by('printPlanBtn').parentElement);
+ card('mealPlanContainer','Weekly Meals');
+ const pending=by('pendingTeamRequests');if(pending)group('Pending Join Requests',pending.previousElementSibling.previousElementSibling,pending);
+ for(const page of ['profilePage','weightPage','coachPage','groceryPage','settingsPage'])headingCards(page);
+ card('energyCardsContainer','Quick Energy Recipes');
+ const quick=by('quickLogBtn');if(quick){const sec=quick.closest('section');if(sec)group('Daily Weight & Hydration Log',sec);}
+ function collapseCards(root,selector){if(!root)return;const run=()=>{for(const el of root.querySelectorAll(selector)){if(el.parentElement?.classList.contains('cutiq-dropdown'))continue;const h=el.querySelector('h3,h4');if(h)group(h.textContent.trim(),el);}};run();new MutationObserver(run).observe(root,{childList:true});}
+ collapseCards(by('weeklyMeals'),':scope > .card');collapseCards(by('energyCardsContainer'),':scope > .card');
+})();
 </script>
 </body>
 </html>
