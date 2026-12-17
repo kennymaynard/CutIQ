@@ -26,7 +26,7 @@ function sanitizeScouting(value){
  return {offense:cleanScoutText(value?.offense),defense:cleanScoutText(value?.defense),takedowns:cleanScoutText(value?.takedowns),top:cleanScoutText(value?.top),bottom:cleanScoutText(value?.bottom),strengths:cleanScoutText(value?.strengths),weaknesses:cleanScoutText(value?.weaknesses),preparation:cleanScoutText(value?.preparation),drills:cleanScoutText(value?.drills),counters:cleanScoutText(value?.counters),observations};
 }
 
-const VIDEO_MAX=500000000, CHUNK_MAX=8000000, GEMINI='https://generativelanguage.googleapis.com';
+const VIDEO_MAX=500000000, CHUNK_MAX=8388608, GEMINI='https://generativelanguage.googleapis.com';
 const enc=new TextEncoder();
 async function sessionKey(env){return crypto.subtle.importKey('raw',enc.encode(env.GEMINI_API_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);}
 async function seal(value,env){const payload=btoa(JSON.stringify(value));const sig=new Uint8Array(await crypto.subtle.sign('HMAC',await sessionKey(env),enc.encode(payload)));return payload+'.'+btoa(String.fromCharCode(...sig));}
