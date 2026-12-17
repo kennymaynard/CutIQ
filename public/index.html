@@ -2312,7 +2312,8 @@
     add('p',weeklyAdult()&&dailyTarget?'Selected planning estimate: '+dailyTarget+' kcal. Actual recipe totals may differ; this is not an intake limit.':'Estimated meal totals, not daily intake limits. Add food as needed for training and recovery.');
     const actions=add('div','',root,'weekly-actions');const locked=weeklySlots.every(k=>meals[k]?.locked);
     const refresh=()=>{displayMealPlan(plan,dailyTarget);e('mealSaveStatus').textContent='Unsaved changes — save your week. Locked meals update your weekly shopping cart.';queueCartSync().catch(err=>{e('mealSaveStatus').textContent='Cart sync failed: '+err.message;});};
-    button(locked?'Unlock Day':'Lock Day',()=>{for(const k of weeklySlots)if(meals[k])meals[k].locked=!locked;refresh();},actions);
+    function setMealLocks(slots,value){for(const k of slots)if(meals[k])meals[k]={...meals[k],locked:value};window.currentMealPlan=plan;refresh();}
+    button(locked?'Unlock Day':'Lock Day',()=>setMealLocks(weeklySlots,!locked),actions);
     function replace(d,k){if(plan[d][k]?.locked)return;const choices=eligibleMeals(k==='lunch'?'lunches':k+'s').filter(m=>m.name!==plan[d][k]?.name);if(choices.length)plan[d][k]={...choices[Math.floor(Math.random()*choices.length)],locked:false};}
     button('Regenerate Day',()=>{weeklySlots.forEach(k=>replace(day,k));if(weeklyAdult())weeklyFitDay(meals,Number(e('calorieDeficitTarget').textContent.split(' ')[0]));refresh();},actions);
     button('Regenerate Week',()=>{if(confirm('Replace all unlocked meals this week?')){days.forEach(d=>{weeklySlots.forEach(k=>replace(d,k));if(weeklyAdult())weeklyFitDay(plan[d],Number(e('calorieDeficitTarget').textContent.split(' ')[0]));});refresh();}},actions);
@@ -2320,7 +2321,7 @@
     for(const k of weeklySlots){const m=meals[k];if(!m)continue;const card=add('article','',root,'weekly-meal-card');add('small',k.toUpperCase()+(m.locked?' · LOCKED':''),card);add('h3',m.name,card);add('p',[m.cals+' kcal',m.protein+' g protein',m.carbs+' g carbs',m.fat+' g fat'].join(' · '),card);add('small',m.usdaSources?.length&&m.usdaSources.every(x=>x.fdcId)?'USDA-sourced estimate':'Estimated nutrition',card);const bar=add('div','',card,'weekly-actions');
     button('View Recipe',()=>{const dialog=document.createElement('dialog');dialog.className='weekly-recipe-dialog';add('h3',m.name,dialog);for(const [name,qty] of Object.entries(m.portions||{}))add('p',name+': '+qty,dialog);add('p',m.instructions||'Follow package cooking directions and use safe cooking temperatures.',dialog);if(m.minutes)add('p',m.minutes+' minutes',dialog);button('Close',()=>dialog.close(),dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();},bar);
     const swap=button('Regenerate',()=>{replace(day,k);refresh();},bar);swap.disabled=!!m.locked;
-    button(m.locked?'Unlock':'Lock Meal',()=>{meals[k]={...m,locked:!m.locked};refresh();},bar);
+    button(m.locked?'Unlock':'Lock Meal',()=>setMealLocks([k],!m.locked),bar);
     const select=add('select','',card);select.add(new Option('Choose another recipe…',''));const choices=eligibleMeals(k==='lunch'?'lunches':k+'s');choices.forEach((x,i)=>select.add(new Option(x.name,String(i))));select.disabled=!!m.locked;select.onchange=()=>{if(select.value!==''){meals[k]={...choices[Number(select.value)],locked:false};refresh();}};
     }
     e('mealPlanContainer').style.display='block';e('noMealPlan').style.display='none';
