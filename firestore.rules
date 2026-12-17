@@ -47,6 +47,21 @@ service cloud.firestore {
       allow delete: if own(resource.data.athleteId) || own(resource.data.coachId);
     }
 
+    function approved(coach, athlete) { return authed() && exists(/databases/$(database)/documents/teamMemberships/$(coach + '_' + athlete)) && get(/databases/$(database)/documents/teamMemberships/$(coach + '_' + athlete)).data.status == 'approved'; }
+    match /athleteShares/{coach}/members/{athlete} {
+      allow get: if own(athlete) || (own(coach) && approved(coach, athlete));
+      allow create, update: if own(athlete) && approved(coach, athlete) && request.resource.data.keys().hasOnly(['profile','academics','updatedAt']) && request.resource.data.profile is map && request.resource.data.profile.keys().hasOnly(['name','age','height','assessment','minimum','weight','bodyFat','weights','hydration','meals','competition']) && request.resource.data.academics is string && request.resource.data.academics.size() <= 8000 && request.resource.data.updatedAt is timestamp;
+      allow delete: if own(athlete);
+    }
+    match /coaches/{coach}/athleteNotes/{athlete}/entries/{note} {
+      allow read: if own(coach) && approved(coach, athlete);
+      allow create: if own(coach) && approved(coach, athlete) && request.resource.data.keys().hasOnly(['text','category','createdAt']) && request.resource.data.text is string && request.resource.data.text.size() <= 2000 && request.resource.data.category in ['General','Technique','Training','Competition','Development','Academic','Follow-up'] && request.resource.data.createdAt is timestamp;
+      allow delete: if own(coach);
+    }
+    match /coaches/{coach}/accountability/{athlete} {
+      allow read: if own(coach) && approved(coach, athlete);
+      allow create, update: if own(coach) && approved(coach, athlete) && request.resource.data.keys().hasOnly(['clearedThrough','reviewedAt']) && request.resource.data.clearedThrough is string && request.resource.data.clearedThrough.size() <= 10 && request.resource.data.reviewedAt is timestamp;
+    }
     // Athletes - main user profiles
     match /athletes/{uid} {
       allow read, write: if own(uid);
