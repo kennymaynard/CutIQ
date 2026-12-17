@@ -45,8 +45,8 @@ async function videoPart(request,env,uid,route,mime,reply){
   const offset=Number(request.headers.get('X-Upload-Offset')),bytes=await boundedVideo(request,CHUNK_MAX);
   if(!Number.isSafeInteger(offset)||offset<0||offset+bytes.length>v.size)throw Error('Invalid upload offset');
   const final=offset+bytes.length===v.size;
-  const up=await fetch(v.upload,{method:'POST',headers:{'Content-Type':mime,'X-Goog-Upload-Offset':String(offset),'X-Goog-Upload-Command':final?'upload, finalize':'upload'},body:bytes});
-  if(!up.ok){console.warn('Gemini chunk rejected',up.status,offset,bytes.length,final);throw Error('Gemini chunk upload failed (HTTP '+up.status+')');}
+  const up=await fetch(v.upload,{method:'POST',headers:{'Content-Type':'application/octet-stream','Content-Length':String(bytes.byteLength),'X-Goog-Upload-Offset':String(offset),'X-Goog-Upload-Command':final?'upload, finalize':'upload'},body:bytes});
+  if(!up.ok){const detail=await up.text();const safe=detail.replace(/https?:\/\/\S+/g,'[redacted]').replace(/AIza[\w-]+/g,'[redacted]').slice(0,500);console.warn('Gemini chunk rejected',up.status,offset,bytes.length,final,safe);throw Error('Gemini chunk upload failed (HTTP '+up.status+')');}
   if(!final)return {response:reply({offset:offset+bytes.length})};
   const file=(await up.json()).file;if(!/^files\/[a-zA-Z0-9-]+$/.test(file?.name||''))throw Error('Invalid uploaded file');
   return {response:reply({offset:v.size,session:await seal({...v,name:file.name},env)})};
