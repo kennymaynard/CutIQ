@@ -1,0 +1,10 @@
+rules_version = '2';
+service firebase.storage {
+ match /b/{bucket}/o {
+  match /matchVideos/{athlete}/{video} {
+   allow get: if request.auth != null && (request.auth.uid == athlete || (firestore.exists(/databases/(default)/documents/teamMemberships/$(request.auth.uid + '_' + athlete)) && firestore.get(/databases/(default)/documents/teamMemberships/$(request.auth.uid + '_' + athlete)).data.status == 'approved' && firestore.exists(/databases/(default)/documents/videoShares/$(request.auth.uid)/athletes/$(athlete)/videos/$(video))));
+   allow create: if request.auth != null && request.auth.uid == athlete && request.resource.size <= 100 * 1024 * 1024 && request.resource.contentType.matches('video/(mp4|quicktime|webm)');
+   allow delete: if request.auth != null && request.auth.uid == athlete;
+  }
+ }
+}
