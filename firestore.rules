@@ -29,7 +29,7 @@ service cloud.firestore {
     match /teamInvites/{code} {
       allow get: if authed();
       allow list: if false;
-      allow create: if authed() && code.matches('[A-Z0-9]{6,24}') && exists(/databases/$(database)/documents/coaches/$(request.auth.uid)) && request.resource.data.keys().hasOnly(['coachId','teamName']) && request.resource.data.coachId == request.auth.uid && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 100;
+      allow create: if authed() && code.matches('[A-Z0-9]{3,24}') && exists(/databases/$(database)/documents/coaches/$(request.auth.uid)) && request.resource.data.keys().hasOnly(['coachId','teamName']) && request.resource.data.coachId == request.auth.uid && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 100;
       allow update: if own(resource.data.coachId) && request.resource.data.coachId == resource.data.coachId && request.resource.data.keys().hasOnly(['coachId','teamName']) && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 100;
       allow delete: if own(resource.data.coachId);
     }
