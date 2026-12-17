@@ -372,7 +372,7 @@
       
       <h3 style="margin-top: 24px;">Weight Timeline</h3><p>Existing estimated eligibility schedule for reference only. Confirm dates and classes with your official certified descent plan; this is not a weight-loss prescription.</p>
       <div style="font-size: 12px; color: #999; margin-bottom: 10px;">
-        <div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs 
+        <div class="card"><label>Official assessment date<input id="editAssessmentDate" type="date"></label><button type="button" id="saveAssessmentDate">Save Assessment Date</button><p id="assessmentDateStatus" role="status">Use the date on your official assessment record. Changing this date does not change official eligibility.</p></div><div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs 
           <button id="editAssessmentBtn" style="padding: 4px 8px; font-size: 11px; margin-left: 8px; cursor: pointer; background: #b7ff25; border: 1px solid #999; border-radius: 4px;">Edit</button>
           <input id="assessmentWeightInput" type="number" min="80" max="285" step="0.1" style="display: none; width: 80px; padding: 4px;">
         </div>
@@ -1436,6 +1436,7 @@
   }
   
   function generateTimeline() {
+    e('editAssessmentDate').value=userProfile.assessmentDate||'';
     const tbody = e('weightTimeline');
     
     // Start from assessment date, not today
@@ -1884,6 +1885,7 @@
     alert('Weight saved!');
   };
   
+  e('saveAssessmentDate').onclick=async()=>{const u=auth.currentUser,field=e('editAssessmentDate'),status=e('assessmentDateStatus'),date=field.value;if(!u||coachMode||!userProfile)return;const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');if(!date||date>today){status.textContent='Enter a valid assessment date that is not in the future.';return;}if(!confirm('Correct the assessment date to '+date+'? Use your official assessment record.'))return;const btn=e('saveAssessmentDate');btn.disabled=true;try{await updateDoc(doc(db,'athletes',u.uid),{assessmentDate:date});userProfile.assessmentDate=date;generateTimeline();status.textContent='Assessment date saved. Estimated calendar updated; confirm official eligibility separately.';}catch(err){status.textContent='Unable to save assessment date: '+err.message;}finally{btn.disabled=false;}};
   // EDIT ASSESSMENT WEIGHT
   e('editAssessmentBtn').onclick = () => {
     const btn = e('editAssessmentBtn');
