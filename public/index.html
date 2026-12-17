@@ -383,6 +383,24 @@
   <!-- MEAL PLANNER PAGE -->
   <div id="mealsPage" hidden>
     <section>
+      <details class="card" id="nutritionScanner" open>
+        <summary>Nutrition Scanner & Food Log</summary>
+        <p>Look up packaged foods or search ingredients. Nutrition data is informational, may be incomplete, and is not a calorie target or medical advice.</p>
+        <div class="card">
+          <button type="button" id="startBarcodeCamera">Scan barcode with camera</button>
+          <button type="button" id="stopBarcodeCamera" hidden>Stop camera</button>
+          <video id="barcodeCamera" playsinline muted hidden style="width:100%;max-width:480px;border-radius:12px"></video>
+          <p id="barcodeCameraStatus" role="status" aria-live="polite"></p>
+          <label>Enter barcode manually<input id="barcodeInput" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="UPC or EAN barcode"></label>
+          <button type="button" id="lookupBarcode">Look up barcode</button>
+        </div>
+        <form id="foodNameSearchForm"><label>Search food name<input id="foodNameQuery" required minlength="2" maxlength="100" placeholder="e.g. plain yogurt or oats"></label><button type="submit">Search foods</button></form>
+        <p id="scannerStatus" role="status" aria-live="polite"></p>
+        <h3>Recent foods</h3><div id="recentFoods"></div>
+        <h3>Favorites</h3><div id="favoriteFoods"></div>
+        <h3>Nutrition facts</h3><div id="scannerResults"></div>
+        <h3>Food log</h3><div id="foodLogEntries"></div>
+      </details>
       <h2>Weekly Meal Planner</h2><div class="card" style="border-left:4px solid #b7ff25;margin:12px 0"><strong>Nutrition Guide Disclaimer</strong><p>CutIQ is an educational nutrition and meal-planning guide. CutIQ is intended for users age 14 and older; coach accounts are for adults. It is not a prescription, medical treatment plan, or weight-loss tool. Calorie and nutrient estimates are informational and are not individualized dietary recommendations. Athletes under 18 should establish nutrition goals with a parent or guardian and a qualified healthcare professional.</p></div><p>Recipe nutrition values are estimates, not verified prescriptions. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p><div class="card"><button id="showRecipeLibrary">Browse Recipes</button><div id="recipeLibrary" hidden></div><details class="card"><summary>Advanced Meal Planning</summary><button id="manualWeek" type="button">Start Blank Weekly Plan</button><label>Copy from<select id="copyFrom"></select></label><label>Copy to<select id="copyTo"></select></label><button id="copyDay" type="button">Copy Day</button><label>Template name<input id="templateName" maxlength="60"></label><button id="saveTemplate" type="button">Save Weekly Template</button><select id="templateSelect"></select><button id="loadTemplate" type="button">Load Template</button><button id="prepSummary" type="button">Show Meal Prep Summary</button><div id="prepOutput"></div><p id="advancedStatus" role="status"></p></details><details class="card"><summary>USDA Food & Ingredient Search</summary><p>Search USDA FoodData Central for reference nutrition values. Values may be per 100 g or another stated basis; check the source before calculating portions.</p><form id="usdaSearchForm"><label>Food or ingredient<input id="usdaQuery" required minlength="2" maxlength="100" placeholder="e.g. cooked chicken breast"></label><button type="submit">Search USDA</button></form><p id="usdaStatus" role="status"></p><div id="usdaResults"></div><details class="card"><summary>Custom USDA Recipe Builder</summary><label>Recipe name<input id="customRecipeName" maxlength="100"></label><label>Servings<input id="customServings" type="number" min="1" max="100" value="1"></label><label>Preparation minutes<input id="customMinutes" type="number" min="0" max="1440" value="15"></label><label>Instructions<textarea id="customInstructions" maxlength="2000"></textarea></label><div id="customIngredients"></div><button id="saveCustomRecipe" type="button">Save Recipe</button><button id="showCustomRecipes" type="button">My Recipes</button><div id="customRecipes"></div><p id="customStatus" role="status"></p></details></details><button id="competitionFuelingBtn">Competition Nutrition</button><div id="competitionFuelingPanel" hidden></div></div>
       
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
@@ -724,6 +742,7 @@
     try {
       e('signUpBtn').disabled = true;
       const userCred = await createUserWithEmailAndPassword(auth, email, password);
+      if (new URLSearchParams(location.search).has('coachInvite')) await sendEmailVerification(userCred.user);
       
       // Store account type in Firestore
       if (accountType === 'coach') {
@@ -788,6 +807,7 @@
   onAuthStateChanged(auth, async (user) => {
     console.log('AUTH STATE CHANGED:', user ? 'LOGGED IN' : 'LOGGED OUT');
     if (!user) {
+      stopBarcodeCamera();
       coachMode = false;
       coachRole = 'none';
       teamOwnerId = null;
@@ -811,19 +831,20 @@
             const inviteCode = new URLSearchParams(location.search).get('coachInvite');
             if (inviteCode && /^[A-Za-z0-9_-]{20,80}$/.test(inviteCode)) {
               try {
+                if (!user.emailVerified) throw Error('Verify your email, then sign out and reopen the invitation link.');
                 const invitation = await getDoc(doc(db, 'coachInvites', inviteCode));
                 const details = invitation.data();
                 if (invitation.exists() && details.email === user.email && details.expiresAt?.toDate() > new Date()) {
-                  await setDoc(doc(db, 'coachAccess', user.uid), {teamId: details.teamId, role: details.role, email: user.email, inviteCode});
+                  await runTransaction(db,async tx=>{const inviteRef=doc(db,'coachInvites',inviteCode),accessRef=doc(db,'coachAccess',user.uid);const fresh=await tx.get(inviteRef),old=await tx.get(accessRef);if(!fresh.exists()||old.exists())throw Error('Invitation already used or this account already has team access.');const value=fresh.data();tx.set(accessRef,{teamId:value.teamId,role:value.role,email:user.email,inviteCode});tx.delete(inviteRef);});
+                  history.replaceState(null, '', location.pathname);
                 }
-              } catch (inviteError) { console.warn('Invitation could not be accepted for this account.'); }
-              history.replaceState(null, '', location.pathname);
+              } catch (inviteError) { alert('Invitation not accepted: '+inviteError.message); }
             }
             // First check if they're a coach - MUST HAPPEN FIRST
             console.log('Checking coach status...');
             const coachSnap = await getDoc(doc(db, 'coaches', user.uid));
             console.log('Coach check:', coachSnap.exists() ? 'COACH FOUND' : 'No coach document');
-            const accessSnap = coachSnap.exists() ? null : await getDoc(doc(db, 'coachAccess', user.uid));
+            const accessSnap = await getDoc(doc(db, 'coachAccess', user.uid));
             let access = accessSnap?.exists() ? accessSnap.data() : null;
             if (access) {
               const team = await getDoc(doc(db, 'coachingTeams', access.teamId));
@@ -833,8 +854,8 @@
               // User is a coach - show coach dashboard (no onboarding needed)
               console.log('Loading coach dashboard');
               coachMode = true;
-              coachRole = coachSnap.exists() ? 'headCoach' : access.role;
-              teamOwnerId = coachSnap.exists() ? user.uid : access.teamId;
+              coachRole = access ? access.role : 'headCoach';
+              teamOwnerId = access ? access.teamId : user.uid;
               
               // ALWAYS hide onboarding for coaches
               e('onboardingModal').hidden = true;
@@ -880,6 +901,7 @@
                 e('coachPage').hidden=true;
                 userProfile = athleteData;
                 coachMode = false;
+                refreshScannerCollections().catch(err=>e('scannerStatus').textContent=err.message);
                 e('authScreen').hidden = true;
                 e('onboardingModal').hidden = true;
                 e('mainDashboard').hidden = false;
@@ -2870,6 +2892,61 @@
     displayMealPlan(window.currentMealPlan,window.currentMealDailyTarget);
     await saveMealPlan();
   };
+
+  const scannerApi='https://cutiq-food-api.kennymaynard-07.workers.dev';
+  let scannerStream=null,scannerRunning=false,scannerFavorites=new Set();
+  function scannerUser(){if(!auth.currentUser||coachMode)throw Error('Sign in as an athlete to use the food log.');return auth.currentUser.uid;}
+  function scannerId(food){return String(food.id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,100);}
+  function scannerQuantity(input){const grams=Number(input.value);if(!Number.isFinite(grams)||grams<=0||grams>10000)throw Error('Enter a serving quantity between 0 and 10,000 g.');return grams;}
+  function scannerNutrients(food,grams){return Object.fromEntries(['energyKcal','protein','carbs','fat'].map(k=>{const value=food.nutrients?.[k];return [k,typeof value==='number'&&Number.isFinite(value)&&value>=0?Math.round(value*grams/100*10)/10:null];}));}
+  async function scannerFetch(path){const response=await fetch(scannerApi+path,{signal:AbortSignal.timeout(15000)});const data=await response.json();if(!response.ok)throw Error(data.error||'Food lookup unavailable.');return data;}
+  function stopBarcodeCamera(){scannerRunning=false;scannerStream?.getTracks().forEach(track=>track.stop());scannerStream=null;const video=e('barcodeCamera');if(video){video.srcObject=null;video.hidden=true;e('stopBarcodeCamera').hidden=true;e('startBarcodeCamera').hidden=false;}}
+  async function lookupScannerBarcode(code){
+    code=String(code||'').trim();if(!/^\d{8,14}$/.test(code))throw Error('Enter an 8–14 digit UPC/EAN barcode.');
+    e('scannerStatus').textContent='Looking up barcode…';const data=await scannerFetch('/barcode?code='+encodeURIComponent(code));await showScannerFoods([data.food]);e('scannerStatus').textContent='Product from Open Food Facts. Check the package label for accuracy.';
+  }
+  e('lookupBarcode').onclick=()=>lookupScannerBarcode(e('barcodeInput').value).catch(err=>e('scannerStatus').textContent=err.message);
+  e('startBarcodeCamera').onclick=async()=>{
+    const status=e('barcodeCameraStatus');
+    try{
+      scannerUser();if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera access is not available in this browser. Use manual barcode entry.');
+      if(!('BarcodeDetector' in window))throw Error('This browser does not support camera barcode detection. Use manual barcode entry.');
+      const formats=await BarcodeDetector.getSupportedFormats(),supported=['ean_13','ean_8','upc_a','upc_e','itf'].filter(x=>formats.includes(x));if(!supported.length)throw Error('No supported barcode formats are available. Use manual entry.');
+      const detector=new BarcodeDetector({formats:supported});scannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const video=e('barcodeCamera');video.srcObject=scannerStream;video.hidden=false;await video.play();scannerRunning=true;e('startBarcodeCamera').hidden=true;e('stopBarcodeCamera').hidden=false;status.textContent='Point the camera at a product barcode.';
+      const scan=async()=>{if(!scannerRunning)return;try{const results=await detector.detect(video);const raw=results.find(x=>/^\d{8,14}$/.test(x.rawValue))?.rawValue;if(raw){e('barcodeInput').value=raw;stopBarcodeCamera();status.textContent='Barcode detected.';await lookupScannerBarcode(raw);return;}}catch(err){stopBarcodeCamera();status.textContent='Camera scan failed. Use manual barcode entry.';return;}if(scannerRunning)requestAnimationFrame(scan);};requestAnimationFrame(scan);
+    }catch(err){stopBarcodeCamera();status.textContent=err.message;}
+  };
+  e('stopBarcodeCamera').onclick=()=>{stopBarcodeCamera();e('barcodeCameraStatus').textContent='Camera stopped.';};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBarcodeCamera();});
+  e('foodNameSearchForm').onsubmit=async event=>{event.preventDefault();const button=event.currentTarget.querySelector('button');try{scannerUser();const q=e('foodNameQuery').value.trim();if(q.length<2||q.length>100)throw Error('Enter 2–100 characters.');button.disabled=true;e('scannerStatus').textContent='Searching food databases…';const data=await scannerFetch('/foods?q='+encodeURIComponent(q));await showScannerFoods(data.foods||[]);e('scannerStatus').textContent=(data.foods||[]).length+' foods found. '+(data.warnings||[]).join(' ');}catch(err){e('scannerStatus').textContent=err.message;}finally{button.disabled=false;}};
+  async function saveRecentFood(food){const uid=scannerUser(),id=scannerId(food);if(!id)throw Error('Food has no source identifier.');await setDoc(doc(db,'athletes',uid,'recentFoods',id),{food,usedAt:new Date().toISOString()});}
+  async function showScannerFoods(foods){
+    const root=e('scannerResults');root.replaceChildren();if(!foods.length){root.textContent='No foods found. Try another name or enter a barcode.';return;}
+    for(const food of foods){
+      if(!food||!scannerId(food))continue;const card=document.createElement('details');card.className='card';const title=document.createElement('summary');title.textContent=String(food.description||'Food').slice(0,180);card.append(title);
+      const source=document.createElement('p');source.textContent='Source: '+String(food.source||'Unknown')+(food.brand?' · '+food.brand:'')+' · Values per 100 g unless adjusted.';card.append(source);
+      if(/^https:\/\/(world\.openfoodfacts\.org|fdc\.nal\.usda\.gov)\//.test(food.sourceUrl||'')){const a=document.createElement('a');a.href=food.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='View source';card.append(a);}
+      const serving=document.createElement('label');serving.textContent='Serving quantity (grams)';const input=document.createElement('input');input.type='number';input.min='0.1';input.max='10000';input.step='any';input.value=String(food.servingGrams>0?food.servingGrams:100);serving.append(input);card.append(serving);
+      const servingNote=document.createElement('p');servingNote.textContent=food.servingLabel?'Source serving: '+food.servingLabel+(food.servingGrams?'':' (gram equivalent unavailable; defaulting to 100 g).'):'Serving size not provided; defaulting to 100 g.';card.append(servingNote);
+      const facts=document.createElement('p');const renderFacts=()=>{try{const n=scannerNutrients(food,scannerQuantity(input)),display=(v,unit)=>v==null?'Not provided':v+' '+unit;facts.textContent='Energy: '+display(n.energyKcal,'kcal')+' · Protein: '+display(n.protein,'g')+' · Carbohydrates: '+display(n.carbs,'g')+' · Fat: '+display(n.fat,'g');}catch{facts.textContent='Enter a valid serving quantity.';}};input.oninput=renderFacts;renderFacts();card.append(facts);
+      const date=document.createElement('input');date.type='date';date.value=new Date().toLocaleDateString('en-CA');date.setAttribute('aria-label','Food log date');const logSlot=document.createElement('select');logSlot.setAttribute('aria-label','Meal for food log');for(const slot of ['breakfast','lunch','dinner','snack'])logSlot.add(new Option(slot,slot));card.append(date,logSlot);
+      const feedback=document.createElement('p');feedback.setAttribute('role','status');
+      const action=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=async()=>{b.disabled=true;try{const uid=scannerUser(),grams=scannerQuantity(input);await fn(uid,grams);await saveRecentFood(food);await refreshScannerCollections();feedback.textContent='Saved.';}catch(err){feedback.textContent=err.message;}finally{b.disabled=false;}};card.append(b);return b;};
+      action('Log food',async(uid,grams)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date.value))throw Error('Choose a date.');const id=crypto.randomUUID();await setDoc(doc(db,'athletes',uid,'foodLog',id),{id,food,grams,nutrients:scannerNutrients(food,grams),date:date.value,meal:logSlot.value,createdAt:new Date().toISOString()});});
+      action(scannerFavorites.has(scannerId(food))?'Remove favorite':'Add favorite',async uid=>{const ref=doc(db,'athletes',uid,'favoriteFoods',scannerId(food));if(scannerFavorites.has(scannerId(food)))await deleteDoc(ref);else await setDoc(ref,{food,createdAt:new Date().toISOString()});});
+      action('Add to grocery list',async(uid,grams)=>{await window.addUSDAFoodToCutIQ({description:food.description,nutrients:[]},grams,null,null);});
+      const day=document.createElement('select'),slot=document.createElement('select');day.setAttribute('aria-label','Meal plan day');slot.setAttribute('aria-label','Meal plan meal');for(const d of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'])day.add(new Option(d,d));for(const s of ['breakfast','lunch','dinner','snack'])slot.add(new Option(s,s));card.append(day,slot);
+      action('Add to meal planner',async(uid,grams)=>{const n=food.nutrients||{};if(['energyKcal','protein','carbs','fat'].some(k=>typeof n[k]!=='number'||!Number.isFinite(n[k])||n[k]<0))throw Error('Some nutrition data is missing. Add to grocery list or log instead; meal totals cannot be calculated safely.');const nutrients=[['energyKcal',1008,'KCAL'],['protein',1003,'G'],['carbs',1005,'G'],['fat',1004,'G']].map(([key,nutrientId,unitName])=>({nutrientId,unitName,value:n[key]}));await window.addUSDAFoodToCutIQ({description:food.description,nutrients},grams,day.value,slot.value);});
+      card.append(feedback);root.append(card);
+    }
+  }
+  async function refreshScannerCollections(){
+    const uid=scannerUser(),[recent,favorites,logs]=await Promise.all(['recentFoods','favoriteFoods','foodLog'].map(kind=>getDocs(collection(db,'athletes',uid,kind))));if(auth.currentUser?.uid!==uid)return;
+    scannerFavorites=new Set(favorites.docs.map(item=>item.id));
+    const renderList=(root,items,empty)=>{root.replaceChildren();if(!items.length){root.textContent=empty;return;}for(const item of items){const button=document.createElement('button');button.type='button';button.textContent=String(item.food?.description||'Food')+' · '+String(item.food?.source||'Unknown source');button.onclick=()=>showScannerFoods([item.food]);root.append(button);}};
+    renderList(e('recentFoods'),recent.docs.map(x=>x.data()).sort((a,b)=>String(b.usedAt).localeCompare(String(a.usedAt))).slice(0,12),'No recent foods yet.');renderList(e('favoriteFoods'),favorites.docs.map(x=>x.data()).slice(0,50),'No favorite foods yet.');
+    const root=e('foodLogEntries');root.replaceChildren();const entries=logs.docs.sort((a,b)=>String(b.data().date).localeCompare(String(a.data().date))||String(b.data().createdAt).localeCompare(String(a.data().createdAt))).slice(0,30);if(!entries.length)root.textContent='No logged foods yet.';for(const entry of entries){const data=entry.data(),row=document.createElement('div'),text=document.createElement('span'),remove=document.createElement('button');text.textContent=data.date+' · '+data.meal+' · '+data.food.description+' · '+data.grams+' g · '+data.food.source+' ';remove.type='button';remove.textContent='Remove';remove.onclick=async()=>{try{if(auth.currentUser?.uid!==uid)throw Error('Account changed.');await deleteDoc(entry.ref);await refreshScannerCollections();}catch(err){e('scannerStatus').textContent=err.message;}};row.append(text,remove);root.append(row);}
+  }
 
   const advancedDays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   const advancedSlots=['breakfast','lunch','dinner','snack'];

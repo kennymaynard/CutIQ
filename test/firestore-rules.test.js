@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
-const { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, query, where } = require('firebase/firestore');
+const { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, query, where, writeBatch } = require('firebase/firestore');
 
 const projectId = 'demo-cutiq-team-rules';
 let environment;
@@ -27,6 +27,9 @@ before(async () => {
     await setDoc(doc(db, 'teamMemberships/head_athlete2'), { coachId: 'head', athleteId: 'athlete2', status: 'approved', athleteName: 'Athlete 2' });
     await setDoc(doc(db, 'teamMemberships/head_pending'), { coachId: 'head', athleteId: 'pending', status: 'pending', athleteName: 'Pending' });
     await setDoc(doc(db, 'teamMemberships/head_pending2'), { coachId: 'head', athleteId: 'pending2', status: 'pending', athleteName: 'Pending 2' });
+    await setDoc(doc(db, 'athletes/athlete/foodLog/log1'), { food: 'Example' });
+    await setDoc(doc(db, 'athletes/athlete/favoriteFoods/food1'), { food: 'Example' });
+    await setDoc(doc(db, 'athletes/athlete/recentFoods/food1'), { food: 'Example' });
     await setDoc(doc(db, 'coaches/head/events/2026-12-20'), { name: 'Tournament' });
     await setDoc(doc(db, 'coaches/head/practicePlans/plan1'), { id: 'plan1', title: 'Practice', content: 'Drills', updatedAt: '2026-12-16' });
     await setDoc(doc(db, 'coaches/head/matches/match1'), {
@@ -120,9 +123,29 @@ test('unrelated users cannot view or mutate team records', async () => {
   await assertFails(getDoc(doc(db, 'coachingTeams/head')));
 });
 
+test('food logs, favorites and recents are private to the athlete', async () => {
+  const athlete = account('athlete', 'athlete@example.test');
+  const coach = account('head', 'head@example.test');
+  const outsider = account('outsider', 'outsider@example.test');
+  await assertSucceeds(getDoc(doc(athlete, 'coaches/athlete')));
+  for (const [kind, id] of [['foodLog', 'log1'], ['favoriteFoods', 'food1'], ['recentFoods', 'food1']]) {
+    await assertSucceeds(getDoc(doc(athlete, 'athletes', 'athlete', kind, id)));
+    await assertFails(getDoc(doc(coach, 'athletes', 'athlete', kind, id)));
+    await assertFails(getDoc(doc(outsider, 'athletes', 'athlete', kind, id)));
+  }
+  await assertSucceeds(setDoc(doc(athlete, 'athletes/athlete/foodLog/new'), { food: 'Lunch' }));
+  await assertFails(setDoc(doc(outsider, 'athletes/athlete/foodLog/forged'), { food: 'Forged' }));
+});
+
 test('invitation is bound to the exact verified email and cannot grant head coach', async () => {
   const invited = account('new-coach', 'newcoach@example.test');
-  await assertSucceeds(setDoc(doc(invited, 'coachAccess/new-coach'), {
+  const batch = writeBatch(invited);
+  batch.set(doc(invited, 'coachAccess/new-coach'), {
+    teamId: 'head', role: 'assistantCoach', email: 'newcoach@example.test', inviteCode: 'valid-invite-code-123456789'
+  });
+  batch.delete(doc(invited, 'coachInvites/valid-invite-code-123456789'));
+  await assertSucceeds(batch.commit());
+  await assertFails(setDoc(doc(invited, 'coachAccess/new-coach-2'), {
     teamId: 'head', role: 'assistantCoach', email: 'newcoach@example.test', inviteCode: 'valid-invite-code-123456789'
   }));
 

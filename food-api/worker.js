@@ -1,4 +1,20 @@
 const origins=new Set(['https://cutiq-a8494.web.app','https://cutiq-a8494.firebaseapp.com']);
+const foodFields='code,product_name,brands,serving_size,serving_quantity,nutriments';
+const validNumber=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
+const asText=(value,max=180)=>String(value||'').trim().slice(0,max);
+function offFood(product){
+ const n=product.nutriments||{};
+ return {id:'off-'+asText(product.code,32),source:'Open Food Facts',sourceUrl:'https://world.openfoodfacts.org/product/'+encodeURIComponent(product.code||''),description:asText(product.product_name)||'Unnamed product',brand:asText(product.brands,100),servingLabel:asText(product.serving_size,100),servingGrams:validNumber(product.serving_quantity),basis:'per 100 g',nutrients:{energyKcal:validNumber(n['energy-kcal_100g']),protein:validNumber(n.proteins_100g),carbs:validNumber(n.carbohydrates_100g),fat:validNumber(n.fat_100g)}};
+}
+function usdaFood(food){
+ const nutrients=food.foodNutrients||[],find=(id,unit)=>{const nutrient=nutrients.find(n=>Number(n.nutrientId)===id&&String(n.unitName||n.unit||'').toUpperCase()===unit);return validNumber(nutrient?.value??nutrient?.amount);};
+ const servingSize=validNumber(food.servingSize),servingUnit=asText(food.servingSizeUnit,20);
+ return {id:'usda-'+food.fdcId,source:'USDA FoodData Central',sourceUrl:'https://fdc.nal.usda.gov/food-details/'+encodeURIComponent(food.fdcId),description:asText(food.description)||'Unnamed food',brand:asText(food.brandOwner,100),servingLabel:servingSize!=null?servingSize+' '+servingUnit:'',servingGrams:servingUnit.toLowerCase()==='g'?servingSize:null,basis:'per 100 g',nutrients:{energyKcal:find(1008,'KCAL'),protein:find(1003,'G'),carbs:find(1005,'G'),fat:find(1004,'G')}};
+}
+async function fetchOFF(url){
+ const response=await fetch(url,{headers:{'User-Agent':'CutIQ/44 (https://cutiq-a8494.web.app)'},signal:AbortSignal.timeout(10000)});
+ if(!response.ok)throw Error('Open Food Facts unavailable');return response.json();
+}
 export default {async fetch(request,env){
  const url=new URL(request.url),origin=request.headers.get('Origin');
  const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin'};
@@ -30,6 +46,27 @@ export default {async fetch(request,env){
  }
  if(request.method!=='GET')return reply({error:'Method not allowed'},405);
  if(url.pathname==='/health')return reply({service:'cutiq-food-api',configured:Boolean(env.USDA_API_KEY||env.usda_api_api)});
+ if(url.pathname==='/barcode'||url.pathname==='/foods'){
+  try{
+   const limit=await env.FOOD_RATE_LIMIT.limit({key:'food:'+ (request.headers.get('CF-Connecting-IP')||'unknown')});if(!limit.success)return reply({error:'Try again shortly'},429);
+   if(url.pathname==='/barcode'){
+	const code=(url.searchParams.get('code')||'').trim();if(!/^\d{8,14}$/.test(code))return reply({error:'Enter an 8–14 digit UPC/EAN barcode'},400);
+	const data=await fetchOFF('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields='+foodFields);
+	if(data.status!==1||!data.product)return reply({error:'Barcode not found in Open Food Facts'},404);
+	return reply({food:offFood({...data.product,code})});
+   }
+   const q=(url.searchParams.get('q')||'').trim();if(q.length<2||q.length>100)return reply({error:'Enter 2–100 characters'},400);
+   const search=new URL('https://world.openfoodfacts.org/cgi/search.pl');search.searchParams.set('search_terms',q);search.searchParams.set('search_simple','1');search.searchParams.set('action','process');search.searchParams.set('json','1');search.searchParams.set('page_size','12');search.searchParams.set('fields',foodFields);
+   const key=env.USDA_API_KEY||env.usda_api_api;
+   const jobs=[fetchOFF(search)];
+   if(key){const usda=new URL('https://api.nal.usda.gov/fdc/v1/foods/search');usda.searchParams.set('api_key',key);usda.searchParams.set('query',q);usda.searchParams.set('pageSize','12');jobs.push(fetch(usda,{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('USDA unavailable');return r.json();}));}
+   const results=await Promise.allSettled(jobs),foods=[];const warnings=[];
+   if(results[0].status==='fulfilled')foods.push(...(results[0].value.products||[]).filter(p=>p.code).map(offFood));else warnings.push('Open Food Facts unavailable.');
+   if(!key)warnings.push('USDA FoodData Central is not configured.');else if(results[1].status==='fulfilled')foods.push(...(results[1].value.foods||[]).filter(f=>f.fdcId).map(usdaFood));else warnings.push('USDA FoodData Central unavailable.');
+   if(!foods.length&&results.every(r=>r.status==='rejected'))return reply({error:'Food search unavailable',warnings},502);
+   return reply({foods,warnings});
+  }catch{return reply({error:'Food lookup unavailable'},502);}
+ }
  if(url.pathname!=='/search')return reply({error:'Not found'},404);
  const q=(url.searchParams.get('q')||'').trim();
  if(q.length<2||q.length>100)return reply({error:'Enter 2–100 characters'},400);
