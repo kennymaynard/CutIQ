@@ -2979,7 +2979,7 @@
       if(!session)throw Error('Upload session unavailable');
       let offset=0;
       while(offset<file.size){
-        const end=Math.min(offset+  7864320,file.size);
+        const end=Math.min(offset+8388608,file.size);
         status.textContent='Uploading video… '+Math.floor(offset/file.size*100)+'%';
         const result=await send({'X-Upload-Mode':'chunk','X-Upload-Session':session,'X-Upload-Offset':String(offset)},file.slice(offset,end,file.type));
         if(result.offset!==end)throw Error('Upload offset mismatch');
