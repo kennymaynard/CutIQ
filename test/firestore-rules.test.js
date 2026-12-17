@@ -32,6 +32,7 @@ before(async () => {
     await setDoc(doc(db, 'athletes/athlete/recentFoods/food1'), { food: 'Example' });
     await setDoc(doc(db, 'coaches/head/events/2026-12-20'), { name: 'Tournament' });
     await setDoc(doc(db, 'coaches/head/practicePlans/plan1'), { id: 'plan1', title: 'Practice', content: 'Drills', updatedAt: '2026-12-16' });
+    await setDoc(doc(db, 'coaches/head/aiScouting/report1'), { id: 'report1', name: 'Opponent', observations: 'Unverified', strengths: '', plan: '', confirmed: '', updatedAt: '2026-12-16' });
     await setDoc(doc(db, 'coaches/head/matches/match1'), {
       athleteId: 'athlete', date: '2026-12-16', result: 'Win - Decision', opponent: 'Opponent', event: 'Dual', actions: []
     });
@@ -135,6 +136,20 @@ test('food logs, favorites and recents are private to the athlete', async () => 
   }
   await assertSucceeds(setDoc(doc(athlete, 'athletes/athlete/foodLog/new'), { food: 'Lunch' }));
   await assertFails(setDoc(doc(outsider, 'athletes/athlete/foodLog/forged'), { food: 'Forged' }));
+});
+
+test('AI scouting reports are private to head and assistant coaches', async () => {
+  const head = account('head', 'head@example.test');
+  const assistant = account('assistant', 'assistant@example.test');
+  const volunteer = account('volunteer', 'volunteer@example.test');
+  const outsider = account('outsider', 'outsider@example.test');
+  const report = db => doc(db, 'coaches/head/aiScouting/report1');
+  await assertSucceeds(getDoc(report(head)));
+  await assertSucceeds(getDoc(report(assistant)));
+  await assertSucceeds(updateDoc(report(assistant), { observations: 'Reviewed but unverified' }));
+  await assertFails(getDoc(report(volunteer)));
+  await assertFails(updateDoc(report(volunteer), { confirmed: 'Forged' }));
+  await assertFails(getDoc(report(outsider)));
 });
 
 test('invitation is bound to the exact verified email and cannot grant head coach', async () => {

@@ -590,6 +590,25 @@
         <div id="teamStaffList"></div>
         <p id="teamStaffStatus" role="status"></p>
       </details>
+      <details class="card" id="aiScoutingCenter">
+        <summary>AI Opponent Video Scouting</summary>
+        <p>AI-generated observations are unverified interpretations, not confirmed facts. Review the video and validate each point before use. Do not use face identification.</p>
+        <p>Upload only video you are authorized to share, with consent from the wrestlers and, where required, their parents or guardians. The clip is sent to Cloudflare and Google Gemini for analysis; it is not saved by CutIQ. Provider processing and retention policies apply. Avoid sensitive personal information.</p>
+        <label>Opponent or team<input id="aiScoutName" maxlength="100"></label>
+        <label>Describe the opponent's singlet<input id="aiScoutSinglet" maxlength="80" placeholder="e.g. red singlet with white stripe"></label>
+        <label>Video (MP4, MOV, or WebM, max 12 MB)<input type="file" id="aiScoutVideo" accept="video/mp4,video/quicktime,video/webm"></label>
+        <label><input type="checkbox" id="aiScoutConsent"> I have permission and any required parent/guardian consent to upload this clip to the AI service.</label>
+        <button type="button" id="aiScoutAnalyze">Analyze opponent video</button>
+        <p id="aiScoutStatus" role="status" aria-live="polite"></p>
+        <label>AI observations and tendencies (editable; unverified)<textarea id="aiScoutObservations" maxlength="4000" rows="8"></textarea></label>
+        <label>AI strengths and weaknesses (editable; unverified)<textarea id="aiScoutStrengths" maxlength="4000" rows="5"></textarea></label>
+        <label>AI preparation, drills and counters (editable; unverified)<textarea id="aiScoutPlan" maxlength="4000" rows="6"></textarea></label>
+        <label>Coach-confirmed facts (manual only)<textarea id="aiScoutConfirmed" maxlength="4000" rows="4"></textarea></label>
+        <button type="button" id="aiScoutNew">New opponent profile</button>
+        <button type="button" id="aiScoutSave">Save opponent profile</button>
+        <button type="button" id="aiScoutLoad">Load saved opponent profile</button>
+        <button type="button" id="aiScoutPrint">Print scouting report</button>
+      </details>
       <h2>Coach Dashboard</h2>
       <p style="color: #999;">Manage your athletes and their weight loss plans</p>
       
@@ -3044,7 +3063,7 @@
     const plan=e('practicePlan');plan.readOnly=coachRole==='volunteerCoach';
     for(const id of ['practiceBuild','practicePrint'])e(id).disabled=coachRole==='volunteerCoach';
     if(coachRole==='volunteerCoach'){
-      for(const id of ['liveClock','tournamentCenter','matchStatsCenter','scoutCenter'])if(e(id))e(id).hidden=true;
+      for(const id of ['liveClock','tournamentCenter','matchStatsCenter','scoutCenter','aiScoutingCenter'])if(e(id))e(id).hidden=true;
       for(const button of e('coachPage').querySelectorAll('button'))button.hidden=true;
       for(const id of ['refreshCoachTeamsBtn','refreshCoachEvents','printTeamRoster'])e(id).hidden=false;
       e('refreshCoachTeamsBtn').disabled=false;e('refreshCoachEvents').disabled=false;
@@ -3116,6 +3135,27 @@
   async function refreshPracticePlans(){practiceList.replaceChildren();const saved=await getDocs(collection(db,'coaches',teamOwnerId,'practicePlans'));saved.docs.sort((a,b)=>String(b.data().updatedAt||'').localeCompare(String(a.data().updatedAt||''))).forEach(item=>{const row=document.createElement('div'),label=document.createElement('span'),load=document.createElement('button');label.textContent=item.data().title+' ';load.type='button';load.textContent='Load';load.onclick=()=>{e('practicePlan').value=item.data().content;practiceTitle.value=item.data().title;};row.append(label,load);practiceList.append(row);});if(saved.empty)practiceList.textContent='No saved practice plans.';}
   practiceSave.onclick=async()=>{try{if(!['headCoach','assistantCoach'].includes(coachRole))throw Error('This role is read-only.');const title=practiceTitle.value.trim(),content=e('practicePlan').value;if(!title||!content.trim())throw Error('Add a title and practice plan first.');const id=crypto.randomUUID();await setDoc(doc(db,'coaches',teamOwnerId,'practicePlans',id),{id,title,content,updatedAt:new Date().toISOString()});practiceStatus.textContent='Practice plan saved for team access.';await refreshPracticePlans();}catch(err){practiceStatus.textContent=err.message;}};
   practiceLoad.onclick=()=>refreshPracticePlans().catch(err=>practiceStatus.textContent=err.message);
+  let aiScoutId=null;
+  function aiScoutDraft(){return {id:aiScoutId||(aiScoutId=crypto.randomUUID()),name:e('aiScoutName').value.trim(),observations:e('aiScoutObservations').value,strengths:e('aiScoutStrengths').value,plan:e('aiScoutPlan').value,confirmed:e('aiScoutConfirmed').value,updatedAt:new Date().toISOString()};}
+  function clearAiScout(){aiScoutId=null;for(const id of ['aiScoutName','aiScoutSinglet','aiScoutObservations','aiScoutStrengths','aiScoutPlan','aiScoutConfirmed'])e(id).value='';e('aiScoutVideo').value='';e('aiScoutConsent').checked=false;e('aiScoutStatus').textContent='New profile.';}
+  e('aiScoutNew').onclick=()=>{if(confirm('Start a new opponent profile? Unsaved edits will be lost.'))clearAiScout();};
+  e('aiScoutAnalyze').onclick=async()=>{
+    const button=e('aiScoutAnalyze'),status=e('aiScoutStatus');
+    try{
+      if(!['headCoach','assistantCoach'].includes(coachRole)||!auth.currentUser||!teamOwnerId)throw Error('Head or assistant coach sign-in required.');
+      const file=e('aiScoutVideo').files[0],singlet=e('aiScoutSinglet').value.trim();if(!file||!singlet||!e('aiScoutConsent').checked)throw Error('Choose a video, describe the opponent and confirm consent.');if(file.size>12000000)throw Error('Video must be under 12 MB.');if(!['video/mp4','video/quicktime','video/webm'].includes(file.type))throw Error('Use MP4, MOV or WebM.');
+      if((e('aiScoutObservations').value||e('aiScoutStrengths').value||e('aiScoutPlan').value)&&!confirm('Replace the editable AI sections? Confirmed facts will be preserved.'))return;
+      button.disabled=true;status.textContent='Uploading clip for AI review…';const uid=auth.currentUser.uid,team=teamOwnerId,token=await auth.currentUser.getIdToken();const response=await fetch(scannerApi+'/scout',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':file.type,'X-Singlet':singlet.replace(/[^ -~]/g,' '),'X-Video-Consent':'confirmed','X-Team-Id':team},body:file});const data=await response.json();if(!response.ok)throw Error(data.error||'Video analysis unavailable.');if(auth.currentUser?.uid!==uid||teamOwnerId!==team)throw Error('Team or account changed during analysis.');const report=data.report;if(!report||typeof report!=='object')throw Error('The AI response was not a valid report.');
+      const section=(title,value)=>title+': '+(String(value||'').trim()||'Insufficient evidence');const observations=(Array.isArray(report.observations)?report.observations:[]).map(x=>[x.timestamp?'Approx. '+x.timestamp:'Timestamp unavailable',x.category,x.observation,x.uncertainty?'Uncertainty: '+x.uncertainty:''].filter(Boolean).join(' — '));
+      e('aiScoutObservations').value=[section('Offense',report.offense),section('Defense',report.defense),section('Preferred takedowns',report.takedowns),section('Top position',report.top),section('Bottom position',report.bottom),'Timestamped observations (unverified):',...observations].join('\n\n').slice(0,4000);
+      e('aiScoutStrengths').value=[section('Potential strengths',report.strengths),section('Potential weaknesses',report.weaknesses)].join('\n\n').slice(0,4000);
+      e('aiScoutPlan').value=[section('Match preparation',report.preparation),section('Recommended drills',report.drills),section('Suggested counters',report.counters)].join('\n\n').slice(0,4000);
+      status.textContent='AI draft ready. Verify every observation against the video before saving or sharing.';
+    }catch(err){status.textContent=err.message;}finally{button.disabled=false;}
+  };
+  e('aiScoutSave').onclick=async()=>{try{const uid=coachUID();if(!['headCoach','assistantCoach'].includes(coachRole))throw Error('This role cannot save scouting reports.');const report=aiScoutDraft();if(!report.name)throw Error('Enter an opponent or team name.');await setDoc(doc(db,'coaches',uid,'aiScouting',report.id),report);e('aiScoutStatus').textContent='Opponent profile saved. AI sections remain unverified.';}catch(err){e('aiScoutStatus').textContent=err.message;}};
+  e('aiScoutLoad').onclick=async()=>{try{const uid=coachUID(),report=await pickSaved(uid,'aiScouting',x=>x.name+' — '+x.updatedAt);aiScoutId=report.id;for(const [id,key] of [['aiScoutName','name'],['aiScoutObservations','observations'],['aiScoutStrengths','strengths'],['aiScoutPlan','plan'],['aiScoutConfirmed','confirmed']])e(id).value=report[key]||'';e('aiScoutStatus').textContent='Profile loaded. AI sections remain unverified.';}catch(err){e('aiScoutStatus').textContent=err.message;}};
+  e('aiScoutPrint').onclick=()=>{try{coachUID();const report=aiScoutDraft();if(!report.name)throw Error('Enter an opponent or team name.');printText('CutIQ Opponent Scouting — '+report.name,['UNVERIFIED AI OBSERVATIONS — review against source video',report.observations,'UNVERIFIED AI STRENGTHS AND WEAKNESSES',report.strengths,'UNVERIFIED AI PREPARATION / DRILLS / COUNTERS',report.plan,'COACH-CONFIRMED FACTS',report.confirmed||'None recorded'].join('\n\n'));}catch(err){e('aiScoutStatus').textContent=err.message;}};
   e('aiAnalyze').onclick=async()=>{const b=e('aiAnalyze'),status=e('aiStatus');try{if(!coachMode||!auth.currentUser||!e('statAthlete').value)throw Error('Select an approved athlete first');const file=e('aiMatchVideo').files[0],singlet=e('aiSinglet').value.trim();if(!file||!singlet||!e('aiConsent').checked)throw Error('Select video, identify wrestler and confirm permission');if(file.size>12000000)throw Error('Compress video to under 12 MB');if(statActions.length&&!confirm('Replace current match actions with AI analysis?'))return;b.disabled=true;status.textContent='Analyzing video…';const uid=auth.currentUser.uid,athlete=e('statAthlete').value;const token=await auth.currentUser.getIdToken();const response=await fetch('https://cutiq-food-api.kennymaynard-07.workers.dev/analyze',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':file.type,'X-Singlet':singlet.replace(/[^ -~]/g,' ')},body:file});const data=await response.json();if(!response.ok)throw Error(data.error||'Analysis failed');if(auth.currentUser?.uid!==uid||e('statAthlete').value!==athlete)throw Error('Athlete changed during analysis');if(!Array.isArray(data.actions))throw Error('AI returned no valid action list');statEditId=null;statActions=data.actions.slice(0,500).flatMap(x=>{const t=statTypes.find(t=>t[0]===x.type);if(!t)return [];return [{type:t[0],for:t[1],against:t[2],period:['1','2','3','OT'].includes(String(x.period))?String(x.period):'1',time:String(x.time||'').slice(0,20),technique:String(x.technique||'Unspecified').slice(0,80)}];});if([...e('statResult').options].some(o=>o.value===data.result))e('statResult').value=data.result;else e('statResult').value='';e('aiObservations').textContent=String(data.observations||'').slice(0,4000);e('aiReview').open=true;statRender();status.textContent='Review AI actions and official result, then approve and save.';}catch(err){status.textContent=err.message;}finally{b.disabled=false;}};
 </script>
 <script>

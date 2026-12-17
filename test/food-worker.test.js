@@ -70,3 +70,62 @@ test('rate limits and untrusted origins are enforced', async () => {
   const untrusted = new Request('https://worker.example/foods?q=oats', { headers: { Origin: 'https://evil.example' } });
   assert.equal((await app.fetch(untrusted, env)).status, 403);
 });
+
+const scoutRequest = (overrides = {}) => new Request('https://worker.example/scout', {
+  method: 'POST',
+  headers: { Origin: 'https://cutiq-a8494.web.app', Authorization: 'Bearer test-token', 'Content-Type': 'video/mp4', 'X-Singlet': 'red', 'X-Video-Consent': 'confirmed', 'X-Team-Id': 'head', ...(overrides.headers || {}) },
+  body: overrides.body || new Uint8Array([0, 0, 0, 1])
+});
+
+test('scouting sends consented video to Gemini and returns bounded unverified observations', async () => {
+  let prompt;
+  global.fetch = async (url, options) => {
+    url = String(url);
+    if (url.includes('identitytoolkit')) return Response.json({ users: [{ localId: 'head' }] });
+    if (url.includes('/documents/coaches/')) return Response.json({ fields: {} });
+    if (url.includes('generativelanguage')) {
+      assert.equal(options.headers['x-goog-api-key'], 'gemini-server-secret');
+      prompt = JSON.parse(options.body).contents[0].parts[0].text;
+      return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ offense: 'Possible single leg', observations: [{ timestamp: '0:12', category: 'neutral', observation: 'Possible entry', uncertainty: 'View obscured' }] }) }] } }] });
+    }
+    throw Error('Unexpected request');
+  };
+  const response = await (await worker()).fetch(scoutRequest(), { ...env, GEMINI_API_KEY: 'gemini-server-secret', FIREBASE_WEB_API_KEY: 'firebase-web-key' });
+  assert.equal(response.status, 200);
+  const text = await response.text();
+  assert.ok(!text.includes('gemini-server-secret'));
+  const data = JSON.parse(text);
+  assert.match(data.disclaimer, /Unverified/);
+  assert.equal(data.report.observations[0].timestamp, '0:12');
+  assert.match(prompt, /unverified AI interpretation/i);
+});
+
+test('scouting rejects unconsented, oversized, and unauthorized video', async () => {
+  let geminiCalled = false;
+  global.fetch = async url => {
+    url = String(url);
+    if (url.includes('identitytoolkit')) return Response.json({ users: [{ localId: 'head' }] });
+    if (url.includes('/documents/coaches/')) return Response.json({ fields: {} });
+    if (url.includes('generativelanguage')) { geminiCalled = true; return Response.json({}); }
+    throw Error('Unexpected request');
+  };
+  const app = await worker(), cfg = { ...env, GEMINI_API_KEY: 'secret' };
+  assert.equal((await app.fetch(scoutRequest({ headers: { 'X-Video-Consent': '' } }), cfg)).status, 400);
+  assert.equal((await app.fetch(scoutRequest({ headers: { 'Content-Length': '12000001' } }), cfg)).status, 413);
+  assert.equal((await app.fetch(scoutRequest({ headers: { 'Content-Type': 'application/pdf' } }), cfg)).status, 400);
+  assert.equal(geminiCalled, false);
+  global.fetch = async url => String(url).includes('identitytoolkit') ? Response.json({ users: [{ localId: 'volunteer' }] }) : Response.json({ fields: { role: { stringValue: 'volunteerCoach' }, teamId: { stringValue: 'head' } } });
+  assert.equal((await app.fetch(scoutRequest(), cfg)).status, 403);
+});
+
+test('assistant scouting requires current team access and active team', async () => {
+  global.fetch = async url => {
+    url = String(url);
+    if (url.includes('identitytoolkit')) return Response.json({ users: [{ localId: 'assistant' }] });
+    if (url.includes('/documents/coachAccess/')) return Response.json({ fields: { role: { stringValue: 'assistantCoach' }, teamId: { stringValue: 'head' } } });
+    if (url.includes('/documents/coachingTeams/')) return Response.json({ fields: { active: { booleanValue: false } } });
+    throw Error('Gemini must not be called for inactive teams');
+  };
+  const response = await (await worker()).fetch(scoutRequest(), { ...env, GEMINI_API_KEY: 'secret' });
+  assert.equal(response.status, 403);
+});
