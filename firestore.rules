@@ -50,7 +50,7 @@ service cloud.firestore {
     function approved(coach, athlete) { return authed() && exists(/databases/$(database)/documents/teamMemberships/$(coach + '_' + athlete)) && get(/databases/$(database)/documents/teamMemberships/$(coach + '_' + athlete)).data.status == 'approved'; }
     match /athleteShares/{coach}/members/{athlete} {
       allow get: if own(athlete) || (own(coach) && approved(coach, athlete));
-      allow create, update: if own(athlete) && approved(coach, athlete) && request.resource.data.keys().hasOnly(['profile','academics','updatedAt']) && request.resource.data.profile is map && request.resource.data.profile.keys().hasOnly(['name','age','height','assessment','minimum','weight','bodyFat','weights','hydration','meals','competition']) && request.resource.data.academics is string && request.resource.data.academics.size() <= 8000 && request.resource.data.updatedAt is timestamp;
+      allow create, update: if own(athlete) && approved(coach, athlete) && request.resource.data.keys().hasOnly(['profile','academics','updatedAt']) && request.resource.data.profile is map && request.resource.data.profile.keys().hasOnly(['name','age','height','assessmentDate','assessment','minimum','weight','bodyFat','weights','hydration','meals','competition']) && request.resource.data.academics is string && request.resource.data.academics.size() <= 8000 && request.resource.data.updatedAt is timestamp;
       allow delete: if own(athlete);
     }
     match /coaches/{coach}/athleteNotes/{athlete}/entries/{note} {
