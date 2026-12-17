@@ -787,6 +787,10 @@
               
               // Set coach name
               e('dashboardName').textContent = 'Coach';
+              const quickSection=e('quickLogBtn').closest('section');
+              (quickSection.closest('details.cutiq-dropdown')||quickSection).hidden=true;
+              for(const page of ['profile','weight','meals','energy','grocery','settings','coach']) e(page+'Page').hidden=page!=='coach';
+              document.querySelectorAll('.nav button').forEach(btn=>btn.dataset.active=String(btn.dataset.page==='coach'));
               loadCoachAthletes();
               return;  // Exit early - coach is set up, don't check for athlete
             }
@@ -803,6 +807,9 @@
               if (athleteData.completedOnboarding) {
                 // Profile exists and completed - load dashboard
                 console.log('Loading athlete dashboard');
+                const quickSection=e('quickLogBtn').closest('section');
+                (quickSection.closest('details.cutiq-dropdown')||quickSection).hidden=false;
+                e('coachPage').hidden=true;
                 userProfile = athleteData;
                 coachMode = false;
                 e('authScreen').hidden = true;
