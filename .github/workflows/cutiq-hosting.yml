@@ -1,4 +1,4 @@
-name: CutIQ Hosting
+name: CutIQ Cloud Deployment
 on:
   push:
     branches: [recovery-latest-cutiq]
@@ -6,12 +6,14 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: cutiq-hosting
+  group: cutiq-production
   cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CUTIQ_A8494 }}
     steps:
       - uses: actions/checkout@v4
@@ -22,12 +24,21 @@ jobs:
         run: |
           python -c 'import re,pathlib; s=pathlib.Path("public/index.html").read_text(); scripts=re.findall(r"<script[^>]*>(.*?)</script>",s,re.S); assert scripts; pathlib.Path("/tmp/cutiq.mjs").write_text("\n".join(scripts))'
           node --check /tmp/cutiq.mjs
+      - name: Check backend JavaScript
+        run: node --input-type=module --check < food-api/worker.js
       - name: Check deployment credentials
         run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository Actions secrets."
+            exit 1
+          fi
           if [ -z "$FIREBASE_CREDENTIALS" ]; then
             echo "::error::Configure FIREBASE_SERVICE_ACCOUNT_CUTIQ_A8494 in repository Actions secrets."
             exit 1
           fi
+      - name: Deploy Cloudflare Worker
+        working-directory: food-api
+        run: npx --yes wrangler@4.176.0 deploy
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CUTIQ_A8494 }}
