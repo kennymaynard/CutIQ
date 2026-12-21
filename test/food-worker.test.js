@@ -129,3 +129,34 @@ test('assistant scouting requires current team access and active team', async ()
   const response = await (await worker()).fetch(scoutRequest(), { ...env, GEMINI_API_KEY: 'secret' });
   assert.equal(response.status, 403);
 });
+
+test('resumable uploads enforce the 500 MB limit, chunk boundaries and cleanup',async()=>{
+  let deleted=false,uploaded=0;
+  global.fetch=async(url,options)=>{
+    url=String(url);
+    if(url.includes('identitytoolkit'))return Response.json({users:[{localId:'head'}]});
+    if(url.includes('/documents/coaches/'))return Response.json({fields:{}});
+    if(url.includes('/upload/v1beta/files'))return new Response(null,{headers:{'X-Goog-Upload-URL':'https://generativelanguage.googleapis.com/transfer'}});
+    if(url.endsWith('/transfer')){
+      uploaded+=options.body.length;
+      return Response.json({file:{name:'files/tmp1'}});
+    }
+    if(url.endsWith('/files/tmp1')&&options.method==='DELETE'){deleted=true;return new Response(null);}
+    throw Error('Unexpected call');
+  };
+  const app=await worker(),cfg={...env,GEMINI_API_KEY:'test'};
+  const send=(mode,headers,body)=>app.fetch(scoutRequest({headers:{'X-Upload-Mode':mode,...headers},body}),cfg);
+  assert.equal((await send('start',{'X-Video-Size':'500000001'})).status,413);
+  assert.equal((await send('start',{'X-Video-Size':'500000000'})).status,200);
+  const start=await send('start',{'X-Video-Size':'8388612'});
+  const session=(await start.json()).session;
+  const headers={'X-Upload-Session':session,'X-Upload-Offset':'0'};
+  assert.equal((await send('chunk',headers,new Uint8Array(1024))).status,400);
+  const chunk=await send('chunk',headers,new Uint8Array(8388608));
+  assert.equal((await chunk.json()).offset,8388608);
+  const last=await send('chunk',{...headers,'X-Upload-Offset':'8388608'},new Uint8Array(4));
+  const final=(await last.json()).session;
+  assert.equal(uploaded,8388612);
+  assert.equal((await send('cleanup',{'X-Upload-Session':final})).status,200);
+  assert.ok(deleted);
+});

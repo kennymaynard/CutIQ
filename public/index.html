@@ -224,7 +224,7 @@
     <button data-page="settings" data-active="false">Settings</button>
   </div>
 
-  <div id="homePage" hidden><section class="ui-overview"><small>CUTIQ / ATHLETE CENTER</small><h2>Today at a glance</h2><div class="ui-grid"><button type="button" data-go="weight"><small>Current weight</small><strong id="homeWeight">—</strong></button><button type="button" data-go="weight"><small>Descent plan minimum estimate</small><strong id="homeMinimum">—</strong></button><button type="button" data-go="meals"><small>Upcoming competition</small><strong id="homeCompetition">Not set</strong></button><button type="button" data-go="meals"><small>Weekly meals locked</small><strong id="homeMeals">—</strong></button><button type="button" data-go="grocery"><small>Shopping progress</small><strong id="homeCart">Open cart</strong></button><button type="button" data-go="profile"><small>Team & profile</small><strong>View details</strong></button></div><h3>Today's meals</h3><div id="homeTodayMeals"></div></section></div>
+  <div id="homePage" hidden><section class="ui-overview"><small>CUTIQ / ATHLETE CENTER</small><h2>Today at a glance</h2><div class="ui-grid"><button type="button" data-go="weight"><small>Current weight</small><strong id="homeWeight">—</strong></button><button type="button" data-go="weight"><small>Descent plan minimum</small><strong id="homeMinimum">—</strong></button><button type="button" data-go="meals"><small>Upcoming competition</small><strong id="homeCompetition">Not set</strong></button><button type="button" data-go="meals"><small>Weekly meals locked</small><strong id="homeMeals">—</strong></button><button type="button" data-go="grocery"><small>Shopping progress</small><strong id="homeCart">Open cart</strong></button><button type="button" data-go="profile"><small>Team & profile</small><strong>View details</strong></button></div><h3>Today's meals</h3><div id="homeTodayMeals"></div></section></div>
   <!-- DAILY LOG -->
   <section>
     <h2>Today's Quick Log</h2>
@@ -315,7 +315,7 @@
         <h3 style="margin-top: 0; color: #b7ff25;">👥 Join a Coach's Team</h3>
         <p style="color: #999; font-size: 14px; margin-bottom: 12px;">If your coach gave you a join code, enter it here to connect with them.</p>
         <div style="display:grid;gap:8px;min-width:0"><label>Team join code<input id="joinCoachCode" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter team code" style="width:100%;min-width:0;text-transform:uppercase"></label><button id="joinCoachBtn" type="button" style="width:100%">Request to Join</button></div>
-        <button id="refreshTeamsBtn">Refresh my teams</button><div id="myTeamList"></div><details class="card"><summary>Match Video Library</summary><p>Private by default. Upload only footage you have permission to record and share, including appropriate permission for minors. Maximum 100 MB per video.</p><label>Event<input id="videoEvent" maxlength="100"></label><label>Opponent<input id="videoOpponent" maxlength="100"></label><label>Match date<input id="videoDate" type="date"></label><label>Result<input id="videoResult" maxlength="50"></label><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm"><label><input id="videoConsent" type="checkbox"> I have permission to upload this footage.</label><button type="button" id="videoUpload">Upload private video</button><button type="button" id="videoRefresh">Refresh library</button><p id="videoStatus" role="status"></p><div id="videoLibrary"></div></details><details class="card"><summary>Private academic records</summary><p>Self-reported grades and school-reported GPA. Records stay private unless you explicitly share a summary with your coach.</p><label>Grading period<input id="academicPeriod" maxlength="60" placeholder="2026–27 Fall"></label><label>Subject<input id="academicSubject" maxlength="80"></label><label>Grade<input id="academicGrade" maxlength="20" placeholder="A or 92%"></label><label>School-reported GPA (optional)<input id="academicGpa" type="number" min="0" max="6" step="0.01"></label><button type="button" id="academicSave">Save subject / period GPA</button><button type="button" id="academicRefresh">Refresh records</button><p id="academicStatus" role="status"></p><div id="academicRecords"></div></details><details class="card"><summary>Read-only coach sharing & academics</summary><p>Share only information you and your parent or school are authorized to share. Coaches cannot edit these records. Snapshots are updated only when you share again.</p><label><input type="checkbox" id="shareHealth"> Include weight, assessment, hydration and meal records</label><label>Academic grades and grading period (optional; self-reported)<textarea id="shareAcademics" maxlength="8000" placeholder="Fall term — English 85%, Mathematics 90%, GPA 3.5"></textarea></label></details><p id="joinCoachMessage" style="margin-top: 8px; min-height: 20px; font-size: 12px;"></p>
+        <button id="refreshTeamsBtn">Refresh my teams</button><div id="myTeamList"></div><details class="card"><summary>Match Video Library</summary><p>Private by default. Upload only footage you have permission to record and share, including appropriate permission for minors. Maximum 500 MB per video.</p><label>Event<input id="videoEvent" maxlength="100"></label><label>Opponent<input id="videoOpponent" maxlength="100"></label><label>Match date<input id="videoDate" type="date"></label><label>Result<input id="videoResult" maxlength="50"></label><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm"><label><input id="videoConsent" type="checkbox"> I have permission to upload this footage.</label><button type="button" id="videoUpload">Upload private video</button><button type="button" id="videoRefresh">Refresh library</button><p id="videoStatus" role="status"></p><div id="videoLibrary"></div></details><details class="card"><summary>Private academic records</summary><p>Self-reported grades and school-reported GPA. Records stay private unless you explicitly share a summary with your coach.</p><label>Grading period<input id="academicPeriod" maxlength="60" placeholder="2026–27 Fall"></label><label>Subject<input id="academicSubject" maxlength="80"></label><label>Grade<input id="academicGrade" maxlength="20" placeholder="A or 92%"></label><label>School-reported GPA (optional)<input id="academicGpa" type="number" min="0" max="6" step="0.01"></label><button type="button" id="academicSave">Save subject / period GPA</button><button type="button" id="academicRefresh">Refresh records</button><p id="academicStatus" role="status"></p><div id="academicRecords"></div></details><details class="card"><summary>Read-only coach sharing & academics</summary><p>Share only information you and your parent or school are authorized to share. Coaches cannot edit these records. Snapshots are updated only when you share again.</p><label><input type="checkbox" id="shareHealth"> Include weight, assessment, hydration and meal records</label><label>Academic grades and grading period (optional; self-reported)<textarea id="shareAcademics" maxlength="8000" placeholder="Fall term — English 85%, Mathematics 90%, GPA 3.5"></textarea></label></details><p id="joinCoachMessage" style="margin-top: 8px; min-height: 20px; font-size: 12px;"></p>
       </div><details class="card"><summary>Competition certification sharing</summary><p>Share only your competition class, official certified minimum and eligibility date with approved coaches. No private nutrition or health logs are shared.</p><label>Competition class<input id="shareClass" maxlength="30"></label><label>Official certified minimum (lb)<input id="shareMinimum" type="number" min="1" max="500" step="0.1"></label><label>Official eligibility date<input id="shareEligible" type="date"></label></details>
 
       <div style="margin-top: 24px; padding: 16px; background: rgba(183,255,37,0.1); border-radius: 8px; border: 2px solid #b7ff25;">
@@ -340,7 +340,7 @@
           <p id="currentBFPDisplay" class="card-value">-</p>
         </div>
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Goal Weight</p>
+          <p style="margin: 0; font-size: 12px;" id="minimumLabel">Minimum estimate</p>
           <p id="goalWeightDisplay" class="card-value">-</p>
         </div>
         <div class="card">
@@ -348,11 +348,11 @@
           <p id="lossRateDisplay" class="card-value">-</p>
         </div>
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Current Class</p>
+          <p style="margin: 0; font-size: 12px;">Current class estimate</p>
           <p id="currentClassDisplay" class="card-value">-</p>
         </div>
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Target Date</p>
+          <p style="margin: 0; font-size: 12px;">Estimated minimum date</p>
           <p id="targetDateDisplay" class="card-value">-</p>
         </div>
       </div>
@@ -393,14 +393,17 @@
       <label style="display: block; margin: 16px 0;">Water Intake (oz)<input id="logWaterInput" type="number" min="0" step="0.5"></label>
       <button id="logWaterBtn">Save Water</button>
 
-      <details class="card" open><summary>Official competition weigh-ins</summary><p>Record competition results separately from daily logs. Higher competition weigh-ins automatically invalidate affected calendar estimates. Enter the revised eligibility date from your association's certified plan; CutIQ will not invent a replacement certified schedule.</p><div id="competitionWeighIns"></div></details><h3 style="margin-top: 24px;">Estimated eligibility calendar</h3><p id="competitionReviewStatus" role="status"></p><p>Existing estimated eligibility schedule for reference only. Confirm dates and classes with your official certified descent plan; this is not a weight-loss prescription.</p>
+      <details class="card" open><summary>Official competition weigh-ins</summary><p>Record competition results separately from daily logs. Higher weigh-ins restart the estimate and flag affected dates for certified review. Enter the revised eligibility date from your association's certified plan; CutIQ will not invent a replacement certified schedule.</p><div id="competitionWeighIns"></div></details><h3 style="margin-top: 24px;">Estimated eligibility calendar</h3><p id="competitionReviewStatus" role="status"></p><p>Existing estimated eligibility schedule for reference only. Confirm dates and classes with your official certified descent plan; this is not a weight-loss prescription.</p>
       <div style="font-size: 12px; color: #999; margin-bottom: 10px;">
-        <details class="card"><summary>Assessment settings</summary><label>Official assessment date<input id="editAssessmentDate" type="date"></label><button type="button" id="saveAssessmentDate">Save Assessment Date</button><p id="assessmentDateStatus" role="status">Use the date on your official assessment record. Changing this date does not change official eligibility.</p></details><div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs
+        <details class="card"><summary>Assessment settings</summary><label>Official assessment date<input id="editAssessmentDate" type="date"></label><button type="button" id="saveAssessmentDate">Save Assessment Date</button><label>Certified minimum (lb, from official record only)<input type="number" min="1" max="500" step="any" id="editMinimum"></label>
+<label>Competition division<select id="classDivision"><option>Girls</option><option>Boys</option></select></label>
+<label>Weight classes for estimates<select id="classSchedule"><option value="">Select schedule</option><option>12</option><option>13</option><option>14</option></select></label>
+<button type="button" id="savePlanSettings">Save minimum and classes</button><p>Leave the minimum blank for a body composition estimate. Confirm the class schedule with your association. A verified association schedule takes precedence.</p><p id="assessmentDateStatus" role="status">Use the date on your official assessment record. Changing this date does not change official eligibility.</p></details><div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs
           <button id="editAssessmentBtn" style="padding: 4px 8px; font-size: 11px; margin-left: 8px; cursor: pointer; background: #b7ff25; border: 1px solid #999; border-radius: 4px;">Edit</button>
           <input id="assessmentWeightInput" type="number" min="80" max="285" step="0.1" style="display: none; width: 80px; padding: 4px;">
         </div>
         <div>Weight Loss per Week: <span id="lossPercentDisplay">1.5</span>% (<span id="lossPerWeekDisplay">0</span> lbs)</div>
-        <div>Target Date: <span id="targetWeightDateDisplay">-</span></div>
+        <div>Estimated minimum date: <span id="targetWeightDateDisplay">-</span></div>
       </div>
       <div style="overflow-x: auto;">
         <table>
@@ -660,7 +663,7 @@
         <div style="display:grid;gap:8px;min-width:0"><label>Team name<input id="coachTeamName" maxlength="100" placeholder="Enter team name"></label><label>Team join code<input id="coachJoinCode" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Choose a team code" style="width:100%;min-width:0;color:#b7ff25;font-size:20px;letter-spacing:1px;text-transform:uppercase"></label><small>Use 3–24 letters or numbers, without spaces.</small><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button id="coachRegenerateCodeBtn" type="button">Save Code</button><button id="coachCopyCodeBtn" type="button">Copy Code</button></div></div>
       </div>
 
-      <h3>Pending join requests</h3><button id="refreshCoachTeamsBtn">Refresh requests and roster</button><div id="pendingTeamRequests"></div><div class="card"><h3>Team tools</h3><details class="card"><summary>Season archive</summary><p>Save a dated roster snapshot for your records. Archiving does not remove athletes or reset eligibility.</p><label>Season name<input id="archiveSeasonName" maxlength="60" placeholder="2026–27"></label><button type="button" id="archiveSeasonSave">Archive current roster</button><button type="button" id="archiveSeasonRefresh">View archives</button><p id="archiveSeasonStatus" role="status"></p><div id="archiveSeasonList"></div></details><label>Event / practice date<input id="teamEventDate" type="date"></label><button id="printTeamRoster">Print roster / attendance sheet</button><label>Team announcement<textarea id="teamAnnouncement" maxlength="1000"></textarea></label><button id="saveTeamAnnouncement">Publish announcement</button><details class="card"><summary>Competition Schedule & Attendance</summary><label>Event name<input id="coachEventName" maxlength="100"></label><button id="saveCoachEvent" type="button">Save Event</button><button id="refreshCoachEvents" type="button">Refresh Schedule</button><div id="coachEvents"></div><button id="showAttendance" type="button">Load Attendance for Selected Date</button><div id="coachAttendance"></div><p id="coachToolsStatus" role="status"></p></details></div><details class="card" id="liveClock"><summary>Live Match Clock</summary><label>Period<select id="clockPeriod"><option>1</option><option>2</option><option>3</option><option>OT</option><option>Injury time</option></select></label><label>Duration in seconds<input id="clockDuration" type="number" min="1" max="600" value="120"></label><h2 id="clockDisplay" aria-live="off">2:00</h2><button type="button" id="clockStart">Start</button><button type="button" id="clockPause">Pause</button><button type="button" id="clockReset">Reset</button><button type="button" id="clockSpectator">Open spectator display</button><p>Unofficial clock; confirm timing with the referee.</p></details><details class="card" id="tournamentCenter"><summary>Tournament Manager</summary><label>Tournament<input id="tourName" maxlength="100"></label><label>Date<input id="tourDate" type="date"></label><button type="button" id="tourRoster">Load approved roster</button><div id="tourRows"></div><button type="button" id="tourSave">Save tournament</button><button type="button" id="tourLoad">Load saved tournament</button><button type="button" id="tourPrint">Print roster</button><p id="tourStatus"></p></details><details class="card" id="practiceCenter"><summary>Statistics-Based Practice Builder</summary><label>Practice minutes<input id="practiceMinutes" type="number" min="30" max="180" value="120"></label><button type="button" id="practiceBuild">Build practice from team statistics</button><textarea id="practicePlan" rows="12"></textarea><button type="button" id="practicePrint">Print practice</button><p id="practiceStatus"></p></details><details class="card" id="recruitCenter"><summary>Recruiting Center</summary><label>Athlete<select id="recruitAthlete"></select></label><button type="button" id="recruitRoster">Refresh roster</button><label>Graduation year<input id="recruitYear" type="number" min="2026" max="2040"></label><label>Accomplishments<textarea id="recruitAwards" maxlength="2000"></textarea></label><label>Highlight link (optional)<input id="recruitVideo" type="url" maxlength="500"></label><button type="button" id="recruitSave">Save private profile</button><button type="button" id="recruitLoad">Load profile</button><button type="button" id="recruitPrint">Print recruiting profile</button><p id="recruitStatus"></p></details><details class="card" id="lineupCenter"><summary>Lineup Builder</summary><label>Competition date<input id="lineupDate" type="date"></label><button type="button" id="lineupBuild">Build from dual weight classes</button><div id="lineupRows"></div><button type="button" id="lineupCheck">Review eligibility</button><button type="button" id="lineupPrint">Print lineup</button><p id="lineupStatus"></p></details><details class="card" id="scoutCenter"><summary>Opponent Scouting</summary><label>Opponent / team<input id="scoutName" maxlength="100"></label><label>Observed tendencies<textarea id="scoutNotes" maxlength="4000"></textarea></label><label>Strengths and openings<textarea id="scoutStrengths" maxlength="4000"></textarea></label><label>Match preparation<textarea id="scoutPlan" maxlength="4000"></textarea></label><button type="button" id="scoutSave">Save scouting report</button><button type="button" id="scoutLoad">Load report</button><button type="button" id="scoutPrint">Print report</button><p id="scoutStatus"></p></details><details class="card" id="dualScorecard"><summary>Dual Meet Scorecard</summary><label>Division<select id="dualDivision"><option>Girls</option><option>Boys</option></select></label><label>Weight classes<select id="dualCount"><option>12</option><option>13</option><option>14</option></select></label><label>Your team<input id="dualHome"></label><label>Opponent<input id="dualAway"></label><label>Date<input id="dualDate" type="date"></label><label>Starting weight<select id="dualStart"></select></label><h2 id="dualTotal" aria-live="polite">0 – 0</h2><div id="dualRows"></div><label>Team point deductions — your team<input id="dualDeductHome" type="number" min="0" value="0"></label><label>Opponent deductions<input id="dualDeductAway" type="number" min="0" value="0"></label><button type="button" id="dualCloudSave">Save dual to cloud</button><button type="button" id="dualCloudLoad">Load saved dual</button><button type="button" id="dualImport">Transfer completed bouts to athlete records</button><button type="button" id="dualSave">Save scorecard on this device</button><button type="button" id="dualNew">New dual</button><button type="button" id="dualPrint">Print scorecard</button><p id="dualStatus"></p></details><details class="card" id="matchStatsCenter"><summary>Match Statistics &amp; Performance Center</summary><label>Athlete<select id="statAthlete"></select></label><button type="button" id="statRefresh">Refresh athletes and records</button><label>Opponent<input id="statOpponent" maxlength="100"></label><label>Event<input id="statEvent" maxlength="100"></label><label>Date<input id="statDate" type="date"></label><label>Match video (MP4, MOV, WebM; up to 500 MB)<input id="aiMatchVideo" type="file" accept="video/mp4,video/quicktime,video/webm"></label><label>Identify your wrestler by singlet color<input id="aiSinglet" maxlength="80"></label><label><input id="aiConsent" type="checkbox" style="width:auto"> I have permission to submit this footage to the external AI service for analysis.</label><button id="aiAnalyze" type="button">Analyze Match</button><p id="aiStatus" role="status"></p><p id="aiObservations"></p><details class="card" id="aiReview"><summary>Review / correct AI statistics</summary><div id="statScore" aria-live="polite"></div><details class="card" open><summary>Action timeline — review and correct</summary><div id="statTimeline"></div></details><details class="card" id="statManual"><summary>Add missed actions / manual scoring</summary><div class="stat-fields"><label>Period<select id="statPeriod"><option>1</option><option>2</option><option>3</option><option>OT</option></select></label><label>Match clock / video timestamp (optional)<input id="statTime" maxlength="20" placeholder="1:24"></label><label>Technique<select id="statTechnique"></select></label></div><div id="statButtons"></div><button type="button" id="statUndo">Undo last action</button></details><label>Official result<select id="statResult"><option value="">Select result</option><option>Win - Pin</option><option>Win - Technical fall</option><option>Win - Major decision</option><option>Win - Decision</option><option>Win - Forfeit</option><option>Loss - Pin</option><option>Loss - Technical fall</option><option>Loss - Major decision</option><option>Loss - Decision</option><option>Loss - Forfeit</option><option>No contest</option></select></label></details><button type="button" id="statSave">Approve &amp; Save Match</button><p id="statSaveStatus" role="status" aria-live="polite" style="color:#d7e8c4;overflow-wrap:anywhere"></p><button type="button" id="statNew">New Match</button><details class="card"><summary>Individual season statistics</summary><div id="statSeason"></div><div id="statHistory"></div></details><details class="card"><summary>Team statistics</summary><div id="statTeam"></div></details><button type="button" id="statPrint">Print Statistics</button><p id="statStatus" role="status"></p><p>Coach-entered statistics. Confirm official scores and results; attempts are recorded separately from successful actions.</p></details>
+      <h3>Pending join requests</h3><button id="refreshCoachTeamsBtn">Refresh requests and roster</button><div id="pendingTeamRequests"></div><div class="card"><h3>Team tools</h3><details class="card"><summary>Season archive</summary><p>Save a dated roster snapshot for your records. Archiving does not remove athletes or reset eligibility.</p><label>Season name<input id="archiveSeasonName" maxlength="60" placeholder="2026–27"></label><button type="button" id="archiveSeasonSave">Archive current roster</button><button type="button" id="archiveSeasonRefresh">View archives</button><p id="archiveSeasonStatus" role="status"></p><div id="archiveSeasonList"></div></details><label>Event / practice date<input id="teamEventDate" type="date"></label><button id="printTeamRoster">Print roster / attendance sheet</button><label>Team announcement<textarea id="teamAnnouncement" maxlength="1000"></textarea></label><button id="saveTeamAnnouncement">Publish announcement</button><details class="card"><summary>Competition Schedule & Attendance</summary><label>Event name<input id="coachEventName" maxlength="100"></label><button id="saveCoachEvent" type="button">Save Event</button><button id="refreshCoachEvents" type="button">Refresh Schedule</button><div id="coachEvents"></div><button id="showAttendance" type="button">Load Attendance for Selected Date</button><div id="coachAttendance"></div><p id="coachToolsStatus" role="status"></p></details></div><details class="card" id="liveClock"><summary>Live Match Clock</summary><label>Period<select id="clockPeriod"><option>1</option><option>2</option><option>3</option><option>OT</option><option>Injury time</option></select></label><label>Duration in seconds<input id="clockDuration" type="number" min="1" max="600" value="120"></label><h2 id="clockDisplay" aria-live="off">2:00</h2><button type="button" id="clockStart">Start</button><button type="button" id="clockPause">Pause</button><button type="button" id="clockReset">Reset</button><button type="button" id="clockSpectator">Open spectator display</button><p>Unofficial clock; confirm timing with the referee.</p></details><details class="card" id="tournamentCenter"><summary>Tournament Manager</summary><label>Tournament<input id="tourName" maxlength="100"></label><label>Date<input id="tourDate" type="date"></label><button type="button" id="tourRoster">Load approved roster</button><div id="tourRows"></div><button type="button" id="tourSave">Save tournament</button><button type="button" id="tourLoad">Load saved tournament</button><button type="button" id="tourPrint">Print roster</button><p id="tourStatus"></p></details><details class="card" id="practiceCenter"><summary>Statistics-Based Practice Builder</summary><label>Practice minutes<input id="practiceMinutes" type="number" min="30" max="180" value="120"></label><button type="button" id="practiceBuild">Build practice from team statistics</button><textarea id="practicePlan" rows="12"></textarea><button type="button" id="practicePrint">Print practice</button><p id="practiceStatus"></p></details><details class="card" id="recruitCenter"><summary>Recruiting Center</summary><label>Athlete<select id="recruitAthlete"></select></label><button type="button" id="recruitRoster">Refresh roster</button><label>Graduation year<input id="recruitYear" type="number" min="2026" max="2040"></label><label>Accomplishments<textarea id="recruitAwards" maxlength="2000"></textarea></label><label>Highlight link (optional)<input id="recruitVideo" type="url" maxlength="500"></label><button type="button" id="recruitSave">Save private profile</button><button type="button" id="recruitLoad">Load profile</button><button type="button" id="recruitPrint">Print recruiting profile</button><p id="recruitStatus"></p></details><details class="card" id="lineupCenter"><summary>Lineup Builder</summary><label>Competition date<input id="lineupDate" type="date"></label><button type="button" id="lineupBuild">Build from dual weight classes</button><div id="lineupRows"></div><button type="button" id="lineupCheck">Review eligibility</button><button type="button" id="lineupPrint">Print lineup</button><p id="lineupStatus"></p></details><details class="card" id="scoutCenter"><summary>Opponent Scouting</summary><label>Opponent / team<input id="scoutName" maxlength="100"></label><label>Observed tendencies<textarea id="scoutNotes" maxlength="4000"></textarea></label><label>Strengths and openings<textarea id="scoutStrengths" maxlength="4000"></textarea></label><label>Match preparation<textarea id="scoutPlan" maxlength="4000"></textarea></label><button type="button" id="scoutSave">Save scouting report</button><button type="button" id="scoutLoad">Load report</button><button type="button" id="scoutPrint">Print report</button><p id="scoutStatus"></p></details><details class="card" id="dualScorecard"><summary>Dual Meet Scorecard</summary><label>Division<select id="dualDivision"><option>Girls</option><option>Boys</option></select></label><label>Weight classes<select id="dualCount"><option>12</option><option>13</option><option>14</option></select></label><label>Your team<input id="dualHome"></label><label>Opponent<input id="dualAway"></label><label>Date<input id="dualDate" type="date"></label><label>Starting weight<select id="dualStart"></select></label><h2 id="dualTotal" aria-live="polite">0 – 0</h2><div id="dualRows"></div><label>Team point deductions — your team<input id="dualDeductHome" type="number" min="0" value="0"></label><label>Opponent deductions<input id="dualDeductAway" type="number" min="0" value="0"></label><button type="button" id="dualCloudSave">Save dual to cloud</button><button type="button" id="dualCloudLoad">Load saved dual</button><button type="button" id="dualImport">Transfer completed bouts to athlete records</button><button type="button" id="dualSave">Save scorecard on this device</button><button type="button" id="dualNew">New dual</button><button type="button" id="dualPrint">Print scorecard</button><p id="dualStatus"></p></details><details class="card" id="matchStatsCenter"><summary>Match Statistics &amp; Performance Center</summary><label>Athlete<select id="statAthlete"></select></label><button type="button" id="statRefresh">Refresh athletes and records</button><label>Opponent<input id="statOpponent" maxlength="100"></label><label>Event<input id="statEvent" maxlength="100"></label><label>Date<input id="statDate" type="date"></label><label>Shared match video<select id="sharedMatch"><option value="">Use a local file</option></select></label><label>Match video (MP4, MOV, WebM; up to 500 MB)<input id="aiMatchVideo" type="file" accept="video/mp4,video/quicktime,video/webm"></label><label>Identify your wrestler by singlet color<input id="aiSinglet" maxlength="80"></label><label><input id="aiConsent" type="checkbox" style="width:auto"> I have permission to submit this footage to the external AI service for analysis.</label><button id="aiAnalyze" type="button">Analyze Match</button><p id="aiStatus" role="status"></p><p id="aiObservations"></p><details class="card" id="aiReview"><summary>Review / correct AI statistics</summary><div id="statScore" aria-live="polite"></div><details class="card" open><summary>Action timeline — review and correct</summary><div id="statTimeline"></div></details><details class="card" id="statManual"><summary>Add missed actions / manual scoring</summary><div class="stat-fields"><label>Period<select id="statPeriod"><option>1</option><option>2</option><option>3</option><option>OT</option></select></label><label>Match clock / video timestamp (optional)<input id="statTime" maxlength="20" placeholder="1:24"></label><label>Technique<select id="statTechnique"></select></label></div><div id="statButtons"></div><button type="button" id="statUndo">Undo last action</button></details><label>Official result<select id="statResult"><option value="">Select result</option><option>Win - Pin</option><option>Win - Technical fall</option><option>Win - Major decision</option><option>Win - Decision</option><option>Win - Forfeit</option><option>Loss - Pin</option><option>Loss - Technical fall</option><option>Loss - Major decision</option><option>Loss - Decision</option><option>Loss - Forfeit</option><option>No contest</option></select></label></details><button type="button" id="statSave">Approve &amp; Save Match</button><p id="statSaveStatus" role="status" aria-live="polite" style="color:#d7e8c4;overflow-wrap:anywhere"></p><button type="button" id="statNew">New Match</button><details class="card"><summary>Individual season statistics</summary><div id="statSeason"></div><div id="statHistory"></div></details><details class="card"><summary>Team statistics</summary><div id="statTeam"></div></details><button type="button" id="statPrint">Print Statistics</button><p id="statStatus" role="status"></p><p>Coach-entered statistics. Confirm official scores and results; attempts are recorded separately from successful actions.</p></details>
 <!-- Athletes List -->
       <div style="margin-top: 30px;">
         <h3>👥 Your Athletes (<span id="athleteCount">0</span>)</h3>
@@ -719,7 +722,7 @@
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
   import { getStorage, ref as storageRef, uploadBytesResumable, getBlob, deleteObject } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js';
-  import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc, deleteDoc, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc, deleteDoc, runTransaction, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
   const app = initializeApp({
     apiKey: "AIzaSyA0lOlKLAE2Es39BTbvmLaHHSei6opb2ak",
@@ -784,6 +787,7 @@
     const confirm = e('signupPasswordConfirm').value;
 
     if (!email || !e('signupEmail').checkValidity()) {e('signupStatus').textContent='Enter a valid email address';return;}
+    if(age<14||age>99){e('signupStatus').textContent='Enter a valid date of birth. Accounts are for ages 14–99.';return;}
     if (!accountType) {
       e('signupStatus').textContent = 'Please select an account type';
       return;
@@ -865,10 +869,18 @@
   onAuthStateChanged(auth, async (user) => {
     console.log('AUTH STATE CHANGED:', user ? 'LOGGED IN' : 'LOGGED OUT');
     if (!user) {
+      const previouslySignedIn=!!userProfile||coachMode||!e('onboardingModal').hidden;
       stopBarcodeCamera();
+      clearVideoPlayback();
+      ++calendarVersion;
+      userProfile=null;
+      window.currentMealPlan=null;
+      window.teamRoster=[];
+      for(const id of ['weightTimeline','competitionWeighIns','athleteReview','myTeamList','weeklyMeals'])e(id).replaceChildren();
       coachMode = false;
       coachRole = 'none';
       teamOwnerId = null;
+      if(previouslySignedIn){location.reload();return;}
       // Not logged in - show sign in screen
       console.log('No user - showing auth screen');
       e('authScreen').hidden = false;
@@ -908,6 +920,7 @@
               const team = await getDoc(doc(db, 'coachingTeams', access.teamId));
               if (!team.exists() || team.data().active !== true) access = null;
             }
+            if(auth.currentUser?.uid!==user.uid)return;
             if (coachSnap.exists() || access) {
               // User is a coach - show coach dashboard (no onboarding needed)
               console.log('Loading coach dashboard');
@@ -949,7 +962,7 @@
 
             if (athleteSnap.exists()) {
               const athleteData = athleteSnap.data();
-              console.log('Athlete data:', athleteData);
+              if(auth.currentUser?.uid!==user.uid)return;
 
               if (athleteData.completedOnboarding) {
                 // Profile exists and completed - load dashboard
@@ -957,7 +970,9 @@
                 const quickSection=e('quickLogBtn').closest('section');
                 (quickSection.closest('details.cutiq-dropdown')||quickSection).hidden=false;
                 e('coachPage').hidden=true;
-                userProfile = athleteData;
+                userProfile = {...athleteData, assessmentDate:assessmentDay(athleteData.assessmentDate),
+                  assessmentWeight:pounds(athleteData.assessmentWeight),todayWeight:pounds(athleteData.todayWeight),
+                  goalWeight:pounds(athleteData.goalWeight)};
                 coachMode = false;
                 refreshScannerCollections().catch(err=>e('scannerStatus').textContent=err.message);
                 e('authScreen').hidden = true;
@@ -978,7 +993,7 @@
                 // Load dashboard with error handling
                 loadDashboard().catch(err => {
                   console.error('Error loading dashboard:', err);
-                  e('authStatus').textContent = 'Loaded profile successfully!';
+                  if(auth.currentUser?.uid===user.uid)alert('Some dashboard information could not load. Please refresh.');
                 });
               } else {
                 // Athlete profile exists but incomplete - show onboarding
@@ -1036,6 +1051,9 @@
       return;
     }
 
+    if(accountAge(dob)<14||accountAge(dob)>99||assessmentDate>localDay()||!pounds(assessment)||!pounds(today)){
+      e('onbMessage').textContent='Check age (14–99), assessment date and weights.';return;
+    }
     // Collect skin fold measurements based on gender
     const skinFolds = { gender };
     let scapula = 0, tricep = 0, stomach = 0;
@@ -1066,8 +1084,7 @@
       // Calculate BFP from skin folds
       const bfp = calculateBFP(gender, scapula, tricep, stomach);
 
-      // Calculate minimum wrestling weight using Track Wrestling formula
-      const minimumWeight = calculateMinimumWrestlingWeight(assessment, bfp, gender);
+      // Personal goal starts at current weight and never determines certification.
 
       userProfile = {
         name,
@@ -1077,7 +1094,7 @@
         assessmentDate,
         assessmentWeight: assessment,
         todayWeight: today,
-        goalWeight: minimumWeight,
+        goalWeight: today,
         bodyFatPercent: bfp,
         dislikes,
         skinFolds,
@@ -1086,7 +1103,7 @@
         disclaimerVersion: "28.2",
         completedOnboarding: true
       };
-      await setDoc(doc(db, 'athletes', user.uid), userProfile);
+      await setDoc(doc(db, 'athletes', user.uid), userProfile, {merge:true});
       e('onboardingModal').hidden = true;
       e('mainDashboard').hidden = false;
 
@@ -1110,7 +1127,7 @@
   };
 
   // LOGOUT
-  e('logoutBtn').onclick = async () => {try{await mealSaveQueue;await signOut(auth);}catch(err){alert('Weekly meal save failed. Retry saving before logging out: '+err.message);}};
+  e('logoutBtn').onclick = async () => {try{await mealSaveQueue;await cartSync;await signOut(auth);}catch(err){alert('Weekly meal save failed. Retry saving before logging out: '+err.message);}};
 
   // SETTINGS PAGE HANDLERS
   function loadSettings() {
@@ -1133,7 +1150,7 @@
   }
 
   if (e('signOutBtn')) {
-    e('signOutBtn').onclick = () => signOut(auth);
+    e('signOutBtn').onclick = e('logoutBtn').onclick;
   }
 
   if (e('deleteAccountBtn')) {
@@ -1262,7 +1279,7 @@
       e('editDOB').value = userProfile.dob || '';
       e('editHeight').value = userProfile.height || '';
       e('editGoalWeight').value = userProfile.goalWeight?Number(userProfile.goalWeight).toFixed(1):'';
-      e('editDislikes').value = (userProfile.dislikes || []).join(', ');
+      e('editDislikes').value = (Array.isArray(userProfile.dislikes)?userProfile.dislikes:[]).join(', ');
 
       // Switch to edit mode
       e('profileViewMode').hidden = true;
@@ -1294,7 +1311,8 @@
       const goalWeight = parseFloat(e('editGoalWeight').value);
       const dislikes = e('editDislikes').value.split(',').map(x => x.trim()).filter(x => x);
 
-      if (!name || !dob || !height || !goalWeight) {
+      if(accountAge(dob)<14||accountAge(dob)>99){msgEl.textContent="Enter a valid date of birth (ages 14–99).";return;}
+      if (!name || !dob || !height || !pounds(goalWeight)) {
         msgEl.textContent = 'Please fill all required fields';
         msgEl.style.color = '#ff6b6b';
         return;
@@ -1325,10 +1343,11 @@
 
         // Refresh profile display
         e('profileName').textContent = name;
-        const age = Math.floor((new Date() - new Date(dob)) / (365.25 * 24 * 60 * 60 * 1000));
+        const age = accountAge(dob);
         e('profileAge').textContent = age;
         e('profileHeight').textContent = height;
         e('profileGoal').textContent = Number(goalWeight).toFixed(1);
+        updateCalorieTarget();updateCalorieDeficit();
         e('profileDislikes').textContent = dislikes.join(', ') || 'None';
 
         // Switch back to view mode
@@ -1349,14 +1368,15 @@
 
   // LOAD DASHBOARD
   async function loadDashboard() {
-    if(!coachMode)loadMyTeams();
+    const dashboardOwner=auth.currentUser?.uid;
+    if(!coachMode)loadMyTeams().catch(err=>console.warn('Team load failed',err));
     if (!userProfile) return;
 
     e('dashboardName').textContent = userProfile.name || 'Athlete';
     e('profileName').textContent = userProfile.name;
 
     const dob = new Date(userProfile.dob);
-    const age = Math.floor((new Date() - dob) / (365.25 * 24 * 60 * 60 * 1000));
+    const age = accountAge(userProfile.dob);
     e('profileAge').textContent = age;
     e('profileHeight').textContent = userProfile.height;
     e('profileAssessment').textContent = userProfile.assessmentWeight;
@@ -1364,23 +1384,10 @@
     e('profileDislikes').textContent = (Array.isArray(userProfile.dislikes)?userProfile.dislikes:[]).join(', ') || 'None';
 
     // Weight page
-    e('currentWeightDisplay').textContent = userProfile.todayWeight + ' lbs';
-    e('goalWeightDisplay').textContent = Number(userProfile.goalWeight).toFixed(1) + ' lbs';
-    e('lossRateDisplay').textContent = '1.5 lbs/week';
-
-    const goal = userProfile.goalWeight;
-    if (goal >= 220) e('currentClassDisplay').textContent = 'Heavyweight (220+)';
-    else if (goal >= 182) e('currentClassDisplay').textContent = 'L. Heavyweight (182)';
-    else if (goal >= 170) e('currentClassDisplay').textContent = 'Middleweight (170)';
-    else if (goal >= 160) e('currentClassDisplay').textContent = 'Welterweight (160)';
-    else if (goal >= 152) e('currentClassDisplay').textContent = 'Lightweight (152)';
-    else if (goal >= 145) e('currentClassDisplay').textContent = 'Featherweight (145)';
-    else if (goal >= 138) e('currentClassDisplay').textContent = 'Bantamweight (138)';
-    else if (goal >= 132) e('currentClassDisplay').textContent = 'J. Middleweight (132)';
-    else if (goal >= 126) e('currentClassDisplay').textContent = 'J. Lightweight (126)';
-    else if (goal >= 120) e('currentClassDisplay').textContent = 'Superfeatherweight (120)';
-    else if (goal >= 113) e('currentClassDisplay').textContent = 'Superbantamweight (113)';
-    else e('currentClassDisplay').textContent = 'Flyweight (106)';
+    const current=pounds(userProfile.todayWeight);
+    e('currentWeightDisplay').textContent=current?current.toFixed(1)+' lbs':'—';
+    e('currentBFPDisplay').textContent=Number(userProfile.bodyFatPercent)>0?Number(userProfile.bodyFatPercent).toFixed(1)+'%':'—';
+    generateTimeline();
 
     // Calorie target - now handled by updateCalorieTarget in meal planner section
     updateCalorieTarget();
@@ -1427,8 +1434,7 @@
       e('coachSaveSkinFoldBtn').disabled = true;
     }
 
-    // Timeline
-    generateTimeline();
+    if(auth.currentUser?.uid!==dashboardOwner || coachMode)return;
     if(!coachMode){const q=e('quickLogBtn').closest('section');(q.closest('details.cutiq-dropdown')||q).hidden=false;document.querySelector('.nav button[data-page="home"]').click();}
   }
 
@@ -1479,7 +1485,7 @@
       const weightLogsRef = collection(db, 'athletes', athleteId, 'weightLog');
       const q = query(
         weightLogsRef,
-        where('date', '>=', sevenDaysAgo.toISOString().split('T')[0]),
+        where('date', '>=', localDay(sevenDaysAgo)),
         orderBy('date', 'asc')
       );
 
@@ -1488,7 +1494,7 @@
 
       logsSnap.forEach(doc => {
         const data = doc.data();
-        weights.push({ date: data.date, weight: data.weight });
+        if(pounds(data.weight))weights.push({ date: data.date, weight: pounds(data.weight) });
       });
 
       if (weights.length === 0) {
@@ -1546,8 +1552,8 @@
   function displaySkinFolds() {
     if (!userProfile || !userProfile.skinFolds) return;
 
-    const skinFolds = userProfile.skinFolds;
-    const gender = userProfile.gender || '';
+    const skinFolds = Object.fromEntries(Object.entries(userProfile.skinFolds).map(([k,v])=>[k,Number(v)||0]));
+    const gender = String(userProfile.gender || '');
     const genderLower = gender.toLowerCase();
 
     // Calculate BFP from stored measurements
@@ -1577,224 +1583,162 @@
     section.style.display = html ? 'block' : 'none';
   }
 
-  function generateTimeline() {
-    e('editAssessmentDate').value=userProfile.assessmentDate||'';
-    const tbody = e('weightTimeline');
-
-    // Start from assessment date, not today
-    let start;
-    if (userProfile.assessmentDate) {
-      const dateStr = userProfile.assessmentDate;
-      start = new Date(dateStr + 'T00:00:00');
-    } else {
-      start = new Date();
-    }
-
-    const assessment = Number(userProfile.assessmentWeight);
-    const goal = Number(userProfile.goalWeight);
-    if(!Number.isFinite(assessment)||assessment<=0||!Number.isFinite(goal)||goal<=0||Number.isNaN(start.getTime())){
-      tbody.replaceChildren();const row=tbody.insertRow();const cell=row.insertCell();cell.colSpan=5;cell.textContent='Complete your assessment weight, date and goal to view the plan.';return;
-    }
-
-    // Track Wrestling 1.5% rule: Loss per week = assessment weight × 0.015
-    const lossPerWeek = assessment * 0.015;
-    const lossPerDay = lossPerWeek / 7;
-
-    // Calculate how many days to reach minimum weight
-    const daysToMinimum = Math.ceil((assessment - goal) / lossPerDay);
-
-    // Calculate target date (use days to minimum, capped at 85 days)
-    const targetDate = new Date(start);
-    targetDate.setDate(targetDate.getDate() + Math.max(0,daysToMinimum));
-
-    // Display info
-    e('assessmentWeightDisplay').textContent = assessment.toFixed(1);
-    e('lossPerWeekDisplay').textContent = lossPerWeek.toFixed(2);
-    e('targetWeightDateDisplay').textContent = targetDate.toLocaleDateString('en-US');
-
-    const rows = [];
-    let currentReferenceWeight = assessment;
-    let currentReferenceDay = 0;
-
-    for (let i = 0; i <= 85; i++) {
-      const d = new Date(start);
-      d.setDate(d.getDate() + i);
-      const dateKey = [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-
-      // Calculate projected weight from current reference point
-      const daysSinceReference = i - currentReferenceDay;
-      const projected = currentReferenceWeight - (lossPerDay * daysSinceReference);
-
-      // Stop at minimum weight
-      const displayWeight = projected < goal ? goal : projected;
-
-      const dateStr = d.toLocaleDateString('en-US');
-      const weightClass = getWeightClass(displayWeight);
-
-      // Day label
-      let dayLabel = '';
-      if (i === 0) {
-        dayLabel = 'Initial Assessment';
-      } else {
-        dayLabel = `Day ${i}`;
-      }
-
-      // Row with projected weight and actual weight columns
-      const row = `<tr>
-        <td>${dateStr}</td>
-        <td>${dayLabel}</td>
-        <td>${displayWeight.toFixed(2)}</td>
-        <td>${weightClass}</td>
-        <td class="actualWeight" data-base-estimate="${displayWeight}" data-date="${dateKey}" style="color: #999;">-</td>
-      </tr>`;
-      rows.push(row);
-
-    }
-    tbody.innerHTML = rows.join('');
-
-    // Load actual weights from Firestore
-    loadActualWeights();
-    if(!coachMode&&auth.currentUser)renderCompetitionWeighIns(auth.currentUser.uid,e("competitionWeighIns"),true).catch(err=>e("competitionReviewStatus").textContent=err.message);
+  // Calendar arithmetic uses calendar days, independent of daylight saving time.
+  function pounds(value) {
+    if (typeof value === 'string') value = value.trim().replace(/\s*lbs?\.?$/i,'');
+    if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+(\.\d+)?$/.test(value))) return null;
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 && n <= 500 ? n : null;
   }
-
-  async function loadActualWeights() {
-    const user = auth.currentUser;
-    if (!user) return;
-
-    try {
-      // Get all weight logs
-      const weightLogsRef = collection(db, 'athletes', user.uid, 'weightLog');
-      const weightSnap = await getDocs(weightLogsRef);
-
-      const weights = {};
-
-      weightSnap.forEach(doc => {
-        weights[doc.id] = doc.data().weight;
-      });
-
-      // Update timeline with actual weights and recalculate if needed
-      const tbody = e('weightTimeline');
-      const rows = tbody.querySelectorAll('tr');
-      let needsRecalculation = false;
-      let recalculationIndex = -1;
-      let recalculationWeight = null;
-
-      rows.forEach((row, index) => {
-        const actualWeightCell = row.querySelector('.actualWeight');
-        if (actualWeightCell) {
-          const dateKey = actualWeightCell.dataset.date;
-          if (weights[dateKey]) {
-            const actualWeight = weights[dateKey];
-            actualWeightCell.textContent = actualWeight.toFixed(2);
-            actualWeightCell.style.color = '#b7ff25';
-            actualWeightCell.style.fontWeight = 'bold';
-
-            // Check if actual weight exceeds projected weight
-            const projectedWeightCell = row.querySelector('td:nth-child(3)');
-            const projectedWeight = parseFloat(projectedWeightCell.textContent);
-
-            if (actualWeight > projectedWeight && !needsRecalculation) {
-              needsRecalculation = true;
-              recalculationIndex = index;
-              recalculationWeight = actualWeight;
-            }
-          }
-        }
-      });
-
-      // If actual weight exceeded projected, regenerate timeline with new reference point
-      // Daily logs never reset official competition eligibility.
-    } catch (err) {
-      console.log('Error loading actual weights:', err);
-    }
+  function localDay(d = new Date()) {
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   }
-
-  function regenerateTimelineWithRecalculation(rowIndex, newReferenceWeight) {
-    const tbody = e('weightTimeline');
-    const goal = userProfile.goalWeight;
-
-    // Calculate new loss per day based on reference weight
-    const lossPerWeek = newReferenceWeight * 0.015;
-    const lossPerDay = lossPerWeek / 7;
-
-    // Get the reference date from the row that triggered recalculation
-    const rows = tbody.querySelectorAll('tr');
-    let referenceDay = 0;
-    if (rowIndex < rows.length) {
-      const rowText = rows[rowIndex].textContent;
-      // Extract day number from "Day X" or use 0 for initial assessment
-      const dayMatch = rowText.match(/Day (\d+)/);
-      referenceDay = dayMatch ? parseInt(dayMatch[1]) : 0;
-    }
-
-    // Regenerate all rows after the reference point
-    for (let i = referenceDay; i <= 85; i++) {
-      const start = new Date();
-      if (userProfile.assessmentDate) {
-        const dateStr = userProfile.assessmentDate;
-        start = new Date(dateStr + 'T00:00:00');
-      }
-
-      const d = new Date(start);
-      d.setDate(d.getDate() + i);
-
-      // Calculate projected from new reference weight
-      const daysSinceReference = i - referenceDay;
-      const projected = newReferenceWeight - (lossPerDay * daysSinceReference);
-      const displayWeight = projected < goal ? goal : projected;
-
-      // Find and update the corresponding row
-      if (i < rows.length) {
-        const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-        const row=Array.from(rows).find(r=>r.querySelector('.actualWeight')?.dataset.date===key);
-        if(!row)continue;
-        const cells = row.querySelectorAll('td');
-        if (cells.length >= 4) {
-          cells[2].textContent = displayWeight.toFixed(2);
-          cells[3].textContent = getWeightClass(displayWeight);
-        }
-      }
-    }
+  function assessmentDay(value) {
+    if (value?.toDate) value = value.toDate();
+    if (typeof value?.toISOString === 'function' && Number.isFinite(value.getTime?.())) value = value.toISOString();
+    if (typeof value !== 'string') return '';
+    const day = value.split('T')[0];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(day))) return '';
+    return new Date(day).toISOString().slice(0,10) === day ? day : '';
   }
-
-  // Competition classes are association-specific; never infer official eligibility
-  // from a personal goal or projected weight.
+  function planMinimum(profile) {
+    const reported = pounds('certifiedMinimumWeight' in profile ? profile.certifiedMinimumWeight : profile.certifiedMinimum);
+    if (reported) return reported;
+    const w = pounds(profile.assessmentWeight), gender = String(profile.gender||'').toLowerCase();
+    let fat = Number(profile.bodyFatPercent);
+    if (!fat && profile.skinFolds) {
+      const {scapula,tricep,stomach} = profile.skinFolds;
+      if (+scapula>0 && +tricep>0 && (gender==='female'||+stomach>0))
+        fat = calculateBFP(gender,+scapula,+tricep,+stomach);
+    }
+    if (!w || !['female','male'].includes(gender) || !(fat>0 && fat<100)) return null;
+    return Math.min(w,calculateMinimumWrestlingWeight(w,fat,gender));
+  }
   function getWeightClass(weight) {
-    const config = userProfile?.eligibilityRules;
-    const classes = config?.weightClasses;
-    if (!config?.association || !config?.season || config.verified !== true ||
-        !Array.isArray(classes) || !classes.length ||
-        !classes.every(n => typeof n === 'number' && Number.isFinite(n) && n > 0) ||
-        !Number.isFinite(weight) || weight <= 0) return 'Official review';
-    const sorted = [...new Set(classes)].sort((a,b)=>a-b);
-    const match = sorted.find(n=>n >= weight);
-    return match === undefined ? 'Official review' : String(match) + ' (est.)';
+    const config=userProfile?.eligibilityRules;
+    const verified=config?.association && config.season && config.verified===true;
+    const classes=verified ? config.weightClasses : window.cutiqClassSets?.[userProfile.classSchedule?.division]?.[userProfile.classSchedule?.count];
+    if (!Array.isArray(classes) || !classes.length || !classes.every(n=>pounds(n)) || !pounds(weight)) return 'Check class schedule';
+    const match=classes.map(pounds).sort((a,b)=>a-b).find(n=>n>=weight);
+    return match ? match+' (est.)' : 'Official review';
+  }
+  function buildCalendar(profile, records, today) {
+    const date=assessmentDay(profile.assessmentDate), weight=pounds(profile.assessmentWeight), floor=planMinimum(profile);
+    if (!date || date>today || !weight || !floor) return null;
+    const start=Date.parse(date), elapsed=(Date.parse(today)-start)/86400000;
+    if (!Number.isFinite(elapsed) || elapsed>3660) return null;
+    const key=i=>new Date(start+i*86400000).toISOString().slice(0,10);
+    const rows=[], higher=new Set();
+    let anchor=weight, day=0, target=0, review=false;
+    const schedule=()=>day+Math.max(0,Math.ceil((anchor-floor)/(anchor*0.015/7)-1e-9));
+    target=schedule();
+    for(let i=0;i<=Math.max(85,elapsed+60,target);i++){
+      const id=key(i), official=records.get(id);
+      let estimate=Math.max(floor,anchor-(i-day)*anchor*0.015/7);
+      if(records.has(id) && !official) review=true;
+      if(official && official>estimate+1e-9){
+        higher.add(id);
+        review=true;
+        anchor=official;
+        day=i;
+        estimate=official;
+        target=schedule();
+      }
+      rows.push({id,estimate,review});
+    }
+    return {rows,higher,target:key(target),review};
+  }
+
+  let calendarVersion=0;
+  function renderCalendar(records, failed=false) {
+    const tbody=e('weightTimeline'), plan=buildCalendar(userProfile,records,localDay());
+    const format=id=>new Date(id+'T12:00:00').toLocaleDateString('en-US');
+    const target=failed?'Check competition records':!plan?'Check assessment':plan.review?'Pending certified review':format(plan.target);
+    for(const id of ['targetDateDisplay','targetWeightDateDisplay']) e(id).textContent=target;
+    if(!plan){
+      tbody.replaceChildren();
+      const cell=tbody.insertRow().insertCell();
+      cell.colSpan=5;
+      cell.textContent='Check assessment date, weight and body fat or enter your certified minimum in Assessment settings.';
+      return null;
+    }
+    tbody.innerHTML=plan.rows.map(({id,estimate,review},i)=>{
+      const hold=review||failed;
+      return `<tr><td>${format(id)}</td><td>${i?'Day '+i:'Initial Assessment'}</td>
+        <td>${estimate.toFixed(2)}${hold?' (review)':''}</td>
+        <td>${hold?'Review required':getWeightClass(estimate)}</td>
+        <td class="actualWeight" data-date="${id}" style="color:#999">-</td></tr>`;
+    }).join('');
+    return plan;
+  }
+  function generateTimeline(){
+    if(!userProfile||coachMode||!auth.currentUser)return;
+    const version=++calendarVersion;
+    const weight=pounds(userProfile.assessmentWeight), floor=planMinimum(userProfile);
+    const certified=pounds('certifiedMinimumWeight' in userProfile?userProfile.certifiedMinimumWeight:userProfile.certifiedMinimum);
+    e('editAssessmentDate').value=assessmentDay(userProfile.assessmentDate);
+    e('editMinimum').value=certified??'';
+    e('classSchedule').value=userProfile.classSchedule?.count||'';
+    e('classDivision').value=userProfile.classSchedule?.division||(String(userProfile.gender).toLowerCase()==='female'?'Girls':'Boys');
+    e('assessmentWeightDisplay').textContent=weight?.toFixed(1)||'—';
+    e('lossPerWeekDisplay').textContent=weight?(weight*.015).toFixed(2):'—';
+    e('lossRateDisplay').textContent='1.5% / week (est.)';
+    e('minimumLabel').textContent=certified?'Certified minimum (entered)':'Minimum estimate';
+    e('goalWeightDisplay').textContent=floor?floor.toFixed(2)+' lb':'—';
+    e('currentClassDisplay').textContent=getWeightClass(pounds(userProfile.todayWeight));
+    e('competitionReviewStatus').textContent='Loading competition records…';
+    renderCalendar(new Map(),true);
+    renderCompetitionWeighIns(auth.currentUser.uid,e('competitionWeighIns'),true,version)
+      .catch(err=>{if(version===calendarVersion){e('competitionReviewStatus').textContent='Cannot verify competition records. '+err.message;loadActualWeights();}});
+  }
+  async function loadActualWeights(){
+    const user=auth.currentUser, version=calendarVersion;
+    if(!user||coachMode)return;
+    try{
+      const snap=await getDocs(collection(db,'athletes',user.uid,'weightLog'));
+      if(version!==calendarVersion||auth.currentUser?.uid!==user.uid)return;
+      const weights=new Map(snap.docs.map(d=>[d.id,pounds(d.data().weight)]));
+      for(const cell of e('weightTimeline').querySelectorAll('.actualWeight')){
+        const weight=weights.get(cell.dataset.date);
+        if(weight){cell.textContent=weight.toFixed(2);cell.style.color='#b7ff25';}
+      }
+    }catch(err){console.warn('Daily weights unavailable',err);}
   }
 
   // GROCERY LIST FUNCTIONS
   let cartSync=Promise.resolve();
-  function queueCartSync(){cartSync=cartSync.catch(()=>{}).then(()=>addIngredientsFromMealPlan());return cartSync;}
-  async function addIngredientsFromMealPlan(){
-    const user=auth.currentUser;if(!user)return;
+  function queueCartSync(plan=window.currentMealPlan){
+    const uid=auth.currentUser?.uid;
+    if(!uid||!plan)return Promise.resolve();
+    const snapshot=JSON.parse(JSON.stringify(plan));
+    cartSync=cartSync.catch(()=>{}).then(()=>uid===auth.currentUser?.uid&&addIngredientsFromMealPlan(snapshot));
+    return cartSync;
+  }
+  function groceryTotals(plan){
     const totals=new Map();
-    for(const day of Object.values(window.currentMealPlan||{}))for(const meal of Object.values(day)){
+    for(const day of Object.values(plan))for(const meal of Object.values(day||{})){
       if(!meal?.locked)continue;
       for(const [name,raw] of Object.entries(meal.portions||{})){
         const key=name.trim().toLowerCase().replace(/^(boneless skinless|skinless boneless) chicken breast$/,'chicken breast').replace(/^eggs?$/,'eggs');if(!key)continue;
         const units=totals.get(key)||new Map();totals.set(key,units);
-        const value=String(raw).trim(),m=value.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+        const value=String(raw).trim().replace(/^(?:(\d+)\s+)?(\d+)\/(\d+)\b/,(all,whole,n,d)=>+d?String(Number(whole||0)+n/d):all),m=value.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
         let unit=m?m[2].trim().toLowerCase():value,n=m?Number(m[1]):1;
         unit=unit.replace(/\b(cups|slices|cloves|links|scoops|cans|tablespoons|teaspoons)\b/g,x=>x.slice(0,-1));
         if(unit==='lb'||unit==='lbs'){n*=16;unit='oz';}if(unit==='tablespoon')unit='tbsp';if(unit==='teaspoon')unit='tsp';
         units.set(unit,(units.get(unit)||0)+n);
       }
     }
-    const needed=new Map([...totals].map(([name,units])=>[name,[...units].map(([unit,n])=>Number(n.toFixed(2))+(unit?' '+unit:'')).join(' + ')]));
+    return new Map([...totals].map(([name,units])=>[name,[...units].map(([unit,n])=>Number(n.toFixed(2))+(unit?' '+unit:'')).join(' + ')]));
+  }
+  async function addIngredientsFromMealPlan(plan){
+    const user=auth.currentUser;if(!user||!plan)return;
+    const needed=groceryTotals(plan),batch=writeBatch(db);
     const old=await getDocs(collection(db,'athletes',user.uid,'groceryList'));
     if(auth.currentUser?.uid!==user.uid)return;
     const prior=new Map();
-    for(const item of old.docs){const v=item.data();if(v.fromMealPlan){const name=String(v.name).trim().toLowerCase();prior.set(name,v);if(!needed.has(name)||item.id!=='weekly-'+encodeURIComponent(name))await deleteDoc(item.ref);}}
-    for(const [name,portion] of needed){const previous=prior.get(name);await setDoc(doc(db,'athletes',user.uid,'groceryList','weekly-'+encodeURIComponent(name)),{name,portion,checked:previous?.portion===portion&&!!previous.checked,mealPrep:previous?.portion===portion&&!!previous.mealPrep,createdAt:previous?.createdAt||new Date(),fromMealPlan:true});}
+    for(const item of old.docs){const v=item.data();if(v.fromMealPlan){const name=String(v.name).trim().toLowerCase();prior.set(name,v);if(!needed.has(name)||item.id!=='weekly-'+encodeURIComponent(name))batch.delete(item.ref);}}
+    for(const [name,portion] of needed){const previous=prior.get(name);batch.set(doc(db,'athletes',user.uid,'groceryList','weekly-'+encodeURIComponent(name)),{name,portion,checked:previous?.portion===portion&&!!previous.checked,mealPrep:previous?.portion===portion&&!!previous.mealPrep,createdAt:previous?.createdAt||new Date(),fromMealPlan:true},{merge:true});}
+    await batch.commit();
     await loadGroceryList();
   }
 
@@ -1995,6 +1939,17 @@
   }
 
   // LOG WEIGHT
+  async function saveDailyWeight(user,date,data){
+    await runTransaction(db,async tx=>{
+      tx.set(doc(db,'athletes',user.uid,'weightLog',date),{...data,date},{merge:true});
+      tx.update(doc(db,'athletes',user.uid),{todayWeight:data.weight});
+    });
+    if(auth.currentUser?.uid!==user.uid)throw Error('Account changed.');
+    userProfile.todayWeight=data.weight;
+    e('currentClassDisplay').textContent=getWeightClass(data.weight);
+    displayWeightChart();
+    loadActualWeights();
+  }
   e('logWeightBtn').onclick = async () => {
     const weight = parseFloat(e('logWeightInput').value);
     if (!weight || weight < 80 || weight > 285) {
@@ -2002,20 +1957,33 @@
       return;
     }
     const user = auth.currentUser;
-    const dateStr = new Date().toISOString().split('T')[0];
-    await setDoc(doc(db, 'athletes', user.uid, 'weightLog', dateStr), { weight, timestamp: new Date() });
+    const dateStr = localDay();
+    try{await saveDailyWeight(user,dateStr,{weight,timestamp:new Date()});}catch(err){alert(err.message);return;}
     e('logWeightInput').value = '';
-    e('currentWeightDisplay').textContent = weight + ' lbs';
+    e('currentWeightDisplay').textContent = weight.toFixed(1) + ' lbs';
 
-    // Reload timeline to show actual weight
-    loadActualWeights();
+
 
     alert('Weight saved!');
   };
 
-  e('saveAssessmentDate').onclick=async()=>{const u=auth.currentUser,field=e('editAssessmentDate'),status=e('assessmentDateStatus'),date=field.value;if(!u||coachMode||!userProfile)return;const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');if(!date||date>today){status.textContent='Enter a valid assessment date that is not in the future.';return;}if(!confirm('Correct the assessment date to '+date+'? Use your official assessment record.'))return;const btn=e('saveAssessmentDate');btn.disabled=true;try{await updateDoc(doc(db,'athletes',u.uid),{assessmentDate:date});userProfile.assessmentDate=date;generateTimeline();status.textContent='Assessment date saved. Estimated calendar updated; confirm official eligibility separately.';}catch(err){status.textContent='Unable to save assessment date: '+err.message;}finally{btn.disabled=false;}};
+  e('savePlanSettings').onclick=async()=>{
+    const uid=auth.currentUser?.uid,status=e('assessmentDateStatus'),field=e('editMinimum');
+    if(!uid||coachMode||!userProfile)return;
+    const minimum=pounds(field.value);
+    if(!field.validity.valid || (field.value&&!minimum)){status.textContent='Check the minimum on your official record.';return;}
+    const changes={certifiedMinimumWeight:minimum,classSchedule:{division:e('classDivision').value,count:e('classSchedule').value}};
+    try{
+      await updateDoc(doc(db,'athletes',uid),changes);
+      if(auth.currentUser?.uid!==uid)return;
+      Object.assign(userProfile,changes);
+      generateTimeline();
+      status.textContent='Plan settings saved. Verify eligibility against your official record.';
+    }catch(err){status.textContent=err.message;}
+  };
+  e('saveAssessmentDate').onclick=async()=>{const u=auth.currentUser,field=e('editAssessmentDate'),status=e('assessmentDateStatus'),date=field.value;if(!u||coachMode||!userProfile)return;const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');if(!date||date>today){status.textContent='Enter a valid assessment date that is not in the future.';return;}if(!confirm('Correct the assessment date to '+date+'? Use your official assessment record.'))return;const btn=e('saveAssessmentDate');btn.disabled=true;try{await updateDoc(doc(db,'athletes',u.uid),{assessmentDate:date});if(auth.currentUser?.uid!==u.uid)return;userProfile.assessmentDate=date;generateTimeline();status.textContent='Assessment date saved. Estimated calendar updated; confirm official eligibility separately.';}catch(err){status.textContent='Unable to save assessment date: '+err.message;}finally{btn.disabled=false;}};
   // EDIT ASSESSMENT WEIGHT
-  e('editAssessmentBtn').onclick = () => {
+  e('editAssessmentBtn').onclick = async () => {
     const btn = e('editAssessmentBtn');
     const display = e('assessmentWeightDisplay');
     const input = e('assessmentWeightInput');
@@ -2034,15 +2002,15 @@
         return;
       }
 
-      // Update profile
-      userProfile.assessmentWeight = newWeight;
-
-      // Recalculate goal weight (MWW)
-      const bfp = userProfile.bodyFatPercent;
-      userProfile.goalWeight = calculateMinimumWrestlingWeight(newWeight, bfp, userProfile.gender);
-
-      // Save to Firestore
-      setDoc(doc(db, 'athletes', auth.currentUser.uid), userProfile);
+      const uid=auth.currentUser?.uid;
+      if(!uid||coachMode)return;
+      btn.disabled=true;
+      try{
+        await updateDoc(doc(db,'athletes',uid),{assessmentWeight:newWeight});
+        if(auth.currentUser?.uid!==uid)return;
+        userProfile.assessmentWeight=newWeight;
+        e('profileAssessment').textContent=newWeight.toFixed(1);
+      }catch(err){alert(err.message);return;}finally{btn.disabled=false;}
 
       // Update display
       display.textContent = newWeight.toFixed(1);
@@ -2063,7 +2031,7 @@
       return;
     }
     const user = auth.currentUser;
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = localDay();
     await setDoc(doc(db, 'athletes', user.uid, 'waterLog', dateStr), { oz: water, timestamp: new Date() });
     e('logWaterInput').value = '';
     alert('Water logged!');
@@ -2085,11 +2053,11 @@
     if (!user) return;
 
     const now = new Date();
-    const dateStr = now.toISOString().split('T')[0];
+    const dateStr = localDay(now);
 
     try {
       // Save weight
-      await setDoc(doc(db, 'athletes', user.uid, 'weightLog', dateStr), {
+      await saveDailyWeight(user,dateStr,{
         weight,
         time: time || now.toLocaleTimeString(),
         timestamp: now
@@ -2106,7 +2074,7 @@
       e('quickLogWeightInput').value = '';
       e('quickLogWaterInput').value = '';
       e('quickLogTimeInput').value = '';
-      e('currentWeightDisplay').textContent = weight + ' lbs';
+      e('currentWeightDisplay').textContent = weight.toFixed(1) + ' lbs';
 
       alert('Daily log saved!');
     } catch (err) {
@@ -2123,7 +2091,7 @@
   function weeklyAdult(){const dob=new Date(userProfile?.dob);if(!Number.isFinite(dob.getTime()))return false;const now=new Date();let age=now.getFullYear()-dob.getUTCFullYear();if(now.getMonth()<dob.getUTCMonth()||(now.getMonth()===dob.getUTCMonth()&&now.getDate()<dob.getUTCDate()))age--;return age>=18;}
   function updateCalorieTarget() {
     if (!userProfile) return 2000;
-    const goal = userProfile.goalWeight;
+    const goal = pounds(userProfile.goalWeight) || pounds(userProfile.todayWeight) || pounds(userProfile.assessmentWeight);
     let target = 2000;
 
     if (goal >= 220) target = 2800;
@@ -2209,7 +2177,7 @@
 
   function mealWeekId(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
   function eligibleMeals(category){
-    const avoid=[...(userProfile?.dislikes||[]),...e('mealAvoid').value.split(',')].map(x=>String(x).trim().toLowerCase()).filter(Boolean);
+    const avoid=[...(Array.isArray(userProfile?.dislikes)?userProfile.dislikes:String(userProfile?.dislikes||'').split(',')),...e('mealAvoid').value.split(',')].map(x=>String(x).trim().toLowerCase()).filter(Boolean);
     return (mealDatabase[category]||[]).filter(m=>!avoid.some(x=>(m.name+' '+m.ingredients+' '+Object.keys(m.portions||{}).join(' ')).toLowerCase().includes(x)));
   }
   e('applyMealAvoid').onclick=async()=>{
@@ -2396,7 +2364,7 @@
     e('mealSaveStatus').textContent='Saving weekly meals…';
     const write = mealSaveQueue.catch(()=>{}).then(async()=>{
       if(auth.currentUser?.uid!==user.uid) throw Error('Account changed before save completed.');
-      await setDoc(doc(db,'athletes',user.uid,'mealPlans',weekId),payload,{merge:true});
+      await setDoc(doc(db,'athletes',user.uid,'mealPlans',weekId),payload,{mergeFields:Object.keys(payload)});
     });
     mealSaveQueue=write;
     try {
@@ -2408,7 +2376,7 @@
       e('mealSaveStatus').textContent='Save failed: '+err.message+' — retry Save Weekly Meals.';
       return false;
     }
-    try { await queueCartSync(); }
+    try { await queueCartSync(payload.plan); }
     catch(err){console.error('Cart sync failed:',err);e('mealSaveStatus').textContent='Weekly meals saved. Shopping cart sync failed: '+err.message;}
     return true;
   }
@@ -2423,7 +2391,7 @@
     e('mealSaveStatus').textContent='Loading saved weekly meals…';
     try {
       e('plannerCompetitionDate').value=localStorage.getItem(plannerDateKey())||'';
-      e('mealAvoid').value=(userProfile?.mealAvoid||[]).join(', ');
+      e('mealAvoid').value=(Array.isArray(userProfile?.mealAvoid)?userProfile.mealAvoid:[]).join(', ');
       const weekId=mealWeekId();
       let snap=await getDoc(doc(db,'athletes',user.uid,'mealPlans',weekId));
       if(!snap.exists())snap=await getDoc(doc(db,'athletes',user.uid,'mealPlans',new Date().toISOString().split('T')[0]));
@@ -2556,7 +2524,7 @@
       for(const item of snap.docs){const m=item.data();const actions=[['Leave / cancel',async()=>{await deleteDoc(item.ref);await loadMyTeams();}]];
       let label=m.teamName+' — '+m.status;
       if(m.status==='approved'){
-        actions.unshift(['Share dashboard',async()=>{if(!confirm('Share this read-only snapshot with '+m.teamName+'? Confirm appropriate parent or school permission.'))return;const p={name:String(userProfile.name||'Athlete'),age:Number(e('profileAge').textContent)||0,height:Number(userProfile.height)||0};if(e('shareHealth').checked){Object.assign(p,{assessmentDate:String(userProfile.assessmentDate||''),assessment:Number(userProfile.assessmentWeight)||0,minimum:Number(userProfile.goalWeight)||0,weight:Number(userProfile.todayWeight)||0,bodyFat:Number(userProfile.bodyFatPercent)||0,competition:e('plannerCompetitionDate').value,meals:Object.fromEntries(Object.entries(window.currentMealPlan||{}).map(([d,slots])=>[d,Object.fromEntries(Object.entries(slots).map(([k,v])=>[k,String(v?.name||'')]))]))});for(const [key,col,field] of [['weights','weightLog','weight'],['hydration','waterLog','oz']]){const logs=await getDocs(collection(db,'athletes',u.uid,col));p[key]=logs.docs.sort((a,b)=>b.id.localeCompare(a.id)).slice(0,60).map(x=>({date:x.id,value:Number(x.data()[field])||0}));}}await setDoc(doc(db,'athleteShares',m.coachId,'members',u.uid),{profile:p,academics:e('shareAcademics').value.trim(),updatedAt:new Date()});alert('Read-only snapshot shared.');}],['Revoke dashboard sharing',async()=>{await deleteDoc(doc(db,'athleteShares',m.coachId,'members',u.uid));alert('Dashboard sharing revoked.');}]);actions.unshift(['Share certification',async()=>{const weightClass=e('shareClass').value.trim(),minimum=Number(e('shareMinimum').value),eligible=e('shareEligible').value;if(!weightClass||!minimum||minimum>500||minimum<1||!eligible)throw Error('Enter official certification details first.');await updateDoc(item.ref,{certification:{weightClass,minimum,eligible}});await loadMyTeams();}],['Stop sharing',async()=>{await updateDoc(item.ref,{certification:null});await loadMyTeams();}]);
+        actions.unshift(['Share dashboard',async()=>{if(!confirm('Share this read-only snapshot with '+m.teamName+'? Confirm appropriate parent or school permission.'))return;const p={name:String(userProfile.name||'Athlete'),age:Number(e('profileAge').textContent)||0,height:Number(userProfile.height)||0};if(e('shareHealth').checked){Object.assign(p,{assessmentDate:String(userProfile.assessmentDate||''),assessment:Number(userProfile.assessmentWeight)||0,minimum:planMinimum(userProfile)??"Review required",weight:Number(userProfile.todayWeight)||0,bodyFat:Number(userProfile.bodyFatPercent)||0,competition:e('plannerCompetitionDate').value,meals:Object.fromEntries(Object.entries(window.currentMealPlan||{}).map(([d,slots])=>[d,Object.fromEntries(Object.entries(slots).map(([k,v])=>[k,String(v?.name||'')]))]))});for(const [key,col,field] of [['weights','weightLog','weight'],['hydration','waterLog','oz']]){const logs=await getDocs(collection(db,'athletes',u.uid,col));p[key]=logs.docs.sort((a,b)=>b.id.localeCompare(a.id)).slice(0,60).map(x=>({date:x.id,value:Number(x.data()[field])||0}));}}await setDoc(doc(db,'athleteShares',m.coachId,'members',u.uid),{profile:p,academics:e('shareAcademics').value.trim(),updatedAt:new Date()});alert('Read-only snapshot shared.');}],['Revoke dashboard sharing',async()=>{await deleteDoc(doc(db,'athleteShares',m.coachId,'members',u.uid));alert('Dashboard sharing revoked.');}]);actions.unshift(['Share certification',async()=>{const weightClass=e('shareClass').value.trim(),minimum=Number(e('shareMinimum').value),eligible=e('shareEligible').value;if(!weightClass||!minimum||minimum>500||minimum<1||!eligible)throw Error('Enter official certification details first.');await updateDoc(item.ref,{certification:{weightClass,minimum,eligible}});await loadMyTeams();}],['Stop sharing',async()=>{await updateDoc(item.ref,{certification:null});await loadMyTeams();}]);
         const announcement=await getDoc(doc(db,'teamAnnouncements',m.coachId));if(announcement.exists())label+=' | Announcement: '+announcement.data().message;
       }
       teamRow(list,label,actions);}
@@ -2597,8 +2565,9 @@
     try{
       const c=await getDoc(doc(db,'coaches',uid));e('coachJoinCode').value=c.data()?.activeTeamCode||'';e('coachTeamName').value=c.data()?.teamName||'';
       const snap=await getDocs(query(collection(db,'teamMemberships'),where('coachId','==',uid)));
+      if(auth.currentUser?.uid!==u.uid||uid!==teamOwnerId)return;
       let count=0;window.teamRoster=[];
-      snap.forEach(item=>{const m=item.data();if(m.status==='pending'&&coachRole==='headCoach')teamRow(pending,m.athleteName,[['Accept',async()=>{await updateDoc(item.ref,{status:'approved'});await loadCoachAthletes();}],['Decline',async()=>{await updateDoc(item.ref,{status:'declined'});await loadCoachAthletes();}]]);else if(m.status==='approved'){count++;window.teamRoster.push(m);teamRow(list,m.athleteName+(m.certification?' | Class '+m.certification.weightClass+' | Certified minimum '+m.certification.minimum+' lb | Eligible '+m.certification.eligible:' | Certification not shared'),coachRole==='headCoach'?[['View athlete',async()=>openAthlete(m.athleteId)],['Mark absent',async()=>{await markAthleteAttendance(m.athleteId,'Absent');await openAthlete(m.athleteId);}],['Remove',async()=>{await deleteDoc(item.ref);await loadCoachAthletes();}]]:[]);if(coachRole!=='headCoach')return;const row=list.lastElementChild;const name=document.createElement('button');name.type='button';name.textContent=m.athleteName;name.onclick=()=>openAthlete(m.athleteId).catch(err=>alert(err.message));row.prepend(name);}});
+      snap.forEach(item=>{const m=item.data();if(m.status==='pending'&&coachRole==='headCoach')teamRow(pending,m.athleteName,[['Accept',async()=>{await updateDoc(item.ref,{status:'approved'});await loadCoachAthletes();}],['Decline',async()=>{await updateDoc(item.ref,{status:'declined'});await loadCoachAthletes();}]]);else if(m.status==='approved'){count++;window.teamRoster.push(m);teamRow(list,m.athleteName+(m.certification?' | Class '+m.certification.weightClass+' | Certified minimum '+m.certification.minimum+' lb | Eligible '+m.certification.eligible:' | Certification not shared'),coachRole==='headCoach'?[['View athlete',async()=>openAthlete(m.athleteId)],['Mark absent',async()=>{await markAthleteAttendance(m.athleteId,'Absent');await openAthlete(m.athleteId);}],['Remove',async()=>{await deleteDoc(item.ref);await loadCoachAthletes();}]]:coachRole==='assistantCoach'?[['Mark absent',async()=>{await markAthleteAttendance(m.athleteId,'Absent');alert('Absence saved.');}]]:[]);if(coachRole!=='headCoach')return;const row=list.lastElementChild;const name=document.createElement('button');name.type='button';name.textContent=m.athleteName;name.onclick=()=>openAthlete(m.athleteId).catch(err=>alert(err.message));row.prepend(name);}});
       e('athleteCount').textContent=count;e('noAthletes').style.display=count?'none':'block';if(!pending.children.length)pending.textContent='No pending requests.';
     }catch(err){pending.textContent=err.message;}
   }
@@ -2637,18 +2606,39 @@
   e('refreshTeamsBtn').onclick=loadMyTeams;
   e('refreshCoachTeamsBtn').onclick=loadCoachAthletes;
 
-  async function renderCompetitionWeighIns(athlete,root,ownView){const uid=auth.currentUser?.uid;if(!uid)return;root.replaceChildren();const add=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;root.append(n);return n;};const field=(label,type)=>{const l=add('label',label),i=document.createElement('input');i.type=type;l.append(i);return i;};const date=field('Competition date','date'),event=field('Event name','text'),weight=field('Official weigh-in (lb)','number'),official=field('Revised official eligibility date (if issued)','date');weight.step='0.1';weight.min='1';weight.max='500';event.maxLength=100;const now=new Date();date.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');const status=add('p','');const save=add('button','Save competition weigh-in');save.type='button';save.onclick=async()=>{save.disabled=true;try{if(!date.value||date.value>date.max||!event.value.trim()||!(Number(weight.value)>0&&Number(weight.value)<=500))throw Error('Enter valid competition details.');if(official.value&&official.value<date.value)throw Error('Revised eligibility cannot precede the competition.');if(!confirm('Save this official competition record?'))return;await setDoc(doc(db,'competitionWeighIns',athlete,'records',date.value),{event:event.value.trim(),weight:Number(weight.value),officialDate:official.value,recordedBy:uid,updatedAt:serverTimestamp()});await renderCompetitionWeighIns(athlete,root,ownView);}catch(err){status.textContent=err.message;}finally{save.disabled=false;}};const snap=await getDocs(collection(db,'competitionWeighIns',athlete,'records'));if(auth.currentUser?.uid!==uid||!root.isConnected)return;let flagged=false,latestOfficial='';if(ownView){for(const row of e('weightTimeline').rows){const c=row.querySelector('.actualWeight');if(!c)continue;const base=Number(c.dataset.baseEstimate);if(Number.isFinite(base)&&base>0){row.cells[2].textContent=base.toFixed(2);row.cells[3].textContent=getWeightClass(base);}}}for(const item of snap.docs.sort((a,b)=>a.id.localeCompare(b.id))){const v=item.data();const cell=ownView?e('weightTimeline').querySelector('[data-date="'+item.id+'"]'):null;const estimate=cell?Number(cell.parentElement.cells[2].textContent):NaN;const baseline=Number(cell?.dataset.baseEstimate);const higher=Number.isFinite(estimate)?v.weight>estimate:Number.isFinite(baseline)&&v.weight>baseline;const row=add('p',item.id+' — '+v.event+' — '+v.weight.toFixed(1)+' lb'+(higher?' | Above estimate: official review required':'')+(v.officialDate?' | Revised official eligibility: '+v.officialDate:''));if(higher){flagged=!v.officialDate;latestOfficial=v.officialDate||'';if(ownView){for(const row of e('weightTimeline').rows){const c=row.querySelector('.actualWeight');if(c&&c.dataset.date>=item.id){row.cells[2].textContent='Review required';row.cells[3].textContent='Not verified';}}}}if(v.officialDate)latestOfficial=v.officialDate;const edit=add('button','Correct '+item.id);edit.type='button';edit.onclick=()=>{date.value=item.id;event.value=v.event;weight.value=v.weight;official.value=v.officialDate||'';};}if(ownView){e('competitionReviewStatus').textContent=(flagged?'Competition weigh-in above estimate. Confirm revised certified plan before relying on this calendar. ':'')+(latestOfficial?'Latest recorded official eligibility date: '+latestOfficial:'');if(flagged){e('targetWeightDateDisplay').textContent='Pending certified review';e('targetDateDisplay').textContent='Pending certified review';}else if(latestOfficial){e('targetWeightDateDisplay').textContent=latestOfficial+' (reported official record)';e('targetDateDisplay').textContent=latestOfficial;}else{const rows=[...e('weightTimeline').rows];const goal=Number(userProfile.goalWeight);const target=rows.find(row=>Number(row.cells[2]?.textContent)<=goal);e('targetWeightDateDisplay').textContent=target?target.cells[0].textContent:'See certified plan';}}}
+  async function renderCompetitionWeighIns(athlete,root,ownView,version=calendarVersion){const uid=auth.currentUser?.uid;if(!uid)return;root.replaceChildren();const add=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;root.append(n);return n;};const field=(label,type)=>{const l=add('label',label),i=document.createElement('input');i.type=type;l.append(i);return i;};const date=field('Competition date','date'),event=field('Event name','text'),weight=field('Official weigh-in (lb)','number'),official=field('Revised official eligibility date (if issued)','date');weight.step='0.1';weight.min='1';weight.max='500';event.maxLength=100;const now=new Date();date.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');const status=add('p','');const save=add('button','Save competition weigh-in');save.type='button';save.onclick=async()=>{save.disabled=true;try{if(!date.value||date.value>date.max||!event.value.trim()||!(Number(weight.value)>0&&Number(weight.value)<=500))throw Error('Enter valid competition details.');if(official.value&&official.value<date.value)throw Error('Revised eligibility cannot precede the competition.');if(!confirm('Save this official competition record?'))return;await setDoc(doc(db,'competitionWeighIns',athlete,'records',date.value),{event:event.value.trim(),weight:Number(weight.value),officialDate:official.value,recordedBy:uid,updatedAt:serverTimestamp()});if(ownView){if(version===calendarVersion)generateTimeline();}else await renderCompetitionWeighIns(athlete,root,false);}catch(err){status.textContent=err.message;}finally{save.disabled=false;}};const snap=await getDocs(collection(db,'competitionWeighIns',athlete,'records'));if(auth.currentUser?.uid!==uid||!root.isConnected)return;
+    if(ownView && version!==calendarVersion)return;
+    const docs=[...snap.docs].sort((a,b)=>a.id.localeCompare(b.id));
+    const records=new Map(docs.map(item=>[item.id,pounds(item.data().weight)]));
+    const plan=ownView?renderCalendar(records):null;
+    let latest='';
+    for(const item of docs){
+      const v=item.data(), value=records.get(item.id);
+      if(v.officialDate)latest=v.officialDate;
+      add('p',item.id+' — '+v.event+' — '+(value?value.toFixed(1)+' lb':'Check weight')+
+        (plan?.higher.has(item.id)?' | Above estimate: official review required':'')+
+        (v.officialDate?' | Reported official date: '+v.officialDate:''));
+      const edit=add('button','Correct '+item.id);
+      edit.type='button';
+      edit.onclick=()=>{date.value=item.id;event.value=v.event;weight.value=value??'';official.value=v.officialDate||'';};
+    }
+    if(ownView){
+      e('competitionReviewStatus').textContent=(plan?.review?'Recalculated estimates require certified review. ':'')+
+        (latest?'Reported official eligibility date: '+latest:'');
+      loadActualWeights();
+    }
+  }
   let activeVideoURL=null;
   function clearVideoPlayback(){if(activeVideoURL){URL.revokeObjectURL(activeVideoURL);activeVideoURL=null;}document.querySelectorAll('video.cutiq-private-video').forEach(v=>{v.pause();v.removeAttribute('src');v.remove();});}
   onAuthStateChanged(auth,()=>clearVideoPlayback());
-  async function videoPlay(athlete,id,root){const viewer=auth.currentUser?.uid;clearVideoPlayback();const blob=await getBlob(storageRef(videoStorage,'matchVideos/'+athlete+'/'+id),100*1024*1024);if(auth.currentUser?.uid!==viewer||!root.isConnected)return;clearVideoPlayback();activeVideoURL=URL.createObjectURL(blob);const v=document.createElement('video');v.className='cutiq-private-video';v.controls=true;v.playsInline=true;v.style.maxWidth='100%';v.src=activeVideoURL;root.append(v);}
+  async function videoPlay(athlete,id,root){const viewer=auth.currentUser?.uid;clearVideoPlayback();const blob=await getBlob(storageRef(videoStorage,'matchVideos/'+athlete+'/'+id),500000000);if(auth.currentUser?.uid!==viewer||!root.isConnected)return;clearVideoPlayback();activeVideoURL=URL.createObjectURL(blob);const v=document.createElement('video');v.className='cutiq-private-video';v.controls=true;v.playsInline=true;v.style.maxWidth='100%';v.src=activeVideoURL;root.append(v);}
   function videoRow(root,athlete,id,data){const row=document.createElement('div');row.className='card';const p=document.createElement('p');p.textContent=[data.date,data.event,data.opponent,data.result].filter(Boolean).join(' — ');row.append(p);root.append(row);const action=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await fn();}catch(err){alert(err.message);}finally{b.disabled=false;}};row.append(b);};action('Watch match',()=>videoPlay(athlete,id,row));return action;}
   async function videoLibrary(){const uid=auth.currentUser?.uid;if(!uid||coachMode)return;const root=e('videoLibrary');clearVideoPlayback();root.replaceChildren();const [videos,teams]=await Promise.all([getDocs(collection(db,'matchVideos',uid,'videos')),getDocs(query(collection(db,'teamMemberships'),where('athleteId','==',uid)))]);if(auth.currentUser?.uid!==uid)return;for(const item of videos.docs){const data=item.data(),action=videoRow(root,uid,item.id,data);for(const t of teams.docs){const m=t.data();if(m.status!=='approved')continue;const ref=doc(db,'videoShares',m.coachId,'athletes',uid,'videos',item.id);action('Share with '+m.teamName,async()=>{if(!confirm('Confirm permission to share this match with '+m.teamName))return;const {event,opponent,date,result}=data;await setDoc(ref,{event,opponent,date,result});alert('Shared.');});action('Read feedback from '+m.teamName,async()=>{const notes=await getDocs(collection(ref,'feedback'));alert(notes.docs.map(n=>n.data().seconds+'s — '+n.data().text).join('\n')||'No feedback yet.');});action('Revoke '+m.teamName,async()=>{await deleteDoc(ref);alert('Sharing revoked. Previously viewed copies cannot be recalled.');});}action('Delete video',async()=>{if(!confirm('Permanently delete this match video?'))return;await deleteObject(storageRef(videoStorage,'matchVideos/'+uid+'/'+item.id));for(const t of teams.docs)await deleteDoc(doc(db,'videoShares',t.data().coachId,'athletes',uid,'videos',item.id));await deleteDoc(item.ref);await videoLibrary();});}if(videos.empty)root.textContent='No match videos yet.';}
   e('videoRefresh').onclick=()=>videoLibrary().catch(err=>e('videoStatus').textContent=err.message);
-  e('videoUpload').onclick=async()=>{const uid=auth.currentUser?.uid,file=e('videoFile').files[0],status=e('videoStatus'),btn=e('videoUpload');if(!uid||coachMode||!file||!e('videoConsent').checked||!e('videoDate').value||!e('videoEvent').value.trim()){status.textContent='Enter event and date, select a video and confirm permission.';return;}if(file.size>100*1024*1024||!['video/mp4','video/quicktime','video/webm'].includes(file.type)){status.textContent='Choose an MP4, MOV or WebM video under 100 MB.';return;}btn.disabled=true;try{const record=doc(collection(db,'matchVideos',uid,'videos'));const object=storageRef(videoStorage,'matchVideos/'+uid+'/'+record.id);const task=uploadBytesResumable(object,file,{contentType:file.type});await new Promise((resolve,reject)=>task.on('state_changed',x=>status.textContent='Uploading '+Math.round(100*x.bytesTransferred/x.totalBytes)+'%',reject,resolve));try{await setDoc(record,{event:e('videoEvent').value.trim(),opponent:e('videoOpponent').value.trim(),date:e('videoDate').value,result:e('videoResult').value.trim(),createdAt:serverTimestamp()});}catch(err){await deleteObject(object).catch(()=>{});throw err;}status.textContent='Private video saved.';e('videoFile').value='';e('videoConsent').checked=false;await videoLibrary();}catch(err){status.textContent=err.message;}finally{btn.disabled=false;}};
+  e('videoUpload').onclick=async()=>{const uid=auth.currentUser?.uid,file=e('videoFile').files[0],status=e('videoStatus'),btn=e('videoUpload');if(!uid||coachMode||!file||!e('videoConsent').checked||!e('videoDate').value||!e('videoEvent').value.trim()){status.textContent='Enter event and date, select a video and confirm permission.';return;}if(!file.size||file.size>500000000||!['video/mp4','video/quicktime','video/webm'].includes(file.type)){status.textContent='Choose an MP4, MOV or WebM video up to 500 MB.';return;}btn.disabled=true;try{const record=doc(collection(db,'matchVideos',uid,'videos'));const object=storageRef(videoStorage,'matchVideos/'+uid+'/'+record.id);const task=uploadBytesResumable(object,file,{contentType:file.type});await new Promise((resolve,reject)=>task.on('state_changed',x=>status.textContent='Uploading '+Math.round(100*x.bytesTransferred/x.totalBytes)+'%',reject,resolve));try{await setDoc(record,{event:e('videoEvent').value.trim(),opponent:e('videoOpponent').value.trim(),date:e('videoDate').value,result:e('videoResult').value.trim(),createdAt:serverTimestamp()});}catch(err){await deleteObject(object).catch(()=>{});throw err;}status.textContent='Private video saved.';e('videoFile').value='';e('videoConsent').checked=false;await videoLibrary();}catch(err){status.textContent=err.message;}finally{btn.disabled=false;}};
   async function coachVideos(uid,athlete,root){const snap=await getDocs(collection(db,'videoShares',uid,'athletes',athlete,'videos'));if(auth.currentUser?.uid!==uid||!root.isConnected)return;for(const item of snap.docs){const action=videoRow(root,athlete,item.id,item.data());const ref=collection(db,'videoShares',uid,'athletes',athlete,'videos',item.id,'feedback');action('Add timestamped feedback',async()=>{const seconds=Number(prompt('Video timestamp in seconds','0'));const note=prompt('Coaching feedback');if(!note||!Number.isFinite(seconds)||seconds<0||seconds>86400)return;await setDoc(doc(ref),{seconds,text:note.slice(0,2000),createdAt:serverTimestamp()});alert('Feedback saved.');});action('Read feedback',async()=>{const notes=await getDocs(ref);alert(notes.docs.map(n=>n.data().seconds+'s — '+n.data().text).join('\n')||'No feedback yet.');});}if(snap.empty)root.textContent='No shared match videos.';}
-  async function markAthleteAttendance(id,status){const uid=auth.currentUser?.uid;if(!coachMode||!uid||!window.teamRoster?.some(m=>m.athleteId===id))throw Error('Approved athlete required');const date=eventDate();const event=await getDoc(doc(db,'coaches',uid,'events',date));if(!event.exists())throw Error('Save a team event for the selected date first.');if(date>new Date().toISOString().slice(0,10))throw Error('Cannot record future attendance');const ref=doc(db,'coaches',uid,'attendance',date);await runTransaction(db,async tx=>{const old=await tx.get(ref);tx.set(ref,{statuses:{...(old.data()?.statuses||{}),[id]:status}});});}
-  async function openAthlete(id){clearVideoPlayback();const uid=auth.currentUser?.uid,roster=window.teamRoster||[],index=roster.findIndex(m=>m.athleteId===id);if(!coachMode||!uid||index<0)throw Error('Approved athlete required');const m=roster[index],root=e('athleteReview');root.hidden=false;root.replaceChildren();const add=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;root.append(n);return n;};const button=(t,fn)=>{const b=add('button',t);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn();}catch(err){alert(err.message);}finally{b.disabled=false;}};return b;};button('Back to roster',()=>{clearVideoPlayback();root.hidden=true;root.replaceChildren();});if(index>0)button('Previous athlete',()=>openAthlete(roster[index-1].athleteId));if(index+1<roster.length)button('Next athlete',()=>openAthlete(roster[index+1].athleteId));add('h2',m.athleteName+' — read-only dashboard');add('p',m.certification?'Official class '+m.certification.weightClass+' | minimum '+m.certification.minimum+' | eligible '+m.certification.eligible:'Certification not shared');const [share,attendance,events,notes,account,matches]=await Promise.all([getDoc(doc(db,'athleteShares',uid,'members',id)),getDocs(collection(db,'coaches',uid,'attendance')),getDocs(collection(db,'coaches',uid,'events')),getDocs(collection(db,'coaches',uid,'athleteNotes',id,'entries')),getDoc(doc(db,'coaches',uid,'accountability',id)),getDocs(query(collection(db,'coaches',uid,'matches'),where('athleteId','==',id)))]);if(auth.currentUser?.uid!==uid||!root.contains(root.querySelector('h2'))||root.querySelector('h2')?.textContent!==m.athleteName+' — read-only dashboard')return;const shared=share.data();add('h3','Official assessment date correction');const dateField=add('input','');dateField.type='date';dateField.value=shared?.profile?.assessmentDate||'';const now=new Date();dateField.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');button('Save corrected assessment date',async()=>{const date=dateField.value;if(!date||date>dateField.max)throw Error('Enter a valid official assessment date.');if(auth.currentUser?.uid!==uid||!coachMode)throw Error('Coach sign-in required');if(!confirm('Correct the official assessment date to '+date+'? This changes the estimated calendar, not official certification.'))return;await updateDoc(doc(db,'athletes',id),{assessmentDate:date,assessmentDateAudit:{coachId:uid,changedAt:serverTimestamp()}});alert('Assessment date corrected. The athlete calendar will update on reload. Shared snapshots remain unchanged until republished.');});add('h3','Shared profile');if(shared){const p=shared.profile;for(const [k,label] of Object.entries({age:'Age',height:'Height (in)',assessment:'Assessment (lb)',minimum:'Estimated minimum (lb)',weight:'Recorded weight (lb)',bodyFat:'Body fat (%)',competition:'Competition date'}))if(p[k]!==undefined)add('p',label+': '+p[k]);for(const [key,label] of [['weights','Weight history (lb)'],['hydration','Hydration history (oz)']])if(p[key]){add('h4',label);for(const x of p[key])add('p',x.date+': '+x.value);}if(p.meals){add('h4','Shared weekly meals');for(const [day,slots] of Object.entries(p.meals))add('p',day+': '+Object.values(slots).join(' / '));}add('h3','Academic tracking');add('p',shared.academics||'No grades shared.');add('small','Self-reported snapshot; confirm official grades with the school.');}else add('p','No dashboard or academic snapshot shared.');add('h3','Official competition weigh-ins');const weighRoot=add('div','');renderCompetitionWeighIns(id,weighRoot,false).catch(err=>weighRoot.textContent=err.message);add('h3','Attendance');const names=new Map(events.docs.map(x=>[x.id,x.data().name]));const rows=attendance.docs.map(x=>({date:x.id,status:x.data().statuses?.[id],name:names.get(x.id)})).filter(x=>x.status&&x.status!=='Unmarked'&&x.name).sort((a,b)=>a.date.localeCompare(b.date));const missed=rows.filter(x=>x.status==='Absent'&&x.date>(account.data()?.clearedThrough||''));add('p',missed.length>=3?'PROBATION — review required':missed.length+' unexcused absences since last clearance');for(const x of rows)add('p',x.date+' — '+x.name+' — '+x.status);for(const status of ['Present','Absent','Excused','Late','Injured'])button('Mark '+status,async()=>{await markAthleteAttendance(id,status);await openAthlete(id);});if(missed.length>=3){button('Prepare probation email',()=>{const body='Dear athlete and parent/guardian,\\n\\nAttendance records show the following unexcused absences:\\n'+missed.map(x=>x.date+' — '+x.name).join('\\n')+'\\n\\nUnder the team attendance policy, the athlete is on probation. Please contact the coaching staff to review these records.';const a=document.createElement('a');a.href='mailto:?subject='+encodeURIComponent('Team attendance probation notice')+'&body='+encodeURIComponent(body);a.click();});button('Clear probation after review',async()=>{if(!confirm('Clear the current absence count? History will remain.'))return;await setDoc(doc(db,'coaches',uid,'accountability',id),{clearedThrough:missed[missed.length-1].date,reviewedAt:new Date()});await openAthlete(id);});}add('h3','Shared match videos');const videoRoot=add('div','');coachVideos(uid,id,videoRoot).catch(err=>videoRoot.textContent=err.message);add('h3','Match history');for(const x of matches.docs){const v=x.data();add('p',v.date+' — '+v.opponent+' — '+v.result);}add('h3','Private coach notes');for(const x of notes.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0))){const v=x.data();add('p',v.category+' — '+(v.createdAt?.toDate().toLocaleDateString()||'')+': '+v.text);}const category=add('select','');for(const v of ['General','Technique','Training','Competition','Development','Academic','Follow-up'])category.add(new Option(v,v));const note=add('textarea','');note.maxLength=2000;note.placeholder='Private coaching note';button('Save note',async()=>{if(!note.value.trim())throw Error('Enter a note');await setDoc(doc(collection(db,'coaches',uid,'athleteNotes',id,'entries')),{text:note.value.trim(),category:category.value,createdAt:new Date()});await openAthlete(id);});button('Print athlete report',()=>{const w=window.open('','','width=800,height=600');if(!w)throw Error('Allow popups');const p=w.document.createElement('pre');p.style.whiteSpace='pre-wrap';p.textContent=root.innerText;w.document.body.append(p);w.print();});root.scrollIntoView({block:'start'});}
+  async function markAthleteAttendance(id,status){const uid=teamOwnerId;if(!['headCoach','assistantCoach'].includes(coachRole)||!coachMode||!uid||!window.teamRoster?.some(m=>m.athleteId===id))throw Error('Approved athlete required');const date=eventDate();const event=await getDoc(doc(db,'coaches',uid,'events',date));if(!event.exists())throw Error('Save a team event for the selected date first.');if(date>localDay())throw Error('Cannot record future attendance');const ref=doc(db,'coaches',uid,'attendance',date);await runTransaction(db,async tx=>{const old=await tx.get(ref);tx.set(ref,{statuses:{...(old.data()?.statuses||{}),[id]:status}});});}
+  async function openAthlete(id){clearVideoPlayback();const uid=auth.currentUser?.uid,roster=window.teamRoster||[],index=roster.findIndex(m=>m.athleteId===id);if(!coachMode||!uid||index<0)throw Error('Approved athlete required');const m=roster[index],root=e('athleteReview');root.hidden=false;root.replaceChildren();const add=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;root.append(n);return n;};const button=(t,fn)=>{const b=add('button',t);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn();}catch(err){alert(err.message);}finally{b.disabled=false;}};return b;};button('Back to roster',()=>{clearVideoPlayback();root.hidden=true;root.replaceChildren();});if(index>0)button('Previous athlete',()=>openAthlete(roster[index-1].athleteId));if(index+1<roster.length)button('Next athlete',()=>openAthlete(roster[index+1].athleteId));add('h2',m.athleteName+' — read-only dashboard');add('p',m.certification?'Official class '+m.certification.weightClass+' | minimum '+m.certification.minimum+' | eligible '+m.certification.eligible:'Certification not shared');const [share,attendance,events,notes,account,matches]=await Promise.all([getDoc(doc(db,'athleteShares',uid,'members',id)),getDocs(collection(db,'coaches',uid,'attendance')),getDocs(collection(db,'coaches',uid,'events')),getDocs(collection(db,'coaches',uid,'athleteNotes',id,'entries')),getDoc(doc(db,'coaches',uid,'accountability',id)),getDocs(query(collection(db,'coaches',uid,'matches'),where('athleteId','==',id)))]);if(auth.currentUser?.uid!==uid||!root.contains(root.querySelector('h2'))||root.querySelector('h2')?.textContent!==m.athleteName+' — read-only dashboard')return;const shared=share.data();add('h3','Official assessment date correction');const dateField=add('input','');dateField.type='date';dateField.value=shared?.profile?.assessmentDate||'';const now=new Date();dateField.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');button('Save corrected assessment date',async()=>{const date=dateField.value;if(!date||date>dateField.max)throw Error('Enter a valid official assessment date.');if(auth.currentUser?.uid!==uid||!coachMode)throw Error('Coach sign-in required');if(!confirm('Correct the official assessment date to '+date+'? This changes the estimated calendar, not official certification.'))return;await updateDoc(doc(db,'athletes',id),{assessmentDate:date,assessmentDateAudit:{coachId:uid,changedAt:serverTimestamp()}});alert('Assessment date corrected. The athlete calendar will update on reload. Shared snapshots remain unchanged until republished.');});add('h3','Shared profile');if(shared){const p=shared.profile;for(const [k,label] of Object.entries({age:'Age',height:'Height (in)',assessment:'Assessment (lb)',minimum:'Plan minimum (lb, athlete reported)',weight:'Recorded weight (lb)',bodyFat:'Body fat (%)',competition:'Competition date'}))if(p[k]!==undefined)add('p',label+': '+p[k]);for(const [key,label] of [['weights','Weight history (lb)'],['hydration','Hydration history (oz)']])if(p[key]){add('h4',label);for(const x of p[key])add('p',x.date+': '+x.value);}if(p.meals){add('h4','Shared weekly meals');for(const [day,slots] of Object.entries(p.meals))add('p',day+': '+Object.values(slots).join(' / '));}add('h3','Academic tracking');add('p',shared.academics||'No grades shared.');add('small','Self-reported snapshot; confirm official grades with the school.');}else add('p','No dashboard or academic snapshot shared.');add('h3','Official competition weigh-ins');const weighRoot=add('div','');renderCompetitionWeighIns(id,weighRoot,false).catch(err=>weighRoot.textContent=err.message);add('h3','Attendance');const names=new Map(events.docs.map(x=>[x.id,x.data().name]));const rows=attendance.docs.map(x=>({date:x.id,status:x.data().statuses?.[id],name:names.get(x.id)})).filter(x=>x.status&&x.status!=='Unmarked'&&x.name).sort((a,b)=>a.date.localeCompare(b.date));const missed=rows.filter(x=>x.status==='Absent'&&x.date>(account.data()?.clearedThrough||''));add('p',missed.length>=3?'PROBATION — review required':missed.length+' unexcused absences since last clearance');for(const x of rows)add('p',x.date+' — '+x.name+' — '+x.status);for(const status of ['Present','Absent','Excused','Late','Injured'])button('Mark '+status,async()=>{await markAthleteAttendance(id,status);await openAthlete(id);});if(missed.length>=3){button('Prepare probation email',()=>{const body='Dear athlete and parent/guardian,\\n\\nAttendance records show the following unexcused absences:\\n'+missed.map(x=>x.date+' — '+x.name).join('\\n')+'\\n\\nUnder the team attendance policy, the athlete is on probation. Please contact the coaching staff to review these records.';const a=document.createElement('a');a.href='mailto:?subject='+encodeURIComponent('Team attendance probation notice')+'&body='+encodeURIComponent(body);a.click();});button('Clear probation after review',async()=>{if(!confirm('Clear the current absence count? History will remain.'))return;await setDoc(doc(db,'coaches',uid,'accountability',id),{clearedThrough:missed[missed.length-1].date,reviewedAt:new Date()});await openAthlete(id);});}add('h3','Shared match videos');const videoRoot=add('div','');coachVideos(uid,id,videoRoot).catch(err=>videoRoot.textContent=err.message);add('h3','Match history');for(const x of matches.docs){const v=x.data();add('p',v.date+' — '+v.opponent+' — '+v.result);}add('h3','Private coach notes');for(const x of notes.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0))){const v=x.data();add('p',v.category+' — '+(v.createdAt?.toDate().toLocaleDateString()||'')+': '+v.text);}const category=add('select','');for(const v of ['General','Technique','Training','Competition','Development','Academic','Follow-up'])category.add(new Option(v,v));const note=add('textarea','');note.maxLength=2000;note.placeholder='Private coaching note';button('Save note',async()=>{if(!note.value.trim())throw Error('Enter a note');await setDoc(doc(collection(db,'coaches',uid,'athleteNotes',id,'entries')),{text:note.value.trim(),category:category.value,createdAt:new Date()});await openAthlete(id);});button('Print athlete report',()=>{const w=window.open('','','width=800,height=600');if(!w)throw Error('Allow popups');const p=w.document.createElement('pre');p.style.whiteSpace='pre-wrap';p.textContent=root.innerText;w.document.body.append(p);w.print();});root.scrollIntoView({block:'start'});}
   window.switchToAthleteProfile = openAthlete;
   // Initialize Energy Cards - Customized by Profile
   function initializeEnergyCards() {
@@ -2677,7 +2667,7 @@
     const dailyTarget = window.currentMealDailyTarget || 2000;
     const assessmentWeight = userProfile?.assessmentWeight || 150;
     const todayWeight = userProfile?.todayWeight || assessmentWeight;
-    const goalWeight = userProfile?.goalWeight || assessmentWeight - 5;
+    const goalWeight = userProfile?.goalWeight || assessmentWeight;
 
     // Calculate portion adjustment based on current weight and goals
     // Lighter athletes need smaller portions
@@ -2840,13 +2830,29 @@
   for(const t of ['Unspecified','Single leg','Double leg','High crotch','Sweep single','Fireman’s carry','Arm drag','Snap down','Ankle pick','Duck under','Throw','Cradle','Half nelson','Stand-up','Switch','Sit-out','Mat return','Other'])e('statTechnique').add(new Option(t,t));
   for(const [type,f,g] of statTypes){const b=document.createElement('button');b.type='button';b.textContent=type;b.onclick=()=>{if(!coachMode||!auth.currentUser||!e('statAthlete').value)return;if(statActions.length>=500)return alert('Maximum 500 actions per match');statActions.push({type,for:f,against:g,period:e('statPeriod').value,time:e('statTime').value,technique:e('statTechnique').value});statRender();};const category=g>0||type==='Pinned'?'Opponent / points conceded':/Penalty|Stall/.test(type)?'Penalties':/Near fall|Mat return|^Pin$/.test(type)?'Top position':/Escape|Reversal/.test(type)?'Bottom position':'Neutral / defense';let group=Array.from(e('statButtons').children).find(d=>d.dataset.category===category);if(!group){group=document.createElement('details');group.dataset.category=category;const h=document.createElement('summary');h.textContent=category;const grid=document.createElement('div');grid.className='stat-control-grid';group.append(h,grid);e('statButtons').append(group);}if(g>0||type==='Pinned')b.classList.add('stat-conceded');group.lastElementChild.append(b);}
   e('statUndo').onclick=()=>{statActions.pop();statRender();};
-  function statClear(){document.getElementById('aiPerformanceReport')?.remove();e('aiObservations').textContent='';e('aiStatus').textContent='';statActions=[];statEditId=null;for(const id of ['statOpponent','statEvent','statTime','statResult'])e(id).value='';e('statDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);e('statSaveStatus').textContent='';statRender();}
+  async function listSharedMatches(){
+    const athlete=e('statAthlete').value,uid=auth.currentUser?.uid,select=e('sharedMatch');
+    select.replaceChildren(new Option('Use a local file',''));
+    select.parentElement.hidden=coachRole!=='headCoach';
+    if(!athlete||coachRole!=='headCoach'||!uid)return;
+    try{
+      const snap=await getDocs(collection(db,'videoShares',uid,'athletes',athlete,'videos'));
+      if(auth.currentUser?.uid!==uid||e('statAthlete').value!==athlete)return;
+      for(const item of snap.docs){
+        const data=item.data();
+        select.add(new Option([data.date,data.event,data.opponent].filter(Boolean).join(' — '),item.id));
+      }
+    }catch(err){e('aiStatus').textContent='Shared videos unavailable. '+err.message;}
+  }
+  e('sharedMatch').onchange=()=>{e('aiConsent').checked=false;e('aiMatchVideo').value='';};
+  e('aiMatchVideo').onchange=()=>{e('aiConsent').checked=false;e('sharedMatch').value='';};
+  function statClear(){e('sharedMatch').value='';e('aiConsent').checked=false;e('aiMatchVideo').value='';document.getElementById('aiPerformanceReport')?.remove();e('aiObservations').textContent='';e('aiStatus').textContent='';statActions=[];statEditId=null;for(const id of ['statOpponent','statEvent','statTime','statResult'])e(id).value='';e('statDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);e('statSaveStatus').textContent='';statRender();}
   e('statNew').onclick=()=>{if(!statActions.length||confirm('Clear current match?'))statClear();};
   function statSummary(root,records){root.replaceChildren();const a=records.flatMap(m=>m.actions||[]),wins=records.filter(m=>m.result.startsWith('Win')).length,losses=records.filter(m=>m.result.startsWith('Loss')).length;statText(root,'Record: '+wins+'–'+losses+' | Win rate: '+statRate(wins,wins+losses));for(const kind of ['Pin','Technical fall','Major decision','Decision','Forfeit'])statText(root,kind+' wins: '+records.filter(m=>m.result==='Win - '+kind).length);statText(root,'Points scored / allowed: '+statSum(a,'for')+' / '+statSum(a,'against'));statText(root,'Takedowns: '+statCount(a,'Takedown scored')+' / '+statCount(a,'Takedown attempt')+' | Success: '+statRate(statCount(a,'Takedown scored'),statCount(a,'Takedown attempt')));statText(root,'Takedown defense: '+statCount(a,'Takedown defended')+' / '+statCount(a,'Opponent takedown attempt')+' | Rate: '+statRate(statCount(a,'Takedown defended'),statCount(a,'Opponent takedown attempt')));statText(root,'Escapes: '+statCount(a,'Escape scored')+' | Reversals: '+statCount(a,'Reversal')+' | Near-fall points: '+statSum(a.filter(x=>x.type.startsWith('Near fall ')&&!x.type.includes('allowed')),'for'));for(const p of ['1','2','3','OT']){const b=a.filter(x=>x.period===p);statText(root,'Period '+p+': '+statSum(b,'for')+' scored / '+statSum(b,'against')+' allowed');}for(const t of [...new Set(a.map(x=>x.technique))].filter(x=>x&&x!=='Unspecified')){const b=a.filter(x=>x.technique===t);statText(root,t+': '+statCount(b,'Takedown scored')+' / '+statCount(b,'Takedown attempt')+' takedowns');}}
   function statReports(){const id=e('statAthlete').value,records=statRecords.filter(m=>m.athleteId===id);statSummary(e('statSeason'),records);const root=e('statHistory');root.replaceChildren();for(const m of records.sort((a,b)=>b.date.localeCompare(a.date))){const row=document.createElement('div');row.textContent=m.date+' | '+m.opponent+' | '+m.result+' | '+statSum(m.actions,'for')+'–'+statSum(m.actions,'against')+' ';const b=document.createElement('button');b.type='button';b.textContent='Edit';b.onclick=()=>{if(statActions.length&&!confirm('Replace current draft?'))return;statEditId=m.id;statActions=JSON.parse(JSON.stringify(m.actions));for(const [id,key] of [['statOpponent','opponent'],['statEvent','event'],['statDate','date'],['statResult','result']])e(id).value=m[key];statRender();};row.append(b);root.append(row);}statSummary(e('statTeam'),statRecords);}
-  async function statLoad(){if(!coachMode||!auth.currentUser||!teamOwnerId)throw Error('Coach sign-in required');const uid=teamOwnerId;if(statOwner!==uid){statOwner=uid;statClear();}await loadCoachAthletes();const select=e('statAthlete'),old=select.value;select.replaceChildren(new Option('Select athlete',''));for(const m of window.teamRoster||[])select.add(new Option(m.athleteName,m.athleteId));if([...select.options].some(o=>o.value===old))select.value=old;const snap=await getDocs(collection(db,'coaches',uid,'matches'));statRecords=snap.docs.map(d=>({...d.data(),id:d.id}));statReports();}
+  async function statLoad(){if(!coachMode||!auth.currentUser||!teamOwnerId)throw Error('Coach sign-in required');const uid=teamOwnerId;if(statOwner!==uid){statOwner=uid;statClear();}await loadCoachAthletes();const select=e('statAthlete'),old=select.value;select.replaceChildren(new Option('Select athlete',''));for(const m of window.teamRoster||[])select.add(new Option(m.athleteName,m.athleteId));if([...select.options].some(o=>o.value===old))select.value=old;const snap=await getDocs(collection(db,'coaches',uid,'matches'));statRecords=snap.docs.map(d=>({...d.data(),id:d.id}));statReports();listSharedMatches();}
   function statAction(id,fn){e(id).onclick=async()=>{try{await fn();e('statStatus').textContent='Done.';}catch(err){e('statStatus').textContent=err.message;}};}
-  statAction('statRefresh',statLoad);e('statAthlete').onchange=()=>{statClear();statReports();};
+  statAction('statRefresh',statLoad);e('statAthlete').onchange=()=>{statClear();statReports();listSharedMatches();};
   e('statSave').onclick=async()=>{const b=e('statSave'),status=e('statSaveStatus');b.disabled=true;status.textContent='Checking match details…';try{const uid=teamOwnerId,athleteId=e('statAthlete').value,date=e('statDate').value,result=e('statResult').value,opponent=e('statOpponent').value.trim(),event=e('statEvent').value.trim();if(!coachMode||!auth.currentUser||!uid)throw Error('Sign in as an authorized coach.');for(const [id,value,label] of [['statAthlete',athleteId,'athlete'],['statDate',date,'match date'],['statOpponent',opponent,'opponent name'],['statResult',result,'official result']]){if(!value){if(id==='statResult')e('aiReview').open=true;e(id).focus();throw Error('Enter the '+label+' before saving.');}}if(!(window.teamRoster||[]).some(m=>m.athleteId===athleteId))throw Error('Refresh approved roster');const id=statEditId||crypto.randomUUID();status.textContent='Saving match…';await setDoc(doc(db,'coaches',uid,'matches',id),{athleteId,date,result,opponent,event,actions:statActions});statEditId=id;status.textContent='Match saved successfully.';try{await statLoad();}catch(err){status.textContent='Match saved, but statistics refresh failed: '+err.message;}}catch(err){status.textContent='Not saved: '+(err.code==='permission-denied'?'Permission denied. Check approved team membership and coach access.':err.message);}finally{b.disabled=false;}};
   e('statPrint').onclick=()=>{const w=window.open('','','width=800,height=600');if(!w)return alert('Allow popups');const h=w.document.createElement('h1');h.textContent='CutIQ Match Statistics';w.document.body.append(h);for(const id of ['statSeason','statTeam']){const p=w.document.createElement('pre');p.textContent=e(id).innerText;p.style.whiteSpace='pre-wrap';w.document.body.append(p);}w.print();};
   e('matchStatsCenter').addEventListener('toggle',()=>{if(e('matchStatsCenter').open)statLoad().catch(err=>e('statStatus').textContent=err.message);});
@@ -2895,8 +2901,9 @@
     for(const id of ['practiceBuild','practicePrint'])e(id).disabled=coachRole==='volunteerCoach';
     if(coachRole==='volunteerCoach'){
       for(const id of ['liveClock','tournamentCenter','matchStatsCenter','scoutCenter','aiScoutingCenter'])if(e(id))e(id).hidden=true;
-      for(const button of e('coachPage').querySelectorAll('button'))button.hidden=true;
+      for(const button of e('coachPage').querySelectorAll('button'))if(!button.closest('.ui-coach-nav'))button.hidden=true;
       for(const id of ['refreshCoachTeamsBtn','refreshCoachEvents','printTeamRoster'])e(id).hidden=false;
+      for(const b of e('coachPage').querySelectorAll('.ui-coach-nav button'))b.hidden=!['Team & roster','Practice','Competition'].includes(b.textContent);
       e('refreshCoachTeamsBtn').disabled=false;e('refreshCoachEvents').disabled=false;
       e('saveCoachEvent').hidden=true;e('showAttendance').hidden=true;e('saveTeamAnnouncement').hidden=true;
       practiceLoad.hidden=false;
@@ -2970,7 +2977,9 @@
   function aiScoutDraft(){return {id:aiScoutId||(aiScoutId=crypto.randomUUID()),name:e('aiScoutName').value.trim(),observations:e('aiScoutObservations').value,strengths:e('aiScoutStrengths').value,plan:e('aiScoutPlan').value,confirmed:e('aiScoutConfirmed').value,updatedAt:new Date().toISOString()};}
 
   async function uploadAiVideo(endpoint,file,headers,status){
-    const send=async(extra,body)=>{const response=await fetch(endpoint,{method:'POST',headers:{...headers,...extra},body});const data=await response.json();if(!response.ok)throw Error(data.error||'Video request failed');return data;};
+    if(!file.size||file.size>500000000)throw Error('Choose a video up to 500 MB');
+    const uploadOwner=auth.currentUser?.uid;
+    const send=async(extra,body)=>{if(extra['X-Upload-Mode']!=='cleanup'&&uploadOwner!==auth.currentUser?.uid)throw Error('Account changed.');const response=await fetch(endpoint,{method:'POST',headers:{...headers,...extra},body});const data=await response.json();if(!response.ok)throw Error(data.error||'Video request failed');return data;};
     if(file.size<=12000000){status.textContent='Uploading small video and processing AI analysis…';return send({},file);}
     let session='',finalized=false;
     try{
@@ -3015,7 +3024,15 @@
   e('aiScoutSave').onclick=async()=>{try{const uid=coachUID();if(!['headCoach','assistantCoach'].includes(coachRole))throw Error('This role cannot save scouting reports.');const report=aiScoutDraft();if(!report.name)throw Error('Enter an opponent or team name.');await setDoc(doc(db,'coaches',uid,'aiScouting',report.id),report);e('aiScoutStatus').textContent='Opponent profile saved. AI sections remain unverified.';}catch(err){e('aiScoutStatus').textContent=err.message;}};
   e('aiScoutLoad').onclick=async()=>{try{const uid=coachUID(),report=await pickSaved(uid,'aiScouting',x=>x.name+' — '+x.updatedAt);aiScoutId=report.id;for(const [id,key] of [['aiScoutName','name'],['aiScoutObservations','observations'],['aiScoutStrengths','strengths'],['aiScoutPlan','plan'],['aiScoutConfirmed','confirmed']])e(id).value=report[key]||'';e('aiScoutStatus').textContent='Profile loaded. AI sections remain unverified.';}catch(err){e('aiScoutStatus').textContent=err.message;}};
   e('aiScoutPrint').onclick=()=>{try{coachUID();const report=aiScoutDraft();if(!report.name)throw Error('Enter an opponent or team name.');printText('CutIQ Opponent Scouting — '+report.name,['UNVERIFIED AI OBSERVATIONS — review against source video',report.observations,'UNVERIFIED AI STRENGTHS AND WEAKNESSES',report.strengths,'UNVERIFIED AI PREPARATION / DRILLS / COUNTERS',report.plan,'COACH-CONFIRMED FACTS',report.confirmed||'None recorded'].join('\n\n'));}catch(err){e('aiScoutStatus').textContent=err.message;}};
-  e('aiAnalyze').onclick=async()=>{const b=e('aiAnalyze'),status=e('aiStatus');try{if(!coachMode||!auth.currentUser||!e('statAthlete').value)throw Error('Select an approved athlete first');const file=e('aiMatchVideo').files[0],singlet=e('aiSinglet').value.trim();if(!file||!singlet||!e('aiConsent').checked)throw Error('Select video, identify wrestler and confirm permission');if(!file.size||file.size>500000000)throw Error('Choose a video up to 500 MB');if(!['video/mp4','video/quicktime','video/webm'].includes(file.type))throw Error('Use MP4, MOV or WebM.');if(statActions.length&&!confirm('Replace current match actions with AI analysis?'))return;b.disabled=true;status.textContent='Analyzing video…';const uid=auth.currentUser.uid,athlete=e('statAthlete').value;const token=await auth.currentUser.getIdToken(true);const data=await uploadAiVideo('https://cutiq-food-api.kennymaynard-07.workers.dev/analyze',file,{Authorization:'Bearer '+token,'Content-Type':file.type,'X-Singlet':singlet.replace(/[^ -~]/g,' ')},status);if(auth.currentUser?.uid!==uid||e('statAthlete').value!==athlete)throw Error('Athlete changed during analysis');if(!Array.isArray(data.actions))throw Error('AI returned no valid action list');statEditId=null;statActions=data.actions.slice(0,500).flatMap(x=>{const t=statTypes.find(t=>t[0]===x.type);if(!t)return [];return [{type:t[0],for:t[1],against:t[2],period:['1','2','3','OT'].includes(String(x.period))?String(x.period):'1',time:String(x.time||'').slice(0,20),technique:String(x.technique||'Unspecified').slice(0,80)}];});if([...e('statResult').options].some(o=>o.value===data.result))e('statResult').value=data.result;else e('statResult').value='';e('aiObservations').textContent=String(data.observations||'').slice(0,4000);const p=data.performance||{};let report=document.getElementById('aiPerformanceReport');if(!report){report=document.createElement('div');report.id='aiPerformanceReport';e('aiObservations').after(report);}report.replaceChildren();const heading=document.createElement('h3');heading.textContent='AI Performance Intelligence';report.append(heading);const note=document.createElement('p');note.className='ai-report-note';note.textContent='AI estimates • Expand each section for evidence. Confirm official scoring before saving.';report.append(note);const section=(title,lines)=>{const d=document.createElement('details');d.open=false;const h=document.createElement('summary');h.textContent=title+' · '+lines.length;d.append(h);for(const line of lines){const row=document.createElement('p');row.textContent=String(line).slice(0,1500);d.append(row);}report.append(d);};const arr=x=>Array.isArray(x)?x.slice(0,500):[];const intervals=arr(p.stanceIntervals).filter(x=>x&&Number.isFinite(x.startSeconds)&&Number.isFinite(x.endSeconds)&&x.startSeconds>=0&&x.endSeconds>x.startSeconds&&['in stance','out of stance','unknown'].includes(x.state)).sort((a,b)=>a.startSeconds-b.startSeconds);let end=0,inside=0,outside=0,unknown=0;for(const x of intervals){const duration=Math.max(0,x.endSeconds-Math.max(end,x.startSeconds));end=Math.max(end,x.endSeconds);if(x.state==='in stance')inside+=duration;else if(x.state==='out of stance')outside+=duration;else unknown+=duration;}const metrics=document.createElement('div');metrics.className='ai-metric-grid';for(const [label,value] of [['In stance',intervals.length?inside.toFixed(1)+' s':'—'],['Out of stance',intervals.length?outside.toFixed(1)+' s':'—'],['Stance efficiency',inside+outside?Math.round(100*inside/(inside+outside))+'%':'—'],['Detected takedowns',String(statActions.filter(x=>x.type==='Takedown scored').length)],['Detected near falls',String(statActions.filter(x=>/^Near fall [234]$/.test(x.type)).length)],['AI result',data.result||'Uncertain']]){const card=document.createElement('div');const l=document.createElement('small');l.textContent=label;const v=document.createElement('strong');v.textContent=value;card.append(l,v);metrics.append(card);}report.append(metrics);section('Neutral stance estimates',intervals.length?[('In stance: '+inside.toFixed(1)+' s | Out of stance: '+outside.toFixed(1)+' s | Unknown: '+unknown.toFixed(1)+' s'),('Observed classified stance efficiency: '+(inside+outside?Math.round(100*inside/(inside+outside))+'%':'Not assessed')), ...intervals.map(x=>x.startSeconds+'–'+x.endSeconds+' s: '+x.state+' — '+(x.evidence||''))]:['Not assessed']);const attempts=arr(p.techniqueAttempts).filter(x=>x&&typeof x==='object');const counts=new Map();for(const x of attempts){const key=String(x.position||'Unknown')+' / '+String(x.technique||'Unspecified');const c=counts.get(key)||{total:0,scored:0,uncertain:0};c.total++;if(x.outcome==='scored')c.scored++;if(x.outcome==='uncertain')c.uncertain++;counts.set(key,c);}section('Technique breakdown',counts.size?[...Array.from(counts,([k,c])=>k+': '+c.total+' observed attempts, '+c.scored+' scored, '+c.uncertain+' uncertain'),...attempts.map(x=>[x.time,x.position,x.technique,x.outcome,x.setup,x.finish,x.correction,x.confidence].filter(Boolean).join(' | '))]:['Not assessed']);section('Coaching timeline',arr(p.timeline).filter(Boolean).map(x=>[x.time,x.position,x.observation,x.correction,x.confidence].filter(Boolean).join(' | ')));section('Strengths',arr(p.strengths));section('Practice priorities',arr(p.priorities));section('Recommended drills',arr(p.drills).filter(Boolean).map(x=>[x.name,x.purpose,x.repetitions].filter(Boolean).join(' — ')));section('Limitations',arr(p.limitations));e('aiReview').open=true;statRender();status.textContent='Review AI actions and official result, then approve and save.';}catch(err){status.textContent=err.message;}finally{b.disabled=false;}};
+  e('aiAnalyze').onclick=async()=>{const b=e('aiAnalyze'),status=e('aiStatus');try{if(!coachMode||!auth.currentUser||!e('statAthlete').value)throw Error('Select an approved athlete first');const owner=auth.currentUser.uid,selected=e('statAthlete').value,shared=e('sharedMatch').value;
+    let file=e('aiMatchVideo').files[0];
+    if(shared){
+      if(coachRole!=='headCoach'||!e('aiConsent').checked||!e('aiSinglet').value.trim())throw Error('Identify the wrestler and confirm permission.');
+      b.disabled=true;status.textContent='Loading shared video…';
+      file=await getBlob(storageRef(videoStorage,'matchVideos/'+selected+'/'+shared),500000000);
+      if(owner!==auth.currentUser?.uid||selected!==e('statAthlete').value||shared!==e('sharedMatch').value)throw Error('Selection changed.');
+    }
+    const singlet=e('aiSinglet').value.trim();if(!file||!singlet||!e('aiConsent').checked)throw Error('Select video, identify wrestler and confirm permission');if(!file.size||file.size>500000000)throw Error('Choose a video up to 500 MB');if(!['video/mp4','video/quicktime','video/webm'].includes(file.type))throw Error('Use MP4, MOV or WebM.');if(statActions.length&&!confirm('Replace current match actions with AI analysis?'))return;b.disabled=true;status.textContent='Analyzing video…';const uid=auth.currentUser.uid,athlete=e('statAthlete').value;const token=await auth.currentUser.getIdToken(true);const data=await uploadAiVideo('https://cutiq-food-api.kennymaynard-07.workers.dev/analyze',file,{Authorization:'Bearer '+token,'Content-Type':file.type,'X-Singlet':singlet.replace(/[^ -~]/g,' ')},status);if(auth.currentUser?.uid!==uid||e('statAthlete').value!==athlete)throw Error('Athlete changed during analysis');if(!Array.isArray(data.actions))throw Error('AI returned no valid action list');statEditId=null;statActions=data.actions.slice(0,500).flatMap(x=>{const t=statTypes.find(t=>t[0]===x.type);if(!t)return [];return [{type:t[0],for:t[1],against:t[2],period:['1','2','3','OT'].includes(String(x.period))?String(x.period):'1',time:String(x.time||'').slice(0,20),technique:String(x.technique||'Unspecified').slice(0,80)}];});if([...e('statResult').options].some(o=>o.value===data.result))e('statResult').value=data.result;else e('statResult').value='';e('aiObservations').textContent=String(data.observations||'').slice(0,4000);const p=data.performance||{};let report=document.getElementById('aiPerformanceReport');if(!report){report=document.createElement('div');report.id='aiPerformanceReport';e('aiObservations').after(report);}report.replaceChildren();const heading=document.createElement('h3');heading.textContent='AI Performance Intelligence';report.append(heading);const note=document.createElement('p');note.className='ai-report-note';note.textContent='AI estimates • Expand each section for evidence. Confirm official scoring before saving.';report.append(note);const section=(title,lines)=>{const d=document.createElement('details');d.open=false;const h=document.createElement('summary');h.textContent=title+' · '+lines.length;d.append(h);for(const line of lines){const row=document.createElement('p');row.textContent=String(line).slice(0,1500);d.append(row);}report.append(d);};const arr=x=>Array.isArray(x)?x.slice(0,500):[];const intervals=arr(p.stanceIntervals).filter(x=>x&&Number.isFinite(x.startSeconds)&&Number.isFinite(x.endSeconds)&&x.startSeconds>=0&&x.endSeconds>x.startSeconds&&['in stance','out of stance','unknown'].includes(x.state)).sort((a,b)=>a.startSeconds-b.startSeconds);let end=0,inside=0,outside=0,unknown=0;for(const x of intervals){const duration=Math.max(0,x.endSeconds-Math.max(end,x.startSeconds));end=Math.max(end,x.endSeconds);if(x.state==='in stance')inside+=duration;else if(x.state==='out of stance')outside+=duration;else unknown+=duration;}const metrics=document.createElement('div');metrics.className='ai-metric-grid';for(const [label,value] of [['In stance',intervals.length?inside.toFixed(1)+' s':'—'],['Out of stance',intervals.length?outside.toFixed(1)+' s':'—'],['Stance efficiency',inside+outside?Math.round(100*inside/(inside+outside))+'%':'—'],['Detected takedowns',String(statActions.filter(x=>x.type==='Takedown scored').length)],['Detected near falls',String(statActions.filter(x=>/^Near fall [234]$/.test(x.type)).length)],['AI result',data.result||'Uncertain']]){const card=document.createElement('div');const l=document.createElement('small');l.textContent=label;const v=document.createElement('strong');v.textContent=value;card.append(l,v);metrics.append(card);}report.append(metrics);section('Neutral stance estimates',intervals.length?[('In stance: '+inside.toFixed(1)+' s | Out of stance: '+outside.toFixed(1)+' s | Unknown: '+unknown.toFixed(1)+' s'),('Observed classified stance efficiency: '+(inside+outside?Math.round(100*inside/(inside+outside))+'%':'Not assessed')), ...intervals.map(x=>x.startSeconds+'–'+x.endSeconds+' s: '+x.state+' — '+(x.evidence||''))]:['Not assessed']);const attempts=arr(p.techniqueAttempts).filter(x=>x&&typeof x==='object');const counts=new Map();for(const x of attempts){const key=String(x.position||'Unknown')+' / '+String(x.technique||'Unspecified');const c=counts.get(key)||{total:0,scored:0,uncertain:0};c.total++;if(x.outcome==='scored')c.scored++;if(x.outcome==='uncertain')c.uncertain++;counts.set(key,c);}section('Technique breakdown',counts.size?[...Array.from(counts,([k,c])=>k+': '+c.total+' observed attempts, '+c.scored+' scored, '+c.uncertain+' uncertain'),...attempts.map(x=>[x.time,x.position,x.technique,x.outcome,x.setup,x.finish,x.correction,x.confidence].filter(Boolean).join(' | '))]:['Not assessed']);section('Coaching timeline',arr(p.timeline).filter(Boolean).map(x=>[x.time,x.position,x.observation,x.correction,x.confidence].filter(Boolean).join(' | ')));section('Strengths',arr(p.strengths));section('Practice priorities',arr(p.priorities));section('Recommended drills',arr(p.drills).filter(Boolean).map(x=>[x.name,x.purpose,x.repetitions].filter(Boolean).join(' — ')));section('Limitations',arr(p.limitations));e('aiReview').open=true;statRender();status.textContent='Review AI actions and official result, then approve and save.';}catch(err){status.textContent=err.message;}finally{b.disabled=false;}};
 </script>
 <script>
 document.getElementById('usdaSearchForm').addEventListener('submit', async function(event){
@@ -3076,7 +3093,7 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
 })();
 </script>
 <script>
-(()=>{const d=id=>document.getElementById(id);const sets={Girls:{12:[100,107,114,120,126,132,138,145,152,165,185,235],13:[100,106,112,118,124,130,136,142,148,155,170,190,235],14:[100,105,110,115,120,125,130,135,140,145,155,170,190,235]},Boys:{12:[108,116,124,131,138,145,152,160,170,190,215,285],13:[107,114,121,127,133,139,145,152,160,172,189,215,285],14:[106,113,120,126,132,138,144,150,157,165,175,190,215,285]}};const results={'Pending':0,'Decision':3,'Major decision':4,'Technical fall':5,'Fall':6,'Forfeit':6,'Default':6,'Disqualification':6,'Double forfeit':0};let rows={};let dualId=null;const fields=['dualDivision','dualCount','dualHome','dualAway','dualDate','dualStart','dualDeductHome','dualDeductAway'];const weights=()=>sets[d('dualDivision').value][d('dualCount').value];function total(){let h=0,a=0,n=0;for(const w of weights()){const r=rows[w];if(!r||r.result==='Pending')continue;n++;if(r.result==='Double forfeit')continue;if(r.winner==='Home')h+=results[r.result]||0;if(r.winner==='Away')a+=results[r.result]||0;}h-=Math.max(0,Number(d('dualDeductHome').value)||0);a-=Math.max(0,Number(d('dualDeductAway').value)||0);d('dualTotal').textContent=h+' – '+a+' | '+n+'/'+weights().length+' bouts'+(n===weights().length&&h===a?' | Tie: confirm official tiebreaker':'');return [h,a];}function render(){const ws=weights(),start=Number(d('dualStart').value),i=Math.max(0,ws.indexOf(start));d('dualStart').replaceChildren(...ws.map(w=>new Option(w+' lb',w)));d('dualStart').value=ws[i];const root=d('dualRows');root.replaceChildren();for(const w of [...ws.slice(i),...ws.slice(0,i)]){const r=rows[w]||={home:'',away:'',score:'',winner:'Home',result:'Pending'};const box=document.createElement('details');box.className='card';const title=document.createElement('summary');box.append(title);const refresh=()=>{title.textContent=w+' lb — '+r.result+(r.result!=='Pending'&&r.result!=='Double forfeit'?' ('+r.winner+')':'');total();};for(const [key,label,opts] of [['home','Your wrestler'],['away','Opponent wrestler'],['score','Bout score / fall time'],['winner','Winner',['Home','Away']],['result','Result',Object.keys(results)]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement(opts?'select':'input');if(opts)input.append(...opts.map(v=>new Option(v,v)));else input.maxLength=100;input.value=r[key];input.oninput=()=>{r[key]=input.value;refresh();};l.append(input);box.append(l);}const periods=['1','2','3','OT'];r.scoring||={};const scoreboard=document.createElement('div');scoreboard.setAttribute('aria-live','polite');box.append(scoreboard);const updateScore=()=>{let h=0,a=0;for(const p of periods){for(const side of ['home','away']){const entries=r.scoring[p]?.[side]||[];const sum=entries.reduce((n,x)=>n+({'T3':3,'E1':1,'R2':2,'N2':2,'N3':3,'N4':4,'N5':5,'P1':1,'P2':2,'SW':0}[x]||0),0);if(side==='home')h+=sum;else a+=sum;}}scoreboard.textContent='Bout score: '+h+' – '+a;};for(const p of periods){const section=document.createElement('details');section.className='card';const heading=document.createElement('summary');heading.textContent=p==='OT'?'Overtime':'Period '+p;section.append(heading);r.scoring[p]||={home:[],away:[]};for(const side of ['home','away']){const label=document.createElement('div');label.textContent=side==='home'?'Your wrestler':'Opponent wrestler';section.append(label);const line=document.createElement('p');section.append(line);const redraw=()=>{line.textContent=r.scoring[p][side].join(' | ')||'No scoring actions';updateScore();};const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:4px';for(const [code,name] of Object.entries({T3:'Takedown +3',E1:'Escape +1',R2:'Reversal +2',N2:'Near fall +2',N3:'Near fall +3',N4:'Near fall +4',N5:'Near fall +5',P1:'Penalty +1',P2:'Penalty +2',SW:'Stall warning',UNDO:'Undo'})){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{if(code==='UNDO')r.scoring[p][side].pop();else r.scoring[p][side].push(code);redraw();};controls.append(b);}section.append(controls);redraw();}box.append(section);}updateScore();root.append(box);refresh();}total();}for(const id of ['dualDivision','dualCount'])d(id).onchange=()=>{if(Object.values(rows).some(r=>r.result!=='Pending'||r.home||r.away)&&!confirm('Changing weight classes clears current bouts. Continue?')){const old=JSON.parse(d('dualScorecard').dataset.format||'["Girls","12"]');d('dualDivision').value=old[0];d('dualCount').value=old[1];return;}rows={};d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualStart').onchange=render;for(const id of ['dualDeductHome','dualDeductAway'])d(id).oninput=total;window.dualSnapshot=()=>({id:dualId||(dualId=crypto.randomUUID()),fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows:JSON.parse(JSON.stringify(rows))});window.dualRestore=data=>{dualId=data.id;for(const id of fields)if(id!=='dualStart'&&data.fields[id]!=null)d(id).value=data.fields[id];rows=data.rows||{};render();d('dualStart').value=data.fields.dualStart;d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualSave').onclick=()=>{try{localStorage.setItem('cutiq-dual-scorecard',JSON.stringify({fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows}));d('dualStatus').textContent='Saved locally. Not synced to team records.';}catch{d('dualStatus').textContent='Could not save.';}};d('dualNew').onclick=()=>{if(confirm('Clear current scorecard?')){dualId=null;rows={};d('dualAway').value='';d('dualDeductHome').value=d('dualDeductAway').value=0;render();}};d('dualPrint').onclick=()=>{const win=window.open('','_blank');if(!win)return;const doc=win.document;const h=doc.createElement('h1');h.textContent=d('dualHome').value+' vs '+d('dualAway').value;doc.body.append(h);const p=doc.createElement('p');p.textContent=d('dualDate').value+' | '+d('dualTotal').textContent;doc.body.append(p);const table=doc.createElement('table');table.style.cssText='border-collapse:collapse;width:100%';for(const values of [['Weight','Your wrestler','Opponent','Bout score','Winner','Result','Team points'],...weights().map(w=>{const r=rows[w];return [w,r.home,r.away,r.score,r.result==='Pending'||r.result==='Double forfeit'?'':r.winner,r.result,results[r.result]];})]){const tr=table.insertRow();for(const v of values){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid #999;padding:6px';}}doc.body.append(table);const legend=doc.createElement('p');legend.textContent='T3 = takedown; E1 = escape; R2 = reversal; N = near fall; P = penalty points awarded; SW = stall warning.';doc.body.append(legend);for(const w of weights()){const r=rows[w];const block=doc.createElement('section');block.style.cssText='break-inside:avoid;margin:14px 0';const title=doc.createElement('h3');title.textContent=w+' lb — '+(r.home||'Your wrestler')+' vs '+(r.away||'Opponent');block.append(title);const t=doc.createElement('table');t.style.cssText='border-collapse:collapse;width:100%;table-layout:fixed';for(const vals of [['Wrestler','Period 1','Period 2','Period 3','OT'],...['home','away'].map(side=>[side==='home'?'Your wrestler':'Opponent',...['1','2','3','OT'].map(p=>(r.scoring?.[p]?.[side]||[]).join(' | '))])]){const tr=t.insertRow();for(const v of vals){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid #777;padding:8px;height:32px;overflow-wrap:anywhere';}}block.append(t);const finish=doc.createElement('p');finish.textContent='Final score: __________   Fall time: __________   Result: __________';block.append(finish);doc.body.append(block);}win.print();};try{const saved=JSON.parse(localStorage.getItem('cutiq-dual-scorecard')||'null');if(saved){for(const id of fields)if(id!=='dualStart'&&saved.fields[id]!=null)d(id).value=saved.fields[id];rows=saved.rows||{};render();d('dualStart').value=saved.fields.dualStart;}}catch{}d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();})();
+(()=>{const d=id=>document.getElementById(id);const sets=window.cutiqClassSets={Girls:{12:[100,107,114,120,126,132,138,145,152,165,185,235],13:[100,106,112,118,124,130,136,142,148,155,170,190,235],14:[100,105,110,115,120,125,130,135,140,145,155,170,190,235]},Boys:{12:[108,116,124,131,138,145,152,160,170,190,215,285],13:[107,114,121,127,133,139,145,152,160,172,189,215,285],14:[106,113,120,126,132,138,144,150,157,165,175,190,215,285]}};const results={'Pending':0,'Decision':3,'Major decision':4,'Technical fall':5,'Fall':6,'Forfeit':6,'Default':6,'Disqualification':6,'Double forfeit':0};let rows={};let dualId=null;const fields=['dualDivision','dualCount','dualHome','dualAway','dualDate','dualStart','dualDeductHome','dualDeductAway'];const weights=()=>sets[d('dualDivision').value][d('dualCount').value];function total(){let h=0,a=0,n=0;for(const w of weights()){const r=rows[w];if(!r||r.result==='Pending')continue;n++;if(r.result==='Double forfeit')continue;if(r.winner==='Home')h+=results[r.result]||0;if(r.winner==='Away')a+=results[r.result]||0;}h-=Math.max(0,Number(d('dualDeductHome').value)||0);a-=Math.max(0,Number(d('dualDeductAway').value)||0);d('dualTotal').textContent=h+' – '+a+' | '+n+'/'+weights().length+' bouts'+(n===weights().length&&h===a?' | Tie: confirm official tiebreaker':'');return [h,a];}function render(){const ws=weights(),start=Number(d('dualStart').value),i=Math.max(0,ws.indexOf(start));d('dualStart').replaceChildren(...ws.map(w=>new Option(w+' lb',w)));d('dualStart').value=ws[i];const root=d('dualRows');root.replaceChildren();for(const w of [...ws.slice(i),...ws.slice(0,i)]){const r=rows[w]||={home:'',away:'',score:'',winner:'Home',result:'Pending'};const box=document.createElement('details');box.className='card';const title=document.createElement('summary');box.append(title);const refresh=()=>{title.textContent=w+' lb — '+r.result+(r.result!=='Pending'&&r.result!=='Double forfeit'?' ('+r.winner+')':'');total();};for(const [key,label,opts] of [['home','Your wrestler'],['away','Opponent wrestler'],['score','Bout score / fall time'],['winner','Winner',['Home','Away']],['result','Result',Object.keys(results)]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement(opts?'select':'input');if(opts)input.append(...opts.map(v=>new Option(v,v)));else input.maxLength=100;input.value=r[key];input.oninput=()=>{r[key]=input.value;refresh();};l.append(input);box.append(l);}const periods=['1','2','3','OT'];r.scoring||={};const scoreboard=document.createElement('div');scoreboard.setAttribute('aria-live','polite');box.append(scoreboard);const updateScore=()=>{let h=0,a=0;for(const p of periods){for(const side of ['home','away']){const entries=r.scoring[p]?.[side]||[];const sum=entries.reduce((n,x)=>n+({'T3':3,'E1':1,'R2':2,'N2':2,'N3':3,'N4':4,'N5':5,'P1':1,'P2':2,'SW':0}[x]||0),0);if(side==='home')h+=sum;else a+=sum;}}scoreboard.textContent='Bout score: '+h+' – '+a;};for(const p of periods){const section=document.createElement('details');section.className='card';const heading=document.createElement('summary');heading.textContent=p==='OT'?'Overtime':'Period '+p;section.append(heading);r.scoring[p]||={home:[],away:[]};for(const side of ['home','away']){const label=document.createElement('div');label.textContent=side==='home'?'Your wrestler':'Opponent wrestler';section.append(label);const line=document.createElement('p');section.append(line);const redraw=()=>{line.textContent=r.scoring[p][side].join(' | ')||'No scoring actions';updateScore();};const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:4px';for(const [code,name] of Object.entries({T3:'Takedown +3',E1:'Escape +1',R2:'Reversal +2',N2:'Near fall +2',N3:'Near fall +3',N4:'Near fall +4',N5:'Near fall +5',P1:'Penalty +1',P2:'Penalty +2',SW:'Stall warning',UNDO:'Undo'})){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{if(code==='UNDO')r.scoring[p][side].pop();else r.scoring[p][side].push(code);redraw();};controls.append(b);}section.append(controls);redraw();}box.append(section);}updateScore();root.append(box);refresh();}total();}for(const id of ['dualDivision','dualCount'])d(id).onchange=()=>{if(Object.values(rows).some(r=>r.result!=='Pending'||r.home||r.away)&&!confirm('Changing weight classes clears current bouts. Continue?')){const old=JSON.parse(d('dualScorecard').dataset.format||'["Girls","12"]');d('dualDivision').value=old[0];d('dualCount').value=old[1];return;}rows={};d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualStart').onchange=render;for(const id of ['dualDeductHome','dualDeductAway'])d(id).oninput=total;window.dualSnapshot=()=>({id:dualId||(dualId=crypto.randomUUID()),fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows:JSON.parse(JSON.stringify(rows))});window.dualRestore=data=>{dualId=data.id;for(const id of fields)if(id!=='dualStart'&&data.fields[id]!=null)d(id).value=data.fields[id];rows=data.rows||{};render();d('dualStart').value=data.fields.dualStart;d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualSave').onclick=()=>{try{localStorage.setItem('cutiq-dual-scorecard',JSON.stringify({fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows}));d('dualStatus').textContent='Saved locally. Not synced to team records.';}catch{d('dualStatus').textContent='Could not save.';}};d('dualNew').onclick=()=>{if(confirm('Clear current scorecard?')){dualId=null;rows={};d('dualAway').value='';d('dualDeductHome').value=d('dualDeductAway').value=0;render();}};d('dualPrint').onclick=()=>{const win=window.open('','_blank');if(!win)return;const doc=win.document;const h=doc.createElement('h1');h.textContent=d('dualHome').value+' vs '+d('dualAway').value;doc.body.append(h);const p=doc.createElement('p');p.textContent=d('dualDate').value+' | '+d('dualTotal').textContent;doc.body.append(p);const table=doc.createElement('table');table.style.cssText='border-collapse:collapse;width:100%';for(const values of [['Weight','Your wrestler','Opponent','Bout score','Winner','Result','Team points'],...weights().map(w=>{const r=rows[w];return [w,r.home,r.away,r.score,r.result==='Pending'||r.result==='Double forfeit'?'':r.winner,r.result,results[r.result]];})]){const tr=table.insertRow();for(const v of values){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid #999;padding:6px';}}doc.body.append(table);const legend=doc.createElement('p');legend.textContent='T3 = takedown; E1 = escape; R2 = reversal; N = near fall; P = penalty points awarded; SW = stall warning.';doc.body.append(legend);for(const w of weights()){const r=rows[w];const block=doc.createElement('section');block.style.cssText='break-inside:avoid;margin:14px 0';const title=doc.createElement('h3');title.textContent=w+' lb — '+(r.home||'Your wrestler')+' vs '+(r.away||'Opponent');block.append(title);const t=doc.createElement('table');t.style.cssText='border-collapse:collapse;width:100%;table-layout:fixed';for(const vals of [['Wrestler','Period 1','Period 2','Period 3','OT'],...['home','away'].map(side=>[side==='home'?'Your wrestler':'Opponent',...['1','2','3','OT'].map(p=>(r.scoring?.[p]?.[side]||[]).join(' | '))])]){const tr=t.insertRow();for(const v of vals){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid #777;padding:8px;height:32px;overflow-wrap:anywhere';}}block.append(t);const finish=doc.createElement('p');finish.textContent='Final score: __________   Fall time: __________   Result: __________';block.append(finish);doc.body.append(block);}win.print();};try{const saved=JSON.parse(localStorage.getItem('cutiq-dual-scorecard')||'null');if(saved){for(const id of fields)if(id!=='dualStart'&&saved.fields[id]!=null)d(id).value=saved.fields[id];rows=saved.rows||{};render();d('dualStart').value=saved.fields.dualStart;}}catch{}d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();})();
 </script><script>
 (()=>{const d=id=>document.getElementById(id);let remaining=120000,deadline=0,timer=null,screen=null;function draw(){const n=Math.ceil(remaining/1000),label=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');d('clockDisplay').textContent=label;if(screen&&!screen.closed){screen.document.getElementById('spectatorClock').textContent=label;screen.document.getElementById('spectatorPeriod').textContent='Period '+d('clockPeriod').value;screen.document.getElementById('spectatorScore').textContent=(d('dualHome').value||'Home')+' vs '+(d('dualAway').value||'Away')+' — '+d('dualTotal').textContent;}}function pause(){if(timer){remaining=Math.max(0,deadline-Date.now());clearInterval(timer);timer=null;}draw();}d('clockStart').onclick=()=>{if(timer||remaining<=0)return;deadline=Date.now()+remaining;timer=setInterval(()=>{remaining=Math.max(0,deadline-Date.now());draw();if(!remaining)pause();},100);};d('clockPause').onclick=pause;d('clockReset').onclick=()=>{pause();remaining=Math.min(600,Math.max(1,Number(d('clockDuration').value)||120))*1000;draw();};d('clockPeriod').onchange=()=>{pause();draw();};d('clockSpectator').onclick=()=>{screen=window.open('','cutiqScoreboard');if(!screen)return;screen.document.body.replaceChildren();screen.document.body.style.cssText='background:#101210;color:#b7ff25;text-align:center;font: bold 5vw system-ui';for(const id of ['spectatorPeriod','spectatorClock','spectatorScore']){const el=screen.document.createElement('div');el.id=id;screen.document.body.append(el);}screen.document.getElementById('spectatorClock').style.fontSize='20vw';draw();};new MutationObserver(draw).observe(d('dualTotal'),{childList:true,subtree:true});for(const id of ['dualHome','dualAway'])d(id).addEventListener('input',draw);draw();})();
 </script><script>

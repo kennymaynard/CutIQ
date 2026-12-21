@@ -181,3 +181,51 @@ test('invitation is bound to the exact verified email and cannot grant head coac
     teamId: 'head', role: 'volunteerCoach', email: 'expired@example.test', inviteCode: 'expired-invite-code-123456789'
   }));
 });
+
+test('volunteer access excludes private match reports and attendance', async () => {
+  const db = account('volunteer', 'volunteer@example.test');
+  for (const path of ['matches/match1','attendance/2026-12-20','aiScouting/report1','recruiting/athlete']) {
+    await assertFails(getDoc(doc(db,'coaches/head/'+path)));
+  }
+});
+
+test('assessment, competition, meal plans and groceries stay private to authorized accounts', async () => {
+  const owner = account('athlete','athlete@example.test');
+  const head = account('head','head@example.test');
+  const outsider = account('outsider','outsider@example.test');
+  for (const path of ['athletes/athlete','athletes/athlete/mealPlans/week','athletes/athlete/groceryList/onion','athletes/athlete/weightLog/2026-12-20']) {
+    await assertSucceeds(setDoc(doc(owner,path),{weight:135}));
+    await assertFails(getDoc(doc(head,path)));
+    await assertFails(getDoc(doc(outsider,path)));
+  }
+  await assertFails(updateDoc(doc(head,'athletes/athlete'),{certifiedMinimumWeight:130}));
+  const path='competitionWeighIns/athlete/records/2026-12-20';
+  const record={weight:136.6,event:'Dual',officialDate:'',recordedBy:'athlete',updatedAt:require('firebase/firestore').serverTimestamp()};
+  await assertSucceeds(setDoc(doc(owner,path),record));
+  await assertSucceeds(getDoc(doc(head,path)));
+  await assertFails(getDoc(doc(outsider,path)));
+  await assertFails(setDoc(doc(owner,path),{...record,weight:'136.6'}));
+  await assertFails(setDoc(doc(head,path),record));
+});
+
+test('inactive teams revoke staff reads and writes even with cached access records',async()=>{
+  const head=account('head','head@example.test'), assistant=account('assistant','assistant@example.test');
+  const team=doc(head,'coachingTeams/head');
+  await assertSucceeds(updateDoc(team,{active:false}));
+  try {
+    await assertFails(getDoc(approvedMembership(assistant)));
+    await assertFails(setDoc(doc(assistant,'coaches/head/events/2026-12-21'),{name:'Practice'}));
+  } finally { await updateDoc(team,{active:true}); }
+});
+
+test('shared recipes and legacy plans cannot be overwritten or reassigned by another account',async()=>{
+  const owner=account('owner','owner@example.test'), stranger=account('stranger','stranger@example.test');
+  for(const path of ['recipes/sample','mealPlans/sample','teams/sample']){
+    await assertFails(setDoc(doc(stranger,path),{createdBy:'owner'}));
+    await assertSucceeds(setDoc(doc(owner,path),{createdBy:'owner'}));
+    await assertFails(updateDoc(doc(stranger,path),{name:'Changed'}));
+    await assertFails(deleteDoc(doc(stranger,path)));
+    await assertFails(updateDoc(doc(owner,path),{createdBy:'stranger'}));
+    await assertSucceeds(deleteDoc(doc(owner,path)));
+  }
+});
