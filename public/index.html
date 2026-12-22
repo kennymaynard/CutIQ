@@ -393,11 +393,11 @@
       <label style="display: block; margin: 16px 0;">Water Intake (oz)<input id="logWaterInput" type="number" min="0" step="0.5"></label>
       <button id="logWaterBtn">Save Water</button>
 
-      <details class="card" open><summary>Official competition weigh-ins</summary><p>Record competition results separately from daily logs. Higher weigh-ins restart the estimate and flag affected dates for certified review. Enter the revised eligibility date from your association's certified plan; CutIQ will not invent a replacement certified schedule.</p><div id="competitionWeighIns"></div></details><h3 style="margin-top: 24px;">Estimated eligibility calendar</h3><p id="competitionReviewStatus" role="status"></p><p>Existing estimated eligibility schedule for reference only. Confirm dates and classes with your official certified descent plan; this is not a weight-loss prescription.</p>
+      <details class="card" open><summary>Official competition weigh-ins</summary><p>Record competition results separately from daily logs. Higher competition weigh-ins restart the calendar estimate. Enter the revised eligibility date from your association's certified plan; CutIQ will not invent a replacement certified schedule.</p><div id="competitionWeighIns"></div></details><h3 style="margin-top: 24px;">Estimated eligibility calendar</h3><p id="classBasis"></p><p id="competitionReviewStatus" role="status"></p><p>Existing estimated eligibility schedule for reference only. Confirm dates and classes with your official certified descent plan; this is not a weight-loss prescription.</p>
       <div style="font-size: 12px; color: #999; margin-bottom: 10px;">
         <details class="card"><summary>Assessment settings</summary><label>Official assessment date<input id="editAssessmentDate" type="date"></label><button type="button" id="saveAssessmentDate">Save Assessment Date</button><label>Certified minimum (lb, from official record only)<input type="number" min="1" max="500" step="any" id="editMinimum"></label>
-<label>Competition division<select id="classDivision"><option>Girls</option><option>Boys</option></select></label>
-<label>Weight classes for estimates<select id="classSchedule"><option value="">Select schedule</option><option>12</option><option>13</option><option>14</option></select></label>
+<label>Competition division<select id="classDivision"><option value="">Select division</option><option>Girls</option><option>Boys</option></select></label>
+<label>Weight classes for estimates<select id="classSchedule"><option value="">Use division default</option><option>12</option><option>13</option><option>14</option></select></label>
 <label>+2 lb allowance starts (optional)<input id="allowanceStart" type="date"></label>
 <label>Last day of allowance<input id="allowanceEnd" type="date"></label>
 <p>Enter the dates from your association. With +2 lb, the 132 class includes 134.00 lb. When the estimate drops below the assessment class, the next class is shown too. Clear both dates to disable.</p>
@@ -450,19 +450,12 @@
       </details>
       <h2>Weekly Meal Planner</h2><button type="button" id="mealDisclaimer" class="meal-bubble">Nutrition Disclaimer</button><dialog id="mealDisclaimerDialog" aria-label="Nutrition disclaimer"><div class="card" style="border-left:4px solid #b7ff25;margin:12px 0"><strong>Nutrition Guide Disclaimer</strong><p>CutIQ is an educational nutrition and meal-planning guide. CutIQ is intended for users age 14 and older; coach accounts are for adults. It is not a prescription, medical treatment plan, or weight-loss tool. Calorie and nutrient estimates are informational and are not individualized dietary recommendations. Athletes under 18 should establish nutrition goals with a parent or guardian and a qualified healthcare professional.</p></div><button type="button" id="mealDisclaimerClose">Close</button></dialog><div id="mealBubbleNav" aria-label="Meal planner sections"></div><div id="mealBubblePanels"></div><div id="plannerDateWrap"><label>Upcoming competition date (optional)<input type="date" id="plannerCompetitionDate"></label><small>Competition recommendations appear on the matching days in your weekly plan.</small></div><button type="button" id="mealSaveFixed" class="meal-bubble">Save Weekly Meals</button><p id="mealSaveStatus" role="status"></p><p>Recipe nutrition values are estimates, not verified prescriptions. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p><div class="card"><button id="showRecipeLibrary">Browse Recipes</button><div id="recipeLibrary" hidden></div><details class="card"><summary>Advanced Meal Planning</summary><button id="manualWeek" type="button">Start Blank Weekly Plan</button><label>Copy from<select id="copyFrom"></select></label><label>Copy to<select id="copyTo"></select></label><button id="copyDay" type="button">Copy Day</button><label>Template name<input id="templateName" maxlength="60"></label><button id="saveTemplate" type="button">Save Weekly Template</button><select id="templateSelect"></select><button id="loadTemplate" type="button">Load Template</button><button id="prepSummary" type="button">Show Meal Prep Summary</button><div id="prepOutput"></div><p id="advancedStatus" role="status"></p></details><details class="card"><summary>USDA Food & Ingredient Search</summary><p>Search USDA FoodData Central for reference nutrition values. Values may be per 100 g or another stated basis; check the source before calculating portions.</p><form id="usdaSearchForm"><label>Food or ingredient<input id="usdaQuery" required minlength="2" maxlength="100" placeholder="e.g. cooked chicken breast"></label><button type="submit">Search USDA</button></form><p id="usdaStatus" role="status"></p><div id="usdaResults"></div><details class="card"><summary>Custom USDA Recipe Builder</summary><label>Recipe name<input id="customRecipeName" maxlength="100"></label><label>Servings<input id="customServings" type="number" min="1" max="100" value="1"></label><label>Preparation minutes<input id="customMinutes" type="number" min="0" max="1440" value="15"></label><label>Instructions<textarea id="customInstructions" maxlength="2000"></textarea></label><div id="customIngredients"></div><button id="saveCustomRecipe" type="button">Save Recipe</button><button id="showCustomRecipes" type="button">My Recipes</button><div id="customRecipes"></div><p id="customStatus" role="status"></p></details></details><button id="competitionFuelingBtn">Competition Nutrition</button><div id="competitionFuelingPanel" hidden></div><div id="competitionWeek"><h3>Competition Week</h3><label>Current weight (lb)<input id="cwCurrent" type="number" readonly></label><label>Estimated descent plan minimum on competition date (lb)<input id="cwMinimum" type="number" readonly></label><label>Competition date<input id="cwDate" type="date"></label><label>Weigh-in time<input id="cwWeigh" type="time"></label><p id="cwReadiness" role="status"></p><div id="cwStages" style="display:flex;flex-wrap:wrap;gap:8px"></div><div id="cwStageContent"></div><div id="cwQuick" hidden></div><button type="button" id="cwSave">Save Competition Week Plan</button><p id="cwStatus" role="status"></p></div></div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
+      <div style="display: grid; grid-template-columns: 1fr; gap: 12px; margin: 16px 0;">
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Legacy reference (not a prescription)</p>
+          <p style="margin: 0; font-size: 12px;">Daily planning estimate</p>
           <p id="calorieTarget" class="card-value">-</p>
         </div>
-        <div class="card">
-          <p style="margin: 0; font-size: 12px;">Reference only</p>
-          <p id="calorieDeficitTarget" class="card-value">-</p>
-        </div>
       </div>
-
-      <label style="display: block; margin: 16px 0;">Calorie Deficit (%)<input id="deficitSlider" type="range" min="0" max="20" step="1" value="0"></label>
-      <p id="deficitDisplay" style="text-align: center; font-weight: bold;">0% deficit</p>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
         <button id="generatePlanBtn" style="width: 100%;">Generate Weekly Plan</button>
@@ -1350,7 +1343,7 @@
         e('profileAge').textContent = age;
         e('profileHeight').textContent = height;
         e('profileGoal').textContent = Number(goalWeight).toFixed(1);
-        updateCalorieTarget();updateCalorieDeficit();
+        updateCalorieTarget();
         e('profileDislikes').textContent = dislikes.join(', ') || 'None';
 
         // Switch back to view mode
@@ -1393,7 +1386,6 @@
 
     // Calorie target - now handled by updateCalorieTarget in meal planner section
     updateCalorieTarget();
-    updateCalorieDeficit();
 
     try {
       await loadMealPlan();
@@ -1616,16 +1608,24 @@
     if (!w || !['female','male'].includes(gender) || !(fat>0 && fat<100)) return null;
     return Math.min(w,calculateMinimumWrestlingWeight(w,fat,gender));
   }
+  function classSettings(profile){
+    const choice=profile?.classSchedule;
+    const gender=String(profile?.gender||'').trim().toLowerCase();
+    const division=choice?.division || (gender==='female'?'Girls':gender==='male'?'Boys':'');
+    const count=choice?.count || (division==='Girls'?'12':division==='Boys'?'14':'');
+    return {division,count};
+  }
   function getWeightClass(weight, date=localDay()) {
     const config=userProfile?.eligibilityRules, schedule=userProfile?.classSchedule;
     const verified=config?.association && config.season && config.verified===true;
-    const classes=verified ? config.weightClasses : window.cutiqClassSets?.[schedule?.division]?.[schedule?.count];
-    if (!Array.isArray(classes) || !classes.length || !classes.every(n=>pounds(n)) || !pounds(weight)) return 'Check class schedule';
+    const {division,count}=classSettings(userProfile);
+    const classes=verified ? config.weightClasses : window.cutiqClassSets?.[division]?.[count];
+    if (!Array.isArray(classes) || !classes.length || !classes.every(n=>pounds(n)) || !pounds(weight)) return '—';
     const limits=[...new Set(classes.map(pounds))].sort((a,b)=>a-b);
     const start=assessmentDay(schedule?.allowanceStart), end=assessmentDay(schedule?.allowanceEnd);
     const extra=start && end && start<=date && date<=end ? 2 : 0;
     const index=limits.findIndex(limit=>Number(weight)<=limit+extra+1e-9);
-    if(index<0)return 'Official review';
+    if(index<0)return 'Above highest class';
     // Keep the next class visible when the estimate moves below the assessment class.
     const assessment=pounds(userProfile.assessmentWeight);
     const original=assessment?limits.findIndex(limit=>assessment<=limit):-1;
@@ -1678,7 +1678,7 @@
     e('lossRateDisplay').textContent=rate;
     e('planBasis').textContent=basis;
     e('lossPerWeekDisplay').textContent=basis?rate+' · '+basis:'—';
-    const target=failed?'Check competition records':!plan?'Check assessment':plan.review?'Pending certified review':format(plan.target);
+    const target=failed?'Check competition records':!plan?'Check assessment':format(plan.target);
     for(const id of ['targetDateDisplay','targetWeightDateDisplay']) e(id).textContent=target;
     if(!plan){
       tbody.replaceChildren();
@@ -1687,11 +1687,10 @@
       cell.textContent='Check assessment date, weight and body fat or enter your certified minimum in Assessment settings.';
       return null;
     }
-    tbody.innerHTML=plan.rows.map(({id,estimate,review,official},i)=>{
-      const hold=review||failed;
-      return `<tr><td>${format(id)}</td><td>${i?'Day '+i:'Initial assessment'}${plan.higher.has(id)?' · Competition reset':''}</td>
-        <td>${estimate.toFixed(2)}${hold?' (review)':''}</td>
-        <td>${failed?'Check records':getWeightClass(estimate,id)}${review&&!failed?'<br><small>Review required</small>':''}</td>
+    tbody.innerHTML=plan.rows.map(({id,estimate,official,review},i)=>{
+      return `<tr data-uncertified="${review||failed}"><td>${format(id)}</td><td>${i?'Day '+i:'Initial assessment'}${plan.higher.has(id)?' · Competition reset':''}</td>
+        <td>${estimate.toFixed(2)}</td>
+        <td>${failed?'Check records':getWeightClass(estimate,id)}</td>
         <td>${official?official.toFixed(2):"—"}</td>
         <td class="actualWeight" data-date="${id}" style="color:#999">-</td></tr>`;
     }).join('');
@@ -1706,8 +1705,14 @@
     e('editMinimum').value=certified??'';
     e('allowanceStart').value=assessmentDay(userProfile.classSchedule?.allowanceStart);
     e('allowanceEnd').value=assessmentDay(userProfile.classSchedule?.allowanceEnd);
-    e('classSchedule').value=userProfile.classSchedule?.count||'';
-    e('classDivision').value=userProfile.classSchedule?.division||(String(userProfile.gender).toLowerCase()==='female'?'Girls':'Boys');
+    const {division,count}=classSettings(userProfile);
+    e('classSchedule').value=count;
+    e('classDivision').value=division;
+    const rules=userProfile.eligibilityRules;
+    e('classBasis').textContent=rules?.verified && rules.association && rules.season
+      ? 'Class schedule · '+rules.association+' '+rules.season
+      : division&&count ? division+' · '+count+' classes'+(userProfile.classSchedule?.count?'':' (default)')+' · Change in Assessment settings'
+      : 'Select a division and class schedule in Assessment settings.';
     e('assessmentWeightDisplay').textContent=weight?.toFixed(1)||'—';
     showDailyWeight(userProfile.todayWeight);
     e('minimumLabel').textContent=certified?'Certified minimum (entered)':'Minimum estimate';
@@ -2012,6 +2017,7 @@
     if((allowanceStart||allowanceEnd)&&(!allowanceStart||!allowanceEnd||allowanceStart>allowanceEnd)){
       status.textContent='Enter both allowance dates in order, or clear both.';return;
     }
+    if(!e('classDivision').value){status.textContent='Choose a competition division.';return;}
     const changes={certifiedMinimumWeight:minimum,classSchedule:{...userProfile.classSchedule,division:e('classDivision').value,count:e('classSchedule').value,allowanceStart,allowanceEnd}};
     try{
       await updateDoc(doc(db,'athletes',uid),changes);
@@ -2122,11 +2128,6 @@
     }
   };
 
-  // DEFICIT SLIDER
-  e('deficitSlider').oninput = () => {
-    updateCalorieDeficit();
-  };
-
   // CALORIE TARGET
   function weeklyAdult(){const dob=new Date(userProfile?.dob);if(!Number.isFinite(dob.getTime()))return false;const now=new Date();let age=now.getFullYear()-dob.getUTCFullYear();if(now.getMonth()<dob.getUTCMonth()||(now.getMonth()===dob.getUTCMonth()&&now.getDate()<dob.getUTCDate()))age--;return age>=18;}
   function updateCalorieTarget() {
@@ -2147,20 +2148,8 @@
     else if (goal >= 113) target = 1700;
     else target = 1600;
 
-    const adult=weeklyAdult();e("deficitSlider").disabled=!adult;if(!adult)e("deficitSlider").value=0;
     e('calorieTarget').textContent = target + ' cal';
-    updateCalorieDeficit();
     return target;
-  }
-
-  function updateCalorieDeficit() {
-    const targetText = e('calorieTarget').textContent;
-    const target = parseInt(targetText);
-    const deficit = e('deficitSlider').disabled ? 0 : e('deficitSlider').value;
-    const deficitAmount = Math.round(target * (deficit / 100));
-    const withDeficit = target - deficitAmount;
-    e('calorieDeficitTarget').textContent = withDeficit + ' cal';
-    e('deficitDisplay').textContent = e('deficitSlider').value + '% deficit (' + withDeficit + ' cal needed)';
   }
 
   // MEAL GENERATION
@@ -2237,7 +2226,7 @@
  ['Hydration & Safety','Drink regularly according to thirst, training conditions and your athletic trainer’s guidance. Avoid dehydration and excessive fluid intake. Excess water can cause dangerous low blood sodium. Seek urgent care for confusion, fainting or severe headache.',['Regular breakfast and fluids','Balanced lunch and fluids','Balanced dinner and fluids','Familiar snack and fluids']]
  ];
  let cwOwner='',cwDraft={},cwSelected=0;
- function cwReadiness(){const date=e('cwDate').value;const row=[...e('weightTimeline').querySelectorAll('.actualWeight')].find(c=>c.dataset.date===date)?.closest('tr');const value=Number(row?.cells[2]?.textContent);e('cwMinimum').value=date&&Number.isFinite(value)&&value>0?value.toFixed(2):'';e('cwReadiness').textContent=!date?'Select the competition date to view its descent plan estimate.':!e('cwMinimum').value?'No descent plan entry for this date. Check your assessment and official certification.':'Estimate from the descent plan for '+date+'. Confirm official eligibility with your coach. This is not a weight-loss target.';}
+ function cwReadiness(){const date=e('cwDate').value;const row=[...e('weightTimeline').querySelectorAll('.actualWeight')].find(c=>c.dataset.date===date)?.closest('tr');const value=row?.dataset.uncertified==='true'?NaN:Number(row?.cells[2]?.textContent);e('cwMinimum').value=date&&Number.isFinite(value)&&value>0?value.toFixed(2):'';e('cwReadiness').textContent=!date?'Select the competition date to view its descent plan estimate.':!e('cwMinimum').value?'No descent plan entry for this date. Check your assessment and official certification.':'Estimate from the descent plan for '+date+'. Confirm official eligibility with your coach. This is not a weight-loss target.';}
  function cwRender(){const root=e('cwStageContent');root.replaceChildren();const [title,guide,examples]=cwStages[cwSelected];const h=document.createElement('h3');h.textContent=title;root.append(h);const p=document.createElement('p');p.textContent=guide;root.append(p);if(cwSelected!==5){for(const [i,slot] of ['Breakfast','Lunch','Dinner','Snacks'].entries()){const label=document.createElement('label');label.textContent=slot;const input=document.createElement('textarea');input.rows=2;input.value=cwDraft[cwSelected]?.[slot]??examples[i];input.oninput=()=>{(cwDraft[cwSelected]??={})[slot]=input.value;};label.append(input);const regenerate=document.createElement('button');regenerate.type='button';regenerate.className='meal-bubble';regenerate.textContent='Regenerate '+slot;regenerate.onclick=()=>{const category=slot==='Snacks'?'snack':slot.toLowerCase();const avoid=[...(Array.isArray(userProfile?.dislikes)?userProfile.dislikes:[]),...e('mealAvoid').value.split(',')].map(v=>String(v).trim().toLowerCase()).filter(Boolean);const options=(mealDatabase[category]||[]).filter(m=>m.name!==input.value&&!avoid.some(v=>(m.name+' '+(m.ingredients||'')+' '+Object.keys(m.portions||{}).join(' ')).toLowerCase().includes(v)));if(!options.length){e('cwStatus').textContent='No alternative meals match your preferences.';return;}const choice=options[Math.floor(Math.random()*options.length)];input.value=choice.name;(cwDraft[cwSelected]??={})[slot]=choice.name;e('cwStatus').textContent='Meal updated. Save Competition Week Plan to keep changes.';};root.append(label,regenerate);}}e('cwQuick').hidden=cwSelected!==3;for(const [i,b] of [...e('cwStages').children].entries())b.setAttribute('aria-pressed',String(i===cwSelected));}
  window.openCompetitionWeek=()=>{const uid=auth.currentUser?.uid;if(!uid)return;if(cwOwner!==uid){cwOwner=uid;cwDraft={};let saved={};try{saved=JSON.parse(localStorage.getItem('cutiq-competition-'+uid)||'{}');}catch{}cwDraft=saved.meals||{};e('cwDate').value=saved.date??'';e('cwWeigh').value=saved.weigh??'';cwSelected=0;}e('cwCurrent').value=Number(userProfile?.todayWeight)||'';generateTimeline();cwReadiness();cwRender();};
  for(const [i,stage] of cwStages.entries()){const b=document.createElement('button');b.type='button';b.className='meal-bubble';b.textContent=stage[0];b.onclick=()=>{cwSelected=i;cwRender();};e('cwStages').append(b);}
@@ -2311,9 +2300,7 @@
         return;
       }
 
-      const deficit = weeklyAdult()&&!e('deficitSlider').disabled ? Number(e('deficitSlider').value) : 0;
-      const deficitAmount = Math.round(target * (deficit / 100));
-      const dailyTarget = target - deficitAmount;
+      const dailyTarget = target;
 
       console.log('Creating meal plan with daily target:', dailyTarget);
       const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -2376,8 +2363,8 @@
     function setMealLocks(slots,value){for(const k of slots)if(meals[k])meals[k]={...meals[k],locked:value};window.currentMealPlan=plan;refresh();}
     button(locked?'Unlock Day':'Lock Day',()=>setMealLocks(weeklySlots,!locked),actions);
     function replace(d,k){if(plan[d][k]?.locked)return;const choices=plannerPool(k==='lunch'?'lunches':k+'s',d).filter(m=>m.name!==plan[d][k]?.name);if(choices.length)plan[d][k]={...choices[Math.floor(Math.random()*choices.length)],locked:false};}
-    button('Regenerate Day',()=>{weeklySlots.forEach(k=>replace(day,k));if(weeklyAdult())weeklyFitDay(meals,Number(e('calorieDeficitTarget').textContent.split(' ')[0]),day);refresh();},actions);
-    button('Regenerate Week',()=>{if(confirm('Replace all unlocked meals this week?')){days.forEach(d=>{weeklySlots.forEach(k=>replace(d,k));if(weeklyAdult())weeklyFitDay(plan[d],Number(e('calorieDeficitTarget').textContent.split(' ')[0]),d);});refresh();}},actions);
+    button('Regenerate Day',()=>{weeklySlots.forEach(k=>replace(day,k));if(weeklyAdult())weeklyFitDay(meals,updateCalorieTarget(),day);refresh();},actions);
+    button('Regenerate Week',()=>{if(confirm('Replace all unlocked meals this week?')){days.forEach(d=>{weeklySlots.forEach(k=>replace(d,k));if(weeklyAdult())weeklyFitDay(plan[d],updateCalorieTarget(),d);});refresh();}},actions);
     button('Lock Entire Week',()=>{for(const d of days)for(const k of weeklySlots)if(plan[d][k])plan[d][k]={...plan[d][k],locked:true};refresh();},actions);button('Unlock Entire Week',()=>{for(const d of days)for(const k of weeklySlots)if(plan[d][k])plan[d][k]={...plan[d][k],locked:false};refresh();},actions);button('Print Week',printMealPlan,actions);
     for(const k of weeklySlots){const m=meals[k];if(!m)continue;const card=add('article','',root,'weekly-meal-card');add('small',k.toUpperCase()+(m.locked?' · LOCKED':''),card);add('h3',m.name,card);add('small','Suggested use: '+recipeTags(m).join(' · '),card);add('p',[m.cals+' kcal',m.protein+' g protein',m.carbs+' g carbs',m.fat+' g fat'].join(' · '),card);add('small',m.usdaSources?.length&&m.usdaSources.every(x=>x.fdcId)?'USDA-sourced estimate':'Estimated nutrition',card);const bar=add('div','',card,'weekly-actions');
     button('View Recipe',()=>{const dialog=document.createElement('dialog');dialog.className='weekly-recipe-dialog';add('h3',m.name,dialog);for(const [name,qty] of Object.entries(m.portions||{}))add('p',name+': '+qty,dialog);add('p',m.instructions||'Follow package cooking directions and use safe cooking temperatures.',dialog);if(m.minutes)add('p',m.minutes+' minutes',dialog);button('Close',()=>dialog.close(),dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();},bar);
@@ -2398,7 +2385,6 @@
     const payload = {
       plan: JSON.parse(JSON.stringify(window.currentMealPlan)),
       dailyTarget: Number(window.currentMealDailyTarget)||0,
-      deficit: e('deficitSlider').disabled ? 0 : Number(e('deficitSlider').value)||0,
       updatedAt: new Date()
     };
     e('mealSaveStatus').textContent='Saving weekly meals…';
@@ -2444,10 +2430,8 @@
       const data=snap.data();
       if(!data.plan || typeof data.plan!=='object')throw Error('Saved plan has an invalid format.');
       window.currentMealPlan=data.plan;
-      window.currentMealDailyTarget=data.dailyTarget;
-      e('deficitSlider').value=e('deficitSlider').disabled?0:(data.deficit||0);
-      updateCalorieDeficit();
-      displayMealPlan(data.plan,data.dailyTarget);
+      window.currentMealDailyTarget=updateCalorieTarget();
+      displayMealPlan(data.plan,window.currentMealDailyTarget);
       e('mealSaveStatus').textContent='Saved weekly meals loaded.';
     }catch(err){
       console.error('Meal plan load failed:',err);
@@ -2564,7 +2548,7 @@
       for(const item of snap.docs){const m=item.data();const actions=[['Leave / cancel',async()=>{await deleteDoc(item.ref);await loadMyTeams();}]];
       let label=m.teamName+' — '+m.status;
       if(m.status==='approved'){
-        actions.unshift(['Share dashboard',async()=>{if(!confirm('Share this read-only snapshot with '+m.teamName+'? Confirm appropriate parent or school permission.'))return;const p={name:String(userProfile.name||'Athlete'),age:Number(e('profileAge').textContent)||0,height:Number(userProfile.height)||0};if(e('shareHealth').checked){Object.assign(p,{assessmentDate:String(userProfile.assessmentDate||''),assessment:Number(userProfile.assessmentWeight)||0,minimum:planMinimum(userProfile)??"Review required",weight:Number(userProfile.todayWeight)||0,bodyFat:Number(userProfile.bodyFatPercent)||0,competition:e('plannerCompetitionDate').value,meals:Object.fromEntries(Object.entries(window.currentMealPlan||{}).map(([d,slots])=>[d,Object.fromEntries(Object.entries(slots).map(([k,v])=>[k,String(v?.name||'')]))]))});for(const [key,col,field] of [['weights','weightLog','weight'],['hydration','waterLog','oz']]){const logs=await getDocs(collection(db,'athletes',u.uid,col));p[key]=logs.docs.sort((a,b)=>b.id.localeCompare(a.id)).slice(0,60).map(x=>({date:x.id,value:Number(x.data()[field])||0}));}}await setDoc(doc(db,'athleteShares',m.coachId,'members',u.uid),{profile:p,academics:e('shareAcademics').value.trim(),updatedAt:new Date()});alert('Read-only snapshot shared.');}],['Revoke dashboard sharing',async()=>{await deleteDoc(doc(db,'athleteShares',m.coachId,'members',u.uid));alert('Dashboard sharing revoked.');}]);actions.unshift(['Share certification',async()=>{const weightClass=e('shareClass').value.trim(),minimum=Number(e('shareMinimum').value),eligible=e('shareEligible').value;if(!weightClass||!minimum||minimum>500||minimum<1||!eligible)throw Error('Enter official certification details first.');await updateDoc(item.ref,{certification:{weightClass,minimum,eligible}});await loadMyTeams();}],['Stop sharing',async()=>{await updateDoc(item.ref,{certification:null});await loadMyTeams();}]);
+        actions.unshift(['Share dashboard',async()=>{if(!confirm('Share this read-only snapshot with '+m.teamName+'? Confirm appropriate parent or school permission.'))return;const p={name:String(userProfile.name||'Athlete'),age:Number(e('profileAge').textContent)||0,height:Number(userProfile.height)||0};if(e('shareHealth').checked){Object.assign(p,{assessmentDate:String(userProfile.assessmentDate||''),assessment:Number(userProfile.assessmentWeight)||0,minimum:planMinimum(userProfile)??"Unavailable",weight:Number(userProfile.todayWeight)||0,bodyFat:Number(userProfile.bodyFatPercent)||0,competition:e('plannerCompetitionDate').value,meals:Object.fromEntries(Object.entries(window.currentMealPlan||{}).map(([d,slots])=>[d,Object.fromEntries(Object.entries(slots).map(([k,v])=>[k,String(v?.name||'')]))]))});for(const [key,col,field] of [['weights','weightLog','weight'],['hydration','waterLog','oz']]){const logs=await getDocs(collection(db,'athletes',u.uid,col));p[key]=logs.docs.sort((a,b)=>b.id.localeCompare(a.id)).slice(0,60).map(x=>({date:x.id,value:Number(x.data()[field])||0}));}}await setDoc(doc(db,'athleteShares',m.coachId,'members',u.uid),{profile:p,academics:e('shareAcademics').value.trim(),updatedAt:new Date()});alert('Read-only snapshot shared.');}],['Revoke dashboard sharing',async()=>{await deleteDoc(doc(db,'athleteShares',m.coachId,'members',u.uid));alert('Dashboard sharing revoked.');}]);actions.unshift(['Share certification',async()=>{const weightClass=e('shareClass').value.trim(),minimum=Number(e('shareMinimum').value),eligible=e('shareEligible').value;if(!weightClass||!minimum||minimum>500||minimum<1||!eligible)throw Error('Enter official certification details first.');await updateDoc(item.ref,{certification:{weightClass,minimum,eligible}});await loadMyTeams();}],['Stop sharing',async()=>{await updateDoc(item.ref,{certification:null});await loadMyTeams();}]);
         const announcement=await getDoc(doc(db,'teamAnnouncements',m.coachId));if(announcement.exists())label+=' | Announcement: '+announcement.data().message;
       }
       teamRow(list,label,actions);}
@@ -2659,14 +2643,14 @@
       const v=item.data(), value=records.get(item.id);
       if(v.officialDate)latest=v.officialDate;
       add('p',item.id+' — '+v.event+' — '+(value?value.toFixed(1)+' lb':'Check weight')+
-        (plan?.higher.has(item.id)?' | Above estimate: official review required':'')+
+        (plan?.higher.has(item.id)?' | Calendar reset':'')+
         (v.officialDate?' | Reported official date: '+v.officialDate:''));
       const edit=add('button','Correct '+item.id);
       edit.type='button';
       edit.onclick=()=>{date.value=item.id;date.focus();event.value=v.event;weight.value=value??'';official.value=v.officialDate||'';};
     }
     if(ownView){
-      e('competitionReviewStatus').textContent=(plan?.review?'Recalculated estimates require certified review. ':'')+
+      e('competitionReviewStatus').textContent=(plan?.review?'Competition records changed this estimate. Confirm eligibility with your association. ':'')+
         (latest?'Reported official eligibility date: '+latest:'');
       loadActualWeights();
     }

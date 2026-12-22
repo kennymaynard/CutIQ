@@ -44,7 +44,7 @@ test('calendar extends beyond day 85, handles leap day and avoids rounding class
   ctx.userProfile={classSchedule:{division:'Girls',count:12}};
   assert.equal(ctx.getWeightClass(132),'132 (est.)');
   assert.equal(ctx.getWeightClass(132.01),'138 (est.)');
-  assert.equal(ctx.getWeightClass(236),'Official review');
+  assert.equal(ctx.getWeightClass(236),'Above highest class');
   ctx.userProfile.eligibilityRules={association:'Sample',season:'2026',verified:true,weightClasses:['140','134']};
   assert.equal(ctx.getWeightClass(133),'134 (est.)');
 });
@@ -82,7 +82,7 @@ test('calendar summary follows competition resets and corrections while daily re
   context.renderCalendar(new Map([['2026-12-19',156.5]]));
   assert.equal(nodes.lossRateDisplay.textContent,'2.35 lb/week (1.5%)');
   assert.match(nodes.lossPerWeekDisplay.textContent,/Competition .*156.50 lb/);
-  assert.match(nodes.weightTimeline.innerHTML,/154.15 \(review\)/);
+  assert.match(nodes.weightTimeline.innerHTML,/154\.15<\/td>/);
   context.showDailyWeight(135.6);
   assert.match(nodes.dailyComparison.textContent,/2.03 lb/);
   context.showDailyWeight(136.8);
@@ -102,7 +102,7 @@ test('both daily save buttons refresh the displayed weight after the transaction
   const context={e:id=>nodes[id]??={},userProfile:{},window:{},db:{},auth:{currentUser:{uid:'sample'}},
     doc:()=>({}),alert:()=>{},displayWeightChart:()=>{},loadActualWeights:()=>{},
     runTransaction:async(db,fn)=>fn({set:()=>{},update:(ref,data)=>saved.push(data.todayWeight)})};
-  vm.runInNewContext([between('function pounds(','let calendarVersion'),between('async function saveDailyWeight(', "e('savePlanSettings').onclick"),between("e('quickLogBtn').onclick = async", '// DEFICIT SLIDER')].join('\n'),context);
+  vm.runInNewContext([between('function pounds(','let calendarVersion'),between('async function saveDailyWeight(', "e('savePlanSettings').onclick"),between("e('quickLogBtn').onclick = async", '// CALORIE TARGET')].join('\n'),context);
   for(const [input,button,value] of [['logWeightInput','logWeightBtn',135.6],['quickLogWeightInput','quickLogBtn',138.2]]){
     context.e(input).value=String(value);
     await nodes[button].onclick();
@@ -112,7 +112,7 @@ test('both daily save buttons refresh the displayed weight after the transaction
   }
 });
 
-test('class estimates follow allowance dates, include the limit and retain review flags',()=>{
+test('class estimates follow allowance dates, include the limit without repeated warnings',()=>{
   const nodes={};
   const context={window:ctx.window,e:id=>nodes[id]??={},userProfile:{
     assessmentDate:'2026-12-19',assessmentWeight:135.8,certifiedMinimumWeight:120,
@@ -126,7 +126,40 @@ test('class estimates follow allowance dates, include the limit and retain revie
     [156.5,'2026-12-19','165']
   ])assert.equal(context.getWeightClass(weight,date),label+' (est.)');
   context.renderCalendar(new Map([['2026-12-19',136.8]]));
-  assert.match(nodes.weightTimeline.innerHTML,/132 & 138 \(est\.\)<br><small>Review required/);
+  assert.match(nodes.weightTimeline.innerHTML,/132 & 138 \(est\.\)<\/td>/);
   context.renderCalendar(new Map([['2026-12-19',156.5]]));
-  assert.match(nodes.weightTimeline.innerHTML,/165 \(est\.\)<br><small>Review required/);
+  assert.match(nodes.weightTimeline.innerHTML,/165 \(est\.\)<\/td>/);
+});
+
+test('missing schedule still shows numeric estimates after a competition reset',()=>{
+  const nodes={};
+  const context={window:ctx.window,e:id=>nodes[id]??={},userProfile:{
+    gender:'female',assessmentDate:'2026-12-19',assessmentWeight:135.8,certifiedMinimumWeight:120
+  }};
+  vm.runInNewContext(between('function pounds(','function generateTimeline(')+'\nlocalDay=()=>"2026-12-22";',context);
+  const plan=context.renderCalendar(new Map([['2026-12-19',156.5]]));
+  assert.equal(plan.review,true);
+  assert.equal(context.getWeightClass(136.8),'138 (est.)');
+  assert.match(nodes.weightTimeline.innerHTML,/165 \(est\.\)/);
+  assert.doesNotMatch(nodes.weightTimeline.innerHTML,/review|Check class schedule/i);
+  assert.doesNotMatch(nodes.targetDateDisplay.textContent,/review/i);
+  context.userProfile.gender='male';
+  assert.equal(context.getWeightClass(136.8),'138 (est.)');
+  context.userProfile.classSchedule={division:'Girls',count:14};
+  assert.equal(context.getWeightClass(136.8),'140 (est.)');
+});
+
+test('weekly generation uses the base estimate without a slider and keeps locked meals',async()=>{
+  assert.doesNotMatch(html,/deficitSlider|calorieDeficitTarget|deficitDisplay|updateCalorieDeficit|type="range"/);
+  const locked={name:'Oats',locked:true};
+  const context={window:{currentMealPlan:{Monday:{breakfast:locked}}},userProfile:{goalWeight:135},
+    e:id=>{assert.equal(id,'calorieTarget');return {};},console:{log(){},error(err){throw Error(err);}},
+    getRandomMeal:()=>({name:'Sample'}),weeklyAdult:()=>true,weeklyFitDay:(meals,target)=>assert.equal(target,2000),
+    displayMealPlan(){},saveMealPlan:async()=>{context.saved=true;}};
+  vm.runInNewContext([between('function pounds(','function localDay('),between('function updateCalorieTarget()', '// MEAL GENERATION'),between('async function generateWeeklyPlan()', 'let weeklySelected=')].join('\n'),context);
+  await context.generateWeeklyPlan();
+  assert.equal(context.saved,true);
+  assert.equal(Object.keys(context.window.currentMealPlan).length,7);
+  assert.equal(context.window.currentMealPlan.Monday.breakfast,locked);
+  assert.equal(context.window.currentMealDailyTarget,2000);
 });
