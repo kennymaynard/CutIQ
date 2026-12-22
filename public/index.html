@@ -6,146 +6,38 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>CutIQ — UI 1.8</title><link rel="stylesheet" href="/cutiq-ui.css">
-  <style>
-    * { box-sizing: border-box; }
-    body { background: #101210; color: #fff; font: 16px system-ui; margin: 0; }
-    [hidden] { display: none !important; }
-    main { max-width: 1100px; margin: 0 auto; padding: 32px; }
-    h1 { font-size: 48px; letter-spacing: -2px; margin: 0 0 8px 0; color: #b7ff25; }
-    h2 { font-size: 24px; color: #b7ff25; margin: 24px 0 12px 0; }
-    p { color: #bbb; margin: 8px 0; }
-    input, button, select, textarea { box-sizing: border-box; padding: 12px; margin: 8px 0; border-radius: 8px; font: inherit; }
-    input, select, textarea { background: #222; color: white; border: 1px solid #555; width: 100%; }
-    button { background: #b7ff25; color: #111; border: 0; font-weight: bold; cursor: pointer; }
-    button:hover { background: #c4ff4d; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    section { background: #191c19; border: 1px solid #353b35; border-radius: 12px; padding: 24px; margin: 16px 0; }
-    .nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 24px 0; }
-    .nav button { margin: 0; padding: 12px; }
-    .nav button[data-active="true"] { background: #b7ff25; color: #111; }
-    .nav button[data-active="false"] { background: #252925; color: #fff; border: 1px solid #414841; }
-
-    /* Auth Screen */
-    #authScreen { background: #191c19; border: 2px solid #b7ff25; border-radius: 12px; padding: 32px; max-width: 400px; margin: 10vh auto; }
-
-    /* Onboarding Modal */
-    #onboardingModal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    #onboardingModal > div { background: #191c19; border: 2px solid #b7ff25; border-radius: 12px; padding: 32px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; }
-
-    /* Tables */
-    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
-    th, td { border: 1px solid #555; padding: 12px; text-align: left; }
-    th { background: #222; color: #b7ff25; font-weight: bold; }
-
-    /* Cards */
-    .card { background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #b7ff25; margin: 12px 0; }
-    .card-value { font-size: 20px; font-weight: bold; color: #b7ff25; }
-
-    @media (max-width: 600px) {
-      main { padding: 16px; }
-      .nav { grid-template-columns: repeat(2, 1fr); }
-      h1 { font-size: 32px; }
-    }
-  </style>
-<style>.cutiq-dropdown{border:1px solid #41483b;border-radius:10px;padding:12px;margin:10px 0;background:#191c19;min-width:0}.cutiq-dropdown>summary,details.card>summary{cursor:pointer;color:#b7ff25;font-weight:700;padding:10px 4px;overflow-wrap:anywhere}.cutiq-dropdown[open]>summary{border-bottom:1px solid #41483b;margin-bottom:10px}.cutiq-dropdown>summary:focus-visible{outline:2px solid #b7ff25} @media(max-width:600px){.cutiq-dropdown{padding:8px}}</style><style>
-/* Coach center visual refresh */
-#coachPage{max-width:1100px;margin:auto;--coach-accent:#b7ff25}
-#coachPage details{border:1px solid #343b32;border-radius:14px;background:#171c17;margin:12px 0;overflow:hidden}
-#coachPage details>summary{list-style:none;cursor:pointer;padding:17px 44px 17px 18px;position:relative;font-weight:750;letter-spacing:.015em;color:#f4f7f1;background:linear-gradient(110deg,#222b20,#171c17)}
-#coachPage details>summary::-webkit-details-marker{display:none}
-#coachPage details>summary:after{content:'+';position:absolute;right:18px;color:var(--coach-accent);font-size:22px;line-height:1}
-#coachPage details[open]>summary:after{content:'−'}
-#coachPage details[open]>summary{border-bottom:1px solid #343b32}
-#coachPage details>label,#coachPage details>p,#coachPage details>textarea,#coachPage details>div:not(.coach-hero){margin:12px 14px}
-#coachPage details>button{margin:6px 6px 8px 14px}
-#coachPage label{display:block;color:#c9d2c5;font-size:13px;font-weight:650}
-#coachPage input:not([type=checkbox]),#coachPage select,#coachPage textarea{background:#101510;border:1px solid #465044;border-radius:9px;color:#f4f7f1;min-height:42px;padding:10px;width:100%;margin-top:6px}
-#coachPage button{border-radius:9px;min-height:42px;font-weight:700;white-space:normal}
-#coachPage button:focus-visible,#coachPage summary:focus-visible{outline:2px solid #b7ff25;outline-offset:3px}
-#coachPage #dualTotal,#coachPage #clockDisplay,#coachPage #statScore{font-variant-numeric:tabular-nums;text-align:center;background:#0c120c;border:1px solid #43552c;border-radius:12px;padding:20px;color:#b7ff25;font-weight:800;font-size:clamp(22px,5vw,42px)}
-#coachPage #clockDisplay{font-size:clamp(48px,10vw,90px);letter-spacing:-.06em}
-#coachPage #dualRows details,#coachPage #tourRows details{background:#111711}
-#coachPage #dualRows details>summary{font-size:14px}
-#coachPage #aiAnalyze,#coachPage #dualCloudSave,#coachPage #practiceBuild,#coachPage #tourSave,#coachPage #clockStart{background:#b7ff25;color:#101510;border:0}
-#coachPage #practicePlan{line-height:1.6;min-height:250px}
-#coachPage .coach-hero{padding:24px;border:1px solid #45562e;border-radius:16px;background:linear-gradient(125deg,#24351c,#121812 75%);margin:0 0 18px}
-#coachPage .coach-hero small{color:#b7ff25;letter-spacing:.18em;font-weight:800}
-#coachPage .coach-hero h2{font-size:clamp(25px,5vw,38px);margin:8px 0;color:white;letter-spacing:-.035em}
-#coachPage .coach-hero p{color:#c9d2c5;margin:0;font-size:14px}
-@media(max-width:600px){#coachPage details>button{max-width:calc(100% - 28px)}#coachPage details>summary{padding-left:14px}#coachPage .coach-hero{padding:18px}}
-</style><style>
-#mealBubbleNav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-#mealsPage .meal-bubble{border-radius:999px;padding:11px 17px;background:#242b24;color:#f4f7f1;border:1px solid #56634e;margin:0;font-size:14px}
-#mealsPage .meal-bubble[aria-pressed=true],#mealsPage #mealSaveFixed{background:#b7ff25;color:#111;border-color:#b7ff25}
-#mealBubblePanels>div{padding:16px;border:1px solid #3c4935;border-radius:14px;background:#171c17;margin-bottom:14px}
-#mealDisclaimerDialog{background:#191c19;color:white;border:1px solid #b7ff25;border-radius:16px;max-width:min(540px,90vw);padding:20px}
-#mealDisclaimerDialog::backdrop{background:#000b}
-#mealSaveStatus{color:#b7ff25}
-</style><style>
-#mealBubbleNav,#cwStages{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;align-items:stretch}
-#mealsPage .meal-bubble{min-height:44px;border-radius:12px;white-space:normal;line-height:1.2;text-align:center;font-size:13px;padding:10px 8px}
-#mealBubbleNav .meal-bubble,#cwStages .meal-bubble{width:100%;height:100%;margin:0}
-.weekly-day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.weekly-day-grid button{min-width:0;padding:10px 2px!important}
-.weekly-macro-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.weekly-macro,.weekly-meal-card{background:#202620;border:1px solid #394437;border-radius:12px;padding:14px;min-width:0}
-.weekly-macro small,.weekly-macro strong{display:block}.weekly-macro strong{color:#b7ff25;margin-top:5px}
-.weekly-meal-card h3{margin:6px 0}.weekly-meal-card small{color:#b7ff25}.weekly-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.weekly-recipe-dialog{background:#191c19;color:#fff;border:1px solid #b7ff25;border-radius:14px;max-width:min(540px,90vw);padding:20px}.weekly-recipe-dialog::backdrop{background:#000b}
-@media(max-width:600px){#mealBubbleNav,#cwStages{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-macro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-day-grid button{font-size:11px!important}}
-</style><style>
-#coachPage #aiPerformanceReport{padding:16px;border:1px solid #46583a;border-radius:14px;background:#111711;min-width:0}
-#aiPerformanceReport h3{margin:0 0 6px;color:#b7ff25;font-size:20px}
-#aiPerformanceReport .ai-report-note{font-size:12px;color:#b9c5b5;margin:0 0 16px}
-#aiPerformanceReport .ai-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
-#aiPerformanceReport .ai-metric-grid>div{background:#20291d;border:1px solid #405138;border-radius:10px;padding:12px;min-width:0}
-#aiPerformanceReport .ai-metric-grid small{display:block;color:#c1cbbd;font-size:12px}
-#aiPerformanceReport .ai-metric-grid strong{display:block;color:#b7ff25;font-size:clamp(16px,3vw,24px);margin-top:6px;overflow-wrap:anywhere}
-#coachPage #aiPerformanceReport details{margin:8px 0}
-#coachPage #aiPerformanceReport details p{font-size:14px;line-height:1.5;overflow-wrap:anywhere;border-bottom:1px solid #303a2d;padding-bottom:8px}
-#coachPage #aiObservations{line-height:1.6;color:#d7e0d3;overflow-wrap:anywhere}
-#coachPage #statSave{background:#b7ff25;color:#111;font-weight:800}
-@media(max-width:600px){#aiPerformanceReport .ai-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#coachPage #aiPerformanceReport{padding:10px;margin:10px 8px}#coachPage #statSave{width:calc(100% - 28px)}}
-</style><style>
-#coachPage #statScore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;font-size:16px}
-#statScore>div{padding:10px;background:#20291d;border-radius:8px;min-width:0}
-#statScore small,#statScore strong{display:block}#statScore small{font-size:12px;color:#c9d2c5}#statScore strong{font-size:24px}
-#statManual .stat-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#statManual .stat-control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;padding:10px}
-#coachPage #statManual button,#coachPage .stat-action-row button{background:#19231a;color:#b7ff25;border:1px solid #657d43;font-size:13px;padding:8px;margin:0}
-#coachPage #statManual button.stat-conceded{color:#ffabab;border-color:#a65d5d}
-.stat-action-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #394437;flex-wrap:wrap}.stat-action-row span{flex:1 1 220px;font-size:14px;overflow-wrap:anywhere}
-@media(max-width:600px){#coachPage #statScore{grid-template-columns:repeat(2,minmax(0,1fr))}#statManual .stat-fields{grid-template-columns:1fr}}
-</style></head>
+  <title>CutIQ Wrestling</title>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="/cutiq-ui.css?v=light1">
+</head>
 <body>
 
 <!-- AUTH SCREEN -->
 <div id="authScreen">
-  <h1 style="text-align: center;">CutIQ</h1>
-  <p style="text-align: center; color: #999;">Wrestling Weight Management · Version 28.2</p>
+  <h1><span class="wordmark">Cut<span>IQ</span></span></h1>
+  <p class="tagline">Precision Nutrition. Competition Ready.</p>
 
   <div id="signInView">
-    <h2 style="font-size: 20px; margin-top: 0;">Sign In</h2>
-    <input id="authEmail" autocomplete="username" type="email" placeholder="Email">
-    <input id="authPassword" autocomplete="current-password" type="password" placeholder="Password">
-    <label style="display:flex;align-items:center;gap:8px"><input id="rememberDevice" type="checkbox" style="width:auto"> Remember This Device</label><button id="signInBtn">Sign In</button><button id="forgotPasswordBtn" style="background:none;color:#b7ff25;border:0">Forgot password?</button>
+    <h2>Sign in</h2>
+    <label for="authEmail">Email</label><input id="authEmail" autocomplete="username" type="email" placeholder="name@example.com">
+    <label for="authPassword">Password</label><input id="authPassword" autocomplete="current-password" type="password" >
+    <label style="display:flex;align-items:center;gap:8px"><input id="rememberDevice" type="checkbox" style="width:auto"> Remember this device</label><button id="signInBtn">Sign in</button><button id="forgotPasswordBtn" style="background:none;color:var(--green);border:0">Forgot password?</button>
     <p style="text-align: center; margin-top: 16px;">
-      <button id="signUpToggle" style="background: none; color: #b7ff25; padding: 0; border: none;">Create account</button>
+      <button id="signUpToggle" style="background: none; color: var(--green); padding: 0; border: none;">Create account</button>
     </p>
-    <p id="authStatus" style="color: #ff6b6b; text-align: center; min-height: 20px;"></p>
+    <p id="authStatus" style="color: var(--danger); text-align: center; min-height: 20px;"></p>
   </div>
 
   <div id="signUpView" hidden>
     <h2 style="font-size: 20px; margin-top: 0;">Create Account</h2>
 
-    <div style="background: rgba(183,255,37,0.1); padding: 12px; border-radius: 4px; margin-bottom: 16px; border: 2px solid #b7ff25;">
+    <div style="background: var(--soft); padding: 12px; border-radius: 4px; margin-bottom: 16px; border: 1px solid var(--line);">
       <label style="display: block;">
-        <span style="font-size: 13px; color: #b7ff25; font-weight: bold; display: block; margin-bottom: 8px;">👤 Account Type (required)</span>
-        <select id="signupAccountType" style="width: 100%; padding: 10px; margin: 0; background: #1a1a1a; color: #fff; border: 1px solid #555; border-radius: 4px; font-size: 14px; font-weight: bold;" required>
+        <span style="font-size: 13px; color: var(--green); font-weight: bold; display: block; margin-bottom: 8px;">Account Type (required)</span>
+        <select id="signupAccountType" style="width: 100%; padding: 10px; margin: 0; background: white; color: var(--ink); border: 1px solid var(--control); border-radius: 4px; font-size: 14px; font-weight: bold;" required>
           <option value="">-- Select Account Type --</option>
-          <option value="athlete">🏋️ ATHLETE - Track your weight & nutrition</option>
-          <option value="coach">🎯 COACH - Manage your athletes</option>
+          <option value="athlete">ATHLETE - Track your weight & nutrition</option>
+          <option value="coach">COACH - Manage your athletes</option>
         </select>
       </label>
     </div>
@@ -155,9 +47,9 @@
     <input id="signupPasswordConfirm" autocomplete="new-password" type="password" placeholder="Confirm Password" required>
     <button id="signUpBtn">Create Account</button>
     <p style="text-align: center; margin-top: 16px;">
-      <button id="signInToggle" style="background: none; color: #b7ff25; padding: 0; border: none;">Sign in instead</button>
+      <button id="signInToggle" style="background: none; color: var(--green); padding: 0; border: none;">Sign in instead</button>
     </p>
-    <p id="signupStatus" style="color: #ff6b6b; text-align: center; min-height: 20px;"></p>
+    <p id="signupStatus" style="color: var(--danger); text-align: center; min-height: 20px;"></p>
   </div>
 </div>
 
@@ -166,7 +58,7 @@
   <div>
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
       <h1 style="margin: 0; font-size: 28px;">Complete Your Profile</h1>
-      <button id="onbLogoutBtn" style="padding: 6px 12px; background: #333; border: 1px solid #666; color: #fff; cursor: pointer; border-radius: 4px; font-size: 12px;">← Back to Login</button>
+      <button id="onbLogoutBtn" style="padding: 6px 12px; cursor: pointer; border-radius: 4px; font-size: 13px;">← Back to Login</button>
     </div>
     <p style="text-align: center; margin-top: 0;">Enter your info to get started</p>
 
@@ -186,7 +78,7 @@
 
     <!-- MALE SKIN FOLDS -->
     <div id="maleSkinfolds">
-      <p style="font-weight: bold; color: #b7ff25; margin-top: 16px;">Skin Fold Measurements (mm)</p>
+      <p style="font-weight: bold; color: var(--green); margin-top: 16px;">Skin Fold Measurements (mm)</p>
       <label style="display: block; margin: 12px 0;">Scapula (mm)<input id="onbScapula" type="number" min="0" step="0.1" required></label>
       <label style="display: block; margin: 12px 0;">Tricep (mm)<input id="onbTricep" type="number" min="0" step="0.1" required></label>
       <label style="display: block; margin: 12px 0;">Stomach (mm)<input id="onbStomach" type="number" min="0" step="0.1" required></label>
@@ -194,23 +86,23 @@
 
     <!-- FEMALE SKIN FOLDS -->
     <div id="femaleSkinfolds" hidden>
-      <p style="font-weight: bold; color: #b7ff25; margin-top: 16px;">Skin Fold Measurements (mm)</p>
+      <p style="font-weight: bold; color: var(--green); margin-top: 16px;">Skin Fold Measurements (mm)</p>
       <label style="display: block; margin: 12px 0;">Scapula (mm)<input id="onbScapulaF" type="number" min="0" step="0.1" required></label>
       <label style="display: block; margin: 12px 0;">Tricep (mm)<input id="onbTricepF" type="number" min="0" step="0.1"></label>
     </div>
 
     <label style="display: block; margin: 12px 0;">Food Dislikes (comma-separated)<textarea id="onbDislikes" placeholder="e.g., peanuts, dairy"></textarea></label>
 
-    <p id="onbMessage" style="text-align: center; color: #ff6b6b; min-height: 20px;"></p>
+    <p id="onbMessage" style="text-align: center; color: var(--danger); min-height: 20px;"></p>
     <label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;margin-top:16px"><input id="onbDisclaimer" type="checkbox" required style="width:20px;height:20px;flex-shrink:0;margin:2px 0"><span>I acknowledge that CutIQ provides educational guidance, not medical advice or official weight certification. I am responsible for my decisions and understand that, to the extent permitted by law, the creator is not responsible for harm resulting from misuse of the app. Users should consult with a qualified healthcare professional.</span></label><button id="onbSubmit" style="width: 100%; margin-top: 16px;">Save Profile</button>
   </div>
 </div>
 
 <!-- MAIN DASHBOARD -->
 <main id="mainDashboard" hidden>
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-    <h1>Welcome, <span id="dashboardName">Athlete</span>!</h1>
-    <button id="logoutBtn" style="padding: 8px 16px;">Logout</button>
+  <div class="masthead">
+    <h1><span class="wordmark">Cut<span>IQ</span></span></h1><span id="dashboardName">Athlete</span>
+    <button id="logoutBtn" style="padding: 8px 16px;">Sign out</button>
   </div>
 
   <!-- NAVIGATION -->
@@ -224,26 +116,26 @@
     <button data-page="settings" data-active="false">Settings</button>
   </div>
 
-  <div id="homePage" hidden><section class="ui-overview"><small>CUTIQ / ATHLETE CENTER</small><h2>Today at a glance</h2><div class="ui-grid"><button type="button" data-go="weight"><small>Current weight</small><strong id="homeWeight">—</strong></button><button type="button" data-go="weight"><small>Descent plan minimum</small><strong id="homeMinimum">—</strong></button><button type="button" data-go="meals"><small>Upcoming competition</small><strong id="homeCompetition">Not set</strong></button><button type="button" data-go="meals"><small>Weekly meals locked</small><strong id="homeMeals">—</strong></button><button type="button" data-go="grocery"><small>Shopping progress</small><strong id="homeCart">Open cart</strong></button><button type="button" data-go="profile"><small>Team & profile</small><strong>View details</strong></button></div><h3>Today's meals</h3><div id="homeTodayMeals"></div></section></div>
+  <div id="homePage" hidden><section class="ui-overview"><h2>Today</h2><div class="ui-grid"><button type="button" data-go="weight"><small>Current weight</small><strong id="homeWeight">—</strong></button><button type="button" data-go="weight"><small>Descent plan minimum</small><strong id="homeMinimum">—</strong></button><button type="button" data-go="meals"><small>Upcoming competition</small><strong id="homeCompetition">Not set</strong></button><button type="button" data-go="meals"><small>Weekly meals locked</small><strong id="homeMeals">—</strong></button><button type="button" data-go="grocery"><small>Shopping progress</small><strong id="homeCart">Open cart</strong></button><button type="button" data-go="profile"><small>Team & profile</small><strong>View details</strong></button></div><h3>Today's meals</h3><div id="homeTodayMeals"></div></section></div>
   <!-- DAILY LOG -->
   <section>
     <h2>Today's Quick Log</h2>
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
       <div style="display: flex; flex-direction: column; gap: 8px;">
         <label style="display: flex; flex-direction: column; gap: 4px;">
-          <span style="font-size: 12px; color: #999;">Daily Weight (lbs)</span>
+          <span style="font-size: 13px; color: var(--muted);">Daily Weight (lbs)</span>
           <input id="quickLogWeightInput" type="number" min="80" max="285" step="0.1" placeholder="Weight">
         </label>
       </div>
       <div style="display: flex; flex-direction: column; gap: 8px;">
         <label style="display: flex; flex-direction: column; gap: 4px;">
-          <span style="font-size: 12px; color: #999;">Water Intake (oz)</span>
+          <span style="font-size: 13px; color: var(--muted);">Water Intake (oz)</span>
           <input id="quickLogWaterInput" type="number" min="0" step="0.5" placeholder="Water">
         </label>
       </div>
       <div style="display: flex; flex-direction: column; gap: 8px;">
         <label style="display: flex; flex-direction: column; gap: 4px;">
-          <span style="font-size: 12px; color: #999;">Time of Day</span>
+          <span style="font-size: 13px; color: var(--muted);">Time of Day</span>
           <input id="quickLogTimeInput" type="time">
         </label>
       </div>
@@ -258,7 +150,7 @@
     <section>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h2 style="margin: 0;">Your Profile</h2>
-        <button id="editProfileBtn" style="padding: 8px 16px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Edit Profile</button>
+        <button id="editProfileBtn" style="padding: 8px 16px;  border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Edit Profile</button>
       </div>
 
       <div id="profileViewMode">
@@ -282,46 +174,46 @@
         </div>
       </div>
 
-      <div id="profileEditMode" hidden style="background: #222; padding: 20px; border-radius: 8px; margin: 16px 0;">
-        <h3 style="margin-top: 0; color: #b7ff25;">Edit Your Information</h3>
+      <div id="profileEditMode" hidden style="background: var(--soft); padding: 20px; border-radius: 8px; margin: 16px 0;">
+        <h3 style="margin-top: 0; color: var(--green);">Edit Your Information</h3>
         <label style="display: block; margin: 12px 0;">
-          <span style="font-size: 12px; color: #999;">Name</span>
+          <span style="font-size: 13px; color: var(--muted);">Name</span>
           <input id="editName" type="text" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
         </label>
         <label style="display: block; margin: 12px 0;">
-          <span style="font-size: 12px; color: #999;">Date of Birth</span>
+          <span style="font-size: 13px; color: var(--muted);">Date of Birth</span>
           <input id="editDOB" type="date" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
         </label>
         <label style="display: block; margin: 12px 0;">
-          <span style="font-size: 12px; color: #999;">Height (inches)</span>
+          <span style="font-size: 13px; color: var(--muted);">Height (inches)</span>
           <input id="editHeight" type="number" min="40" max="84" step="0.5" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
         </label>
         <label style="display: block; margin: 12px 0;">
-          <span style="font-size: 12px; color: #999;">Goal Weight (lbs)</span>
+          <span style="font-size: 13px; color: var(--muted);">Goal Weight (lbs)</span>
           <input id="editGoalWeight" type="number" min="80" max="285" step="0.5" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
         </label>
         <label style="display: block; margin: 12px 0;">
-          <span style="font-size: 12px; color: #999;">Dislikes (comma separated)</span>
+          <span style="font-size: 13px; color: var(--muted);">Dislikes (comma separated)</span>
           <input id="editDislikes" type="text" placeholder="e.g. broccoli, fish" style="width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box;">
         </label>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;">
-          <button id="saveProfileBtn" style="padding: 12px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Save Changes</button>
-          <button id="cancelEditBtn" style="padding: 12px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; cursor: pointer; font-weight: bold;">Cancel</button>
+          <button id="saveProfileBtn" style="padding: 12px;  border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Save Changes</button>
+          <button id="cancelEditBtn" style="padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Cancel</button>
         </div>
-        <p id="editMessage" style="color: #999; margin-top: 12px; min-height: 20px; text-align: center;"></p>
+        <p id="editMessage" style="color: var(--muted); margin-top: 12px; min-height: 20px; text-align: center;"></p>
       </div>
 
-      <div style="margin-top: 24px; padding: 16px; background: rgba(183,255,37,0.1); border-radius: 8px; border: 2px solid #b7ff25;">
-        <h3 style="margin-top: 0; color: #b7ff25;">👥 Join a Coach's Team</h3>
-        <p style="color: #999; font-size: 14px; margin-bottom: 12px;">If your coach gave you a join code, enter it here to connect with them.</p>
+      <div style="margin-top: 24px; padding: 16px; background: var(--soft); border-radius: 8px; border: 1px solid var(--line);">
+        <h3 style="margin-top: 0; color: var(--green);">Join a Coach's Team</h3>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">If your coach gave you a join code, enter it here to connect with them.</p>
         <div style="display:grid;gap:8px;min-width:0"><label>Team join code<input id="joinCoachCode" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter team code" style="width:100%;min-width:0;text-transform:uppercase"></label><button id="joinCoachBtn" type="button" style="width:100%">Request to Join</button></div>
-        <button id="refreshTeamsBtn">Refresh my teams</button><div id="myTeamList"></div><details class="card"><summary>Match Video Library</summary><p>Private by default. Upload only footage you have permission to record and share, including appropriate permission for minors. Maximum 500 MB per video.</p><label>Event<input id="videoEvent" maxlength="100"></label><label>Opponent<input id="videoOpponent" maxlength="100"></label><label>Match date<input id="videoDate" type="date"></label><label>Result<input id="videoResult" maxlength="50"></label><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm"><label><input id="videoConsent" type="checkbox"> I have permission to upload this footage.</label><button type="button" id="videoUpload">Upload private video</button><button type="button" id="videoRefresh">Refresh library</button><p id="videoStatus" role="status"></p><div id="videoLibrary"></div></details><details class="card"><summary>Private academic records</summary><p>Self-reported grades and school-reported GPA. Records stay private unless you explicitly share a summary with your coach.</p><label>Grading period<input id="academicPeriod" maxlength="60" placeholder="2026–27 Fall"></label><label>Subject<input id="academicSubject" maxlength="80"></label><label>Grade<input id="academicGrade" maxlength="20" placeholder="A or 92%"></label><label>School-reported GPA (optional)<input id="academicGpa" type="number" min="0" max="6" step="0.01"></label><button type="button" id="academicSave">Save subject / period GPA</button><button type="button" id="academicRefresh">Refresh records</button><p id="academicStatus" role="status"></p><div id="academicRecords"></div></details><details class="card"><summary>Read-only coach sharing & academics</summary><p>Share only information you and your parent or school are authorized to share. Coaches cannot edit these records. Snapshots are updated only when you share again.</p><label><input type="checkbox" id="shareHealth"> Include weight, assessment, hydration and meal records</label><label>Academic grades and grading period (optional; self-reported)<textarea id="shareAcademics" maxlength="8000" placeholder="Fall term — English 85%, Mathematics 90%, GPA 3.5"></textarea></label></details><p id="joinCoachMessage" style="margin-top: 8px; min-height: 20px; font-size: 12px;"></p>
+        <button id="refreshTeamsBtn">Refresh my teams</button><div id="myTeamList"></div><details class="card"><summary>Match Video Library</summary><p>Private by default. Upload only footage you have permission to record and share, including appropriate permission for minors. Maximum 500 MB per video.</p><label>Event<input id="videoEvent" maxlength="100"></label><label>Opponent<input id="videoOpponent" maxlength="100"></label><label>Match date<input id="videoDate" type="date"></label><label>Result<input id="videoResult" maxlength="50"></label><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm"><label><input id="videoConsent" type="checkbox"> I have permission to upload this footage.</label><button type="button" id="videoUpload">Upload private video</button><button type="button" id="videoRefresh">Refresh library</button><p id="videoStatus" role="status"></p><div id="videoLibrary"></div></details><details class="card"><summary>Private academic records</summary><p>Self-reported grades and school-reported GPA. Records stay private unless you explicitly share a summary with your coach.</p><label>Grading period<input id="academicPeriod" maxlength="60" placeholder="2026–27 Fall"></label><label>Subject<input id="academicSubject" maxlength="80"></label><label>Grade<input id="academicGrade" maxlength="20" placeholder="A or 92%"></label><label>School-reported GPA (optional)<input id="academicGpa" type="number" min="0" max="6" step="0.01"></label><button type="button" id="academicSave">Save subject / period GPA</button><button type="button" id="academicRefresh">Refresh records</button><p id="academicStatus" role="status"></p><div id="academicRecords"></div></details><details class="card"><summary>Read-only coach sharing & academics</summary><p>Share only information you and your parent or school are authorized to share. Coaches cannot edit these records. Snapshots are updated only when you share again.</p><label><input type="checkbox" id="shareHealth"> Include weight, assessment, hydration and meal records</label><label>Academic grades and grading period (optional; self-reported)<textarea id="shareAcademics" maxlength="8000" placeholder="Fall term — English 85%, Mathematics 90%, GPA 3.5"></textarea></label></details><p id="joinCoachMessage" style="margin-top: 8px; min-height: 20px; font-size: 13px;"></p>
       </div><details class="card"><summary>Competition certification sharing</summary><p>Share only your competition class, official certified minimum and eligibility date with approved coaches. No private nutrition or health logs are shared.</p><label>Competition class<input id="shareClass" maxlength="30"></label><label>Official certified minimum (lb)<input id="shareMinimum" type="number" min="1" max="500" step="0.1"></label><label>Official eligibility date<input id="shareEligible" type="date"></label></details>
 
-      <div style="margin-top: 24px; padding: 16px; background: rgba(183,255,37,0.1); border-radius: 8px; border: 2px solid #b7ff25;">
-        <h3 style="margin-top: 0; color: #b7ff25;">Switch to Coach Mode</h3>
-        <p style="color: #999; font-size: 14px;">Want to manage athletes instead? Switch your account to coach mode and add your team.</p>
-        <button id="switchToCoachBtn" style="width: 100%; padding: 12px; background: #b7ff25; color: #111; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 8px;">Switch to Coach Mode</button>
+      <div style="margin-top: 24px; padding: 16px; background: var(--soft); border-radius: 8px; border: 1px solid var(--line);">
+        <h3 style="margin-top: 0; color: var(--green);">Switch to Coach Mode</h3>
+        <p style="color: var(--muted); font-size: 14px;">Want to manage athletes instead? Switch your account to coach mode and add your team.</p>
+        <button id="switchToCoachBtn" style="width: 100%; padding: 12px;  border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 8px;">Switch to Coach Mode</button>
       </div>
     </section>
   </div>
@@ -330,58 +222,58 @@
   <div id="weightPage" hidden>
     <section>
       <h2>Weight Descent Plan</h2>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
+      <div class="weight-summary">
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Current weight · daily log</p>
+          <p style="margin: 0; font-size: 13px;">Current weight · daily log</p>
           <p id="currentWeightDisplay" class="card-value">-</p><small id="dailyComparison"></small>
         </div>
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Current BFP</p>
+          <p style="margin: 0; font-size: 13px;">Current BFP</p>
           <p id="currentBFPDisplay" class="card-value">-</p>
         </div>
         <div class="card">
-          <p style="margin: 0; font-size: 12px;" id="minimumLabel">Minimum estimate</p>
+          <p style="margin: 0; font-size: 13px;" id="minimumLabel">Minimum estimate</p>
           <p id="goalWeightDisplay" class="card-value">-</p>
         </div>
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Weekly calendar estimate</p>
+          <p style="margin: 0; font-size: 13px;">Weekly calendar estimate</p>
           <p id="lossRateDisplay" class="card-value">-</p><small id="planBasis"></small>
         </div>
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Current class estimate</p>
+          <p style="margin: 0; font-size: 13px;">Current class estimate</p>
           <p id="currentClassDisplay" class="card-value">-</p>
         </div>
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Estimated minimum date</p>
+          <p style="margin: 0; font-size: 13px;">Estimated minimum date</p>
           <p id="targetDateDisplay" class="card-value">-</p>
         </div>
       </div>
 
       <!-- Weight Progress Chart -->
-      <div id="weightChartSection" style="background: #222; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #b7ff25; display: none;">
-        <h3 style="margin: 0 0 12px 0; color: #b7ff25;">📊 Weight Progress (Last 7 Days)</h3>
-        <div id="weightChart" style="font-family: monospace; font-size: 11px; color: #999; overflow-x: auto; white-space: pre; line-height: 1.2;">Loading chart...</div>
+      <div id="weightChartSection" style="background: var(--soft); padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 1px solid var(--line); display: none;">
+        <h3 style="margin: 0 0 12px 0; color: var(--green);">Weight Progress (Last 7 Days)</h3>
+        <div id="weightChart" style="font-family: monospace; font-size: 13px; color: var(--muted); overflow-x: auto; white-space: pre; line-height: 1.2;">Loading chart...</div>
       </div>
 
-      <div id="skinFoldSection" style="display: none; background: #222; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #b7ff25;">
-        <h3 style="margin: 0 0 12px 0; color: #b7ff25;">Current Skin Fold Measurements</h3>
+      <div id="skinFoldSection" style="display: none; background: var(--soft); padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 1px solid var(--line);">
+        <h3 style="margin: 0 0 12px 0; color: var(--green);">Current Skin Fold Measurements</h3>
         <div id="skinFoldDisplay" style="display: grid; gap: 8px; font-size: 14px;">
           <!-- Skin fold measurements will be displayed here -->
         </div>
       </div>
 
-      <div id="coachSkinFoldEditSection" hidden style="background: #222; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #b7ff25;">
-        <h3 style="margin: 0 0 12px 0; color: #b7ff25;">Edit Skin Fold Measurements</h3>
+      <div id="coachSkinFoldEditSection" hidden style="background: var(--soft); padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 1px solid var(--line);">
+        <h3 style="margin: 0 0 12px 0; color: var(--green);">Edit Skin Fold Measurements</h3>
         <label style="display: block; margin: 8px 0;">
-          <span style="font-size: 12px; color: #999;">Scapula (mm)</span>
+          <span style="font-size: 13px; color: var(--muted);">Scapula (mm)</span>
           <input id="coachScapulaInput" type="number" min="0" step="0.5" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
         </label>
         <label style="display: block; margin: 8px 0;">
-          <span style="font-size: 12px; color: #999;">Tricep (mm)</span>
+          <span style="font-size: 13px; color: var(--muted);">Tricep (mm)</span>
           <input id="coachTricepInput" type="number" min="0" step="0.5" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
         </label>
         <label style="display: block; margin: 8px 0;">
-          <span style="font-size: 12px; color: #999;">Stomach (mm) - Males only</span>
+          <span style="font-size: 13px; color: var(--muted);">Stomach (mm) - Males only</span>
           <input id="coachStomachInput" type="number" min="0" step="0.5" style="width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;">
         </label>
         <button id="coachSaveSkinFoldBtn" style="width: 100%; margin-top: 12px;">Save Measurements</button>
@@ -394,7 +286,7 @@
       <button id="logWaterBtn">Save Water</button>
 
       <details class="card" open><summary>Official competition weigh-ins</summary><p>Record competition results separately from daily logs. Higher competition weigh-ins restart the calendar estimate. Enter the revised eligibility date from your association's certified plan; CutIQ will not invent a replacement certified schedule.</p><div id="competitionWeighIns"></div></details><h3 style="margin-top: 24px;">Estimated eligibility calendar</h3><p id="classBasis"></p><p id="competitionReviewStatus" role="status"></p><p>Existing estimated eligibility schedule for reference only. Confirm dates and classes with your official certified descent plan; this is not a weight-loss prescription.</p>
-      <div style="font-size: 12px; color: #999; margin-bottom: 10px;">
+      <div style="font-size: 13px; color: var(--muted); margin-bottom: 10px;">
         <details class="card"><summary>Assessment settings</summary><label>Official assessment date<input id="editAssessmentDate" type="date"></label><button type="button" id="saveAssessmentDate">Save Assessment Date</button><label>Certified minimum (lb, from official record only)<input type="number" min="1" max="500" step="any" id="editMinimum"></label>
 <label>Competition division<select id="classDivision"><option value="">Select division</option><option>Girls</option><option>Boys</option></select></label>
 <label>Weight classes for estimates<select id="classSchedule"><option value="">Use division default</option><option>12</option><option>13</option><option>14</option></select></label>
@@ -403,13 +295,14 @@
 <label>Last day of allowance<input id="allowanceEnd" type="date"></label>
 </div><p>The allowance changes class limits only. For example, 132 allows up to 134.00 lb. Choose custom dates if your association uses a different schedule.</p>
 <button type="button" id="savePlanSettings">Save minimum and classes</button><p>Leave the minimum blank for a body composition estimate. Confirm the class schedule with your association. A verified association schedule takes precedence.</p><p id="assessmentDateStatus" role="status">Use the date on your official assessment record. Changing this date does not change official eligibility.</p></details><div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs
-          <button id="editAssessmentBtn" style="padding: 4px 8px; font-size: 11px; margin-left: 8px; cursor: pointer; background: #b7ff25; border: 1px solid #999; border-radius: 4px;">Edit</button>
+          <button id="editAssessmentBtn" style="padding: 4px 8px; font-size: 13px; margin-left: 8px; cursor: pointer;  border-radius: 4px;">Edit</button>
           <input id="assessmentWeightInput" type="number" min="80" max="285" step="0.1" style="display: none; width: 80px; padding: 4px;">
         </div>
         <div>Calendar rate · <span id="lossPerWeekDisplay">—</span></div>
         <div>Estimated minimum date: <span id="targetWeightDateDisplay">-</span></div>
       </div>
-      <div style="overflow-x: auto;">
+      <small class="calendar-hint">Swipe left to see competition weights and daily logs →</small>
+      <div class="calendar-scroll" tabindex="0" aria-label="Estimated eligibility calendar">
         <table>
           <thead>
             <tr>
@@ -421,7 +314,7 @@
             </tr>
           </thead>
           <tbody id="weightTimeline">
-            <tr><td colspan="5" style="text-align: center; color: #999;">No data yet</td></tr>
+            <tr><td colspan="5" style="text-align: center; color: var(--muted);">No data yet</td></tr>
           </tbody>
         </table>
       </div>
@@ -449,23 +342,23 @@
         <h3>Nutrition facts</h3><div id="scannerResults"></div>
         <h3>Food log</h3><div id="foodLogEntries"></div>
       </details>
-      <h2>Weekly Meal Planner</h2><button type="button" id="mealDisclaimer" class="meal-bubble">Nutrition Disclaimer</button><dialog id="mealDisclaimerDialog" aria-label="Nutrition disclaimer"><div class="card" style="border-left:4px solid #b7ff25;margin:12px 0"><strong>Nutrition Guide Disclaimer</strong><p>CutIQ is an educational nutrition and meal-planning guide. CutIQ is intended for users age 14 and older; coach accounts are for adults. It is not a prescription, medical treatment plan, or weight-loss tool. Calorie and nutrient estimates are informational and are not individualized dietary recommendations. Athletes under 18 should establish nutrition goals with a parent or guardian and a qualified healthcare professional.</p></div><button type="button" id="mealDisclaimerClose">Close</button></dialog><div id="mealBubbleNav" aria-label="Meal planner sections"></div><div id="mealBubblePanels"></div><div id="plannerDateWrap"><label>Upcoming competition date (optional)<input type="date" id="plannerCompetitionDate"></label><small>Competition recommendations appear on the matching days in your weekly plan.</small></div><button type="button" id="mealSaveFixed" class="meal-bubble">Save Weekly Meals</button><p id="mealSaveStatus" role="status"></p><p>Recipe nutrition values are estimates, not verified prescriptions. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p><div class="card"><button id="showRecipeLibrary">Browse Recipes</button><div id="recipeLibrary" hidden></div><details class="card"><summary>Advanced Meal Planning</summary><button id="manualWeek" type="button">Start Blank Weekly Plan</button><label>Copy from<select id="copyFrom"></select></label><label>Copy to<select id="copyTo"></select></label><button id="copyDay" type="button">Copy Day</button><label>Template name<input id="templateName" maxlength="60"></label><button id="saveTemplate" type="button">Save Weekly Template</button><select id="templateSelect"></select><button id="loadTemplate" type="button">Load Template</button><button id="prepSummary" type="button">Show Meal Prep Summary</button><div id="prepOutput"></div><p id="advancedStatus" role="status"></p></details><details class="card"><summary>USDA Food & Ingredient Search</summary><p>Search USDA FoodData Central for reference nutrition values. Values may be per 100 g or another stated basis; check the source before calculating portions.</p><form id="usdaSearchForm"><label>Food or ingredient<input id="usdaQuery" required minlength="2" maxlength="100" placeholder="e.g. cooked chicken breast"></label><button type="submit">Search USDA</button></form><p id="usdaStatus" role="status"></p><div id="usdaResults"></div><details class="card"><summary>Custom USDA Recipe Builder</summary><label>Recipe name<input id="customRecipeName" maxlength="100"></label><label>Servings<input id="customServings" type="number" min="1" max="100" value="1"></label><label>Preparation minutes<input id="customMinutes" type="number" min="0" max="1440" value="15"></label><label>Instructions<textarea id="customInstructions" maxlength="2000"></textarea></label><div id="customIngredients"></div><button id="saveCustomRecipe" type="button">Save Recipe</button><button id="showCustomRecipes" type="button">My Recipes</button><div id="customRecipes"></div><p id="customStatus" role="status"></p></details></details><button id="competitionFuelingBtn">Competition Nutrition</button><div id="competitionFuelingPanel" hidden></div><div id="competitionWeek"><h3>Competition Week</h3><label>Current weight (lb)<input id="cwCurrent" type="number" readonly></label><label>Estimated descent plan minimum on competition date (lb)<input id="cwMinimum" type="number" readonly></label><label>Competition date<input id="cwDate" type="date"></label><label>Weigh-in time<input id="cwWeigh" type="time"></label><p id="cwReadiness" role="status"></p><div id="cwStages" style="display:flex;flex-wrap:wrap;gap:8px"></div><div id="cwStageContent"></div><div id="cwQuick" hidden></div><button type="button" id="cwSave">Save Competition Week Plan</button><p id="cwStatus" role="status"></p></div></div>
+      <h2>Weekly Meal Planner</h2><button type="button" id="mealDisclaimer" class="meal-bubble">Nutrition Disclaimer</button><dialog id="mealDisclaimerDialog" aria-label="Nutrition disclaimer"><div class="card" style="border-left:1px solid var(--line);margin:12px 0"><strong>Nutrition Guide Disclaimer</strong><p>CutIQ is an educational nutrition and meal-planning guide. CutIQ is intended for users age 14 and older; coach accounts are for adults. It is not a prescription, medical treatment plan, or weight-loss tool. Calorie and nutrient estimates are informational and are not individualized dietary recommendations. Athletes under 18 should establish nutrition goals with a parent or guardian and a qualified healthcare professional.</p></div><button type="button" id="mealDisclaimerClose">Close</button></dialog><div id="mealBubbleNav" aria-label="Meal planner sections"></div><div id="mealBubblePanels"></div><div id="plannerDateWrap"><label>Upcoming competition date (optional)<input type="date" id="plannerCompetitionDate"></label><small>Competition recommendations appear on the matching days in your weekly plan.</small></div><button type="button" id="mealSaveFixed" class="meal-bubble">Save Weekly Meals</button><p id="mealSaveStatus" role="status"></p><p>Recipe nutrition values are estimates, not verified prescriptions. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p><div class="card"><button id="showRecipeLibrary">Browse Recipes</button><div id="recipeLibrary" hidden></div><details class="card"><summary>Advanced Meal Planning</summary><button id="manualWeek" type="button">Start Blank Weekly Plan</button><label>Copy from<select id="copyFrom"></select></label><label>Copy to<select id="copyTo"></select></label><button id="copyDay" type="button">Copy Day</button><label>Template name<input id="templateName" maxlength="60"></label><button id="saveTemplate" type="button">Save Weekly Template</button><select id="templateSelect"></select><button id="loadTemplate" type="button">Load Template</button><button id="prepSummary" type="button">Show Meal Prep Summary</button><div id="prepOutput"></div><p id="advancedStatus" role="status"></p></details><details class="card"><summary>USDA Food & Ingredient Search</summary><p>Search USDA FoodData Central for reference nutrition values. Values may be per 100 g or another stated basis; check the source before calculating portions.</p><form id="usdaSearchForm"><label>Food or ingredient<input id="usdaQuery" required minlength="2" maxlength="100" placeholder="e.g. cooked chicken breast"></label><button type="submit">Search USDA</button></form><p id="usdaStatus" role="status"></p><div id="usdaResults"></div><details class="card"><summary>Custom USDA Recipe Builder</summary><label>Recipe name<input id="customRecipeName" maxlength="100"></label><label>Servings<input id="customServings" type="number" min="1" max="100" value="1"></label><label>Preparation minutes<input id="customMinutes" type="number" min="0" max="1440" value="15"></label><label>Instructions<textarea id="customInstructions" maxlength="2000"></textarea></label><div id="customIngredients"></div><button id="saveCustomRecipe" type="button">Save Recipe</button><button id="showCustomRecipes" type="button">My Recipes</button><div id="customRecipes"></div><p id="customStatus" role="status"></p></details></details><button id="competitionFuelingBtn">Competition Nutrition</button><div id="competitionFuelingPanel" hidden></div><div id="competitionWeek"><h3>Competition Week</h3><label>Current weight (lb)<input id="cwCurrent" type="number" readonly></label><label>Estimated descent plan minimum on competition date (lb)<input id="cwMinimum" type="number" readonly></label><label>Competition date<input id="cwDate" type="date"></label><label>Weigh-in time<input id="cwWeigh" type="time"></label><p id="cwReadiness" role="status"></p><div id="cwStages" style="display:flex;flex-wrap:wrap;gap:8px"></div><div id="cwStageContent"></div><div id="cwQuick" hidden></div><button type="button" id="cwSave">Save Competition Week Plan</button><p id="cwStatus" role="status"></p></div></div>
 
       <div style="display: grid; grid-template-columns: 1fr; gap: 12px; margin: 16px 0;">
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Daily planning estimate</p>
+          <p style="margin: 0; font-size: 13px;">Daily planning estimate</p>
           <p id="calorieTarget" class="card-value">-</p>
         </div>
       </div>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
         <button id="generatePlanBtn" style="width: 100%;">Generate Weekly Plan</button>
-        <button id="savePlanBtn" style="width: 100%; background: #666;">Save Weekly Meals</button>
+        <button id="savePlanBtn" style="width: 100%; ">Save Weekly Meals</button>
       </div>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
-        <button id="printPlanBtn" style="width: 100%; background: #333; display: none;">📋 Print Plan</button>
-        <button id="filterMealsBtn" style="width: 100%; background: #333; display: none;">⚙️ Meal Filters</button>
+        <button id="printPlanBtn" style="width: 100%; display: none;">Print Plan</button>
+        <button id="filterMealsBtn" style="width: 100%; display: none;">Meal Filters</button>
       </div>
 
       <div id="mealPlanContainer" style="display: none;">
@@ -475,7 +368,7 @@
         </div>
       </div>
 
-      <div id="noMealPlan" style="text-align: center; padding: 32px; color: #999;">
+      <div id="noMealPlan" style="text-align: center; padding: 32px; color: var(--muted);">
         <p>No meal plan yet. Click "Generate Weekly Plan" to create one.</p>
       </div>
     </section>
@@ -485,93 +378,93 @@
   <div id="energyPage" hidden>
     <section style="overflow: visible; min-height: auto;">
       <h2>Quick Energy Options</h2>
-      <p style="color: #999;">Post-weigh-in quick fueling recipes</p><div class="card"><h3>Competition fueling</h3><p>After weigh-in: sip water or an electrolyte drink and eat familiar carbohydrate-rich foods such as a banana, applesauce or bagel. Between matches: small familiar snacks and regular fluids as tolerated. After competition: a balanced meal with carbohydrates, protein and fluids. Do not deliberately dehydrate to make weight. Seek medical help for fainting, confusion or severe dizziness.</p></div>
+      <p style="color: var(--muted);">Post-weigh-in quick fueling recipes</p><div class="card"><h3>Competition fueling</h3><p>After weigh-in: sip water or an electrolyte drink and eat familiar carbohydrate-rich foods such as a banana, applesauce or bagel. Between matches: small familiar snacks and regular fluids as tolerated. After competition: a balanced meal with carbohydrates, protein and fluids. Do not deliberately dehydrate to make weight. Seek medical help for fainting, confusion or severe dizziness.</p></div>
 
-      <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 4px; margin-bottom: 20px; border: 2px solid #b7ff25;">
+      <div style="background: var(--soft); padding: 16px; border-radius: 4px; margin-bottom: 20px; border: 1px solid var(--line);">
         <label style="display: block;">
-          <span style="font-size: 14px; color: #b7ff25; font-weight: bold;">First Match Time (optional)</span>
-          <input id="firstMatchTime" type="time" placeholder="HH:MM" style="width: 100%; padding: 10px; margin-top: 8px; box-sizing: border-box; background: #222; color: #b7ff25; border: 1px solid #555; display: block; font-size: 16px;">
+          <span style="font-size: 14px; color: var(--green); font-weight: bold;">First Match Time (optional)</span>
+          <input id="firstMatchTime" type="time" placeholder="HH:MM" style="width: 100%; padding: 10px; margin-top: 8px; box-sizing: border-box; background: var(--soft); color: var(--green); border: 1px solid var(--control); display: block; font-size: 16px;">
         </label>
-        <p id="matchTimeDisplay" style="margin: 8px 0 0 0; font-size: 12px; color: #b7ff25; min-height: 20px;"></p>
+        <p id="matchTimeDisplay" style="margin: 8px 0 0 0; font-size: 13px; color: var(--green); min-height: 20px;"></p>
       </div>
 
       <div style="display: grid; gap: 12px; grid-template-columns: 1fr; width: 100%;" id="energyCardsContainer">
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">PB&J Sandwich</h3>
-          <p style="margin: 0; font-size: 12px;">2-3 min | ~400 cal | Easy digestion</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1-2 hours before match</p>
+          <p style="margin: 0; font-size: 13px;">2-3 min | ~400 cal | Easy digestion</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 1-2 hours before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Honey & Banana</h3>
-          <p style="margin: 0; font-size: 12px;">1-2 min | ~300 cal | Quick carbs</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 30-60 min before match</p>
+          <p style="margin: 0; font-size: 13px;">1-2 min | ~300 cal | Quick carbs</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 30-60 min before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Rice Cakes & Almond Butter</h3>
-          <p style="margin: 0; font-size: 12px;">2 min | ~350 cal | Good balance</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1-1.5 hours before match</p>
+          <p style="margin: 0; font-size: 13px;">2 min | ~350 cal | Good balance</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 1-1.5 hours before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Sports Drink + Bagel</h3>
-          <p style="margin: 0; font-size: 12px;">5 min | ~400 cal | Hydration + energy</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 2 hours before match</p>
+          <p style="margin: 0; font-size: 13px;">5 min | ~400 cal | Hydration + energy</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 2 hours before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Honey Water</h3>
-          <p style="margin: 0; font-size: 12px;">1 min | ~200 cal | Emergency quick fuel</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 10-15 min before match</p>
+          <p style="margin: 0; font-size: 13px;">1 min | ~200 cal | Emergency quick fuel</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 10-15 min before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">White Bread + Jelly</h3>
-          <p style="margin: 0; font-size: 12px;">2 min | ~350 cal | Simple carbs</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1-1.5 hours before match</p>
+          <p style="margin: 0; font-size: 13px;">2 min | ~350 cal | Simple carbs</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 1-1.5 hours before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Apple & Peanut Butter</h3>
-          <p style="margin: 0; font-size: 12px;">2 min | ~300 cal | Protein + carbs</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1.5-2 hours before match</p>
+          <p style="margin: 0; font-size: 13px;">2 min | ~300 cal | Protein + carbs</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 1.5-2 hours before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Granola Bar + Water</h3>
-          <p style="margin: 0; font-size: 12px;">1 min | ~200-300 cal | Portable</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 45-60 min before match</p>
+          <p style="margin: 0; font-size: 13px;">1 min | ~200-300 cal | Portable</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 45-60 min before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Orange Juice + Saltines</h3>
-          <p style="margin: 0; font-size: 12px;">2-3 min | ~350 cal | Hydration + carbs</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1-1.5 hours before match</p>
+          <p style="margin: 0; font-size: 13px;">2-3 min | ~350 cal | Hydration + carbs</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 1-1.5 hours before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Peanut Butter & Crackers</h3>
-          <p style="margin: 0; font-size: 12px;">2 min | ~400 cal | Protein-rich</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1.5-2 hours before match</p>
+          <p style="margin: 0; font-size: 13px;">2 min | ~400 cal | Protein-rich</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 1.5-2 hours before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Sports Gel + Water</h3>
-          <p style="margin: 0; font-size: 12px;">1 min | ~100-150 cal | Liquid energy</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 5-10 min before match</p>
+          <p style="margin: 0; font-size: 13px;">1 min | ~100-150 cal | Liquid energy</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 5-10 min before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Pretzel + Cheese Spread</h3>
-          <p style="margin: 0; font-size: 12px;">3-4 min | ~350 cal | Salty carbs</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 1-1.5 hours before match</p>
+          <p style="margin: 0; font-size: 13px;">3-4 min | ~350 cal | Salty carbs</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 1-1.5 hours before match</p>
         </div>
 
         <div class="card">
           <h3 style="margin: 0 0 8px 0; font-size: 16px;">Dates & Almonds</h3>
-          <p style="margin: 0; font-size: 12px;">1-2 min | ~300 cal | Natural sugars</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: 45-60 min before match</p>
+          <p style="margin: 0; font-size: 13px;">1-2 min | ~300 cal | Natural sugars</p>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--green);">Best: 45-60 min before match</p>
         </div>
       </div>
     </section>
@@ -580,11 +473,11 @@
   <!-- GROCERY LIST PAGE -->
   <div id="groceryPage" hidden>
     <section>
-      <h2>🛒 Grocery List</h2>
-      <p style="color: #999;">Shopping quantities for locked meals across the week. Package sizes are estimates; check store labels.</p>
+      <h2>Grocery List</h2>
+      <p style="color: var(--muted);">Shopping quantities for locked meals across the week. Package sizes are estimates; check store labels.</p>
 
-      <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 8px; border: 2px solid #b7ff25; margin: 20px 0;">
-        <h3 style="margin-top: 0; color: #b7ff25;">Add Custom Item</h3>
+      <div style="background: var(--soft); padding: 16px; border-radius: 8px; border: 1px solid var(--line); margin: 20px 0;">
+        <h3 style="margin-top: 0; color: var(--green);">Add Custom Item</h3>
         <div style="display: flex; gap: 8px;">
           <input id="groceryItemInput" type="text" placeholder="e.g., Milk, Chicken, Rice..." style="flex: 1;">
           <button id="groceryAddBtn" style="padding: 12px 24px; white-space: nowrap;">Add</button>
@@ -592,17 +485,17 @@
       </div>
 
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 20px;">
-        <div style="background: #222; border-radius: 8px; padding: 20px; border: 1px solid #555;">
-          <h3 style="margin: 0 0 16px 0; color: #b7ff25; font-size: 16px;">🛒 Weekly Shopping Cart</h3>
-          <p style="color: #999; font-size: 12px; margin: 0 0 12px 0; display: flex; justify-content: space-between;">
+        <div style="background: var(--soft); border-radius: 8px; padding: 20px; border: 1px solid var(--control);">
+          <h3 style="margin: 0 0 16px 0; color: var(--green); font-size: 16px;">Weekly Shopping Cart</h3>
+          <p style="color: var(--muted); font-size: 13px; margin: 0 0 12px 0; display: flex; justify-content: space-between;">
             <span>Item • estimated shopping quantity for locked meals</span>
-            <span style="display: flex; gap: 8px; font-size: 10px;"><span title="Bought">✓</span> <span title="Meal Prep">📌</span></span>
+            <span style="display: flex; gap: 8px; font-size: 10px;"><span title="Bought">✓</span> <span title="Meal Prep"></span></span>
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button id="cartExpand" type="button">Expand All</button><button id="cartCollapse" type="button">Collapse All</button><label><input id="cartHide" type="checkbox"> Hide purchased</label></div><div id="groceryChecklistContainer" style="display: flex; flex-direction: column; gap: 10px;">
-            <p style="color: #999; font-size: 14px;">Add items to build your shopping list</p>
+            <p style="color: var(--muted); font-size: 14px;">Add items to build your shopping list</p>
           </div>
-          <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #555;">
-            <div id="cartSummary" aria-live="polite"></div><button id="cartRefresh" type="button">Refresh Shopping Cart</button><button id="cartShare" type="button">Share Shopping List</button><button id="cartNew" type="button">Reset Shopping Checklist</button><p id="cartCost"></p><button id="printWeeklyCart" style="width:100%">Print Weekly Shopping Cart</button><p id="cartProgress" aria-live="polite"></p><button id="groceryClearCheckedBtn" style="width: 100%; background: #333; color: #fff; border: 1px solid #666;">Clear Checked Items</button>
+          <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--control);">
+            <div id="cartSummary" aria-live="polite"></div><button id="cartRefresh" type="button">Refresh Shopping Cart</button><button id="cartShare" type="button">Share Shopping List</button><button id="cartNew" type="button">Reset Shopping Checklist</button><p id="cartCost"></p><button id="printWeeklyCart" style="width:100%">Print Weekly Shopping Cart</button><p id="cartProgress" aria-live="polite"></p><button id="groceryClearCheckedBtn" style="width: 100%; border: 1px solid var(--muted);">Clear Checked Items</button>
           </div>
         </div>
       </div>
@@ -610,7 +503,7 @@
   </div>
 
   <!-- COACH PAGE -->
-  <div id="coachPage" hidden><div class="coach-hero"><small>CUTIQ / COACH CENTER</small><h2>Competition headquarters</h2><p>Manage your team, track matches and build better practices.</p></div>
+  <div id="coachPage" hidden><div class="coach-hero"><h2>Coach dashboard</h2></div>
     <section>
       <details class="card" id="teamManagementDashboard" open>
         <summary>Coaching Staff & Team Access</summary>
@@ -651,21 +544,21 @@
         <button type="button" id="aiScoutPrint">Print scouting report</button>
       </details>
       <h2>Coach Dashboard</h2>
-      <p style="color: #999;">Manage your athletes and their weight loss plans</p>
+      <p style="color: var(--muted);">Manage your athletes and their weight loss plans</p>
 
       <!-- Team Join Code Section -->
-      <div style="background: rgba(183,255,37,0.1); padding: 16px; border-radius: 8px; border: 2px solid #b7ff25; margin: 20px 0;">
-        <h3 style="margin-top: 0; color: #b7ff25;">📋 Team Join Code</h3>
-        <p style="color: #999; margin: 8px 0;">Share this code with athletes to let them join your team:</p>
-        <div style="display:grid;gap:8px;min-width:0"><label>Team name<input id="coachTeamName" maxlength="100" placeholder="Enter team name"></label><label>Team join code<input id="coachJoinCode" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Choose a team code" style="width:100%;min-width:0;color:#b7ff25;font-size:20px;letter-spacing:1px;text-transform:uppercase"></label><small>Use 3–24 letters or numbers, without spaces.</small><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button id="coachRegenerateCodeBtn" type="button">Save Code</button><button id="coachCopyCodeBtn" type="button">Copy Code</button></div></div>
+      <div style="background: var(--soft); padding: 16px; border-radius: 8px; border: 1px solid var(--line); margin: 20px 0;">
+        <h3 style="margin-top: 0; color: var(--green);">Team Join Code</h3>
+        <p style="color: var(--muted); margin: 8px 0;">Share this code with athletes to let them join your team:</p>
+        <div style="display:grid;gap:8px;min-width:0"><label>Team name<input id="coachTeamName" maxlength="100" placeholder="Enter team name"></label><label>Team join code<input id="coachJoinCode" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Choose a team code" style="width:100%;min-width:0;color:var(--green);font-size:20px;letter-spacing:1px;text-transform:uppercase"></label><small>Use 3–24 letters or numbers, without spaces.</small><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button id="coachRegenerateCodeBtn" type="button">Save Code</button><button id="coachCopyCodeBtn" type="button">Copy Code</button></div></div>
       </div>
 
-      <h3>Pending join requests</h3><button id="refreshCoachTeamsBtn">Refresh requests and roster</button><div id="pendingTeamRequests"></div><div class="card"><h3>Team tools</h3><details class="card"><summary>Season archive</summary><p>Save a dated roster snapshot for your records. Archiving does not remove athletes or reset eligibility.</p><label>Season name<input id="archiveSeasonName" maxlength="60" placeholder="2026–27"></label><button type="button" id="archiveSeasonSave">Archive current roster</button><button type="button" id="archiveSeasonRefresh">View archives</button><p id="archiveSeasonStatus" role="status"></p><div id="archiveSeasonList"></div></details><label>Event / practice date<input id="teamEventDate" type="date"></label><button id="printTeamRoster">Print roster / attendance sheet</button><label>Team announcement<textarea id="teamAnnouncement" maxlength="1000"></textarea></label><button id="saveTeamAnnouncement">Publish announcement</button><details class="card"><summary>Competition Schedule & Attendance</summary><label>Event name<input id="coachEventName" maxlength="100"></label><button id="saveCoachEvent" type="button">Save Event</button><button id="refreshCoachEvents" type="button">Refresh Schedule</button><div id="coachEvents"></div><button id="showAttendance" type="button">Load Attendance for Selected Date</button><div id="coachAttendance"></div><p id="coachToolsStatus" role="status"></p></details></div><details class="card" id="liveClock"><summary>Live Match Clock</summary><label>Period<select id="clockPeriod"><option>1</option><option>2</option><option>3</option><option>OT</option><option>Injury time</option></select></label><label>Duration in seconds<input id="clockDuration" type="number" min="1" max="600" value="120"></label><h2 id="clockDisplay" aria-live="off">2:00</h2><button type="button" id="clockStart">Start</button><button type="button" id="clockPause">Pause</button><button type="button" id="clockReset">Reset</button><button type="button" id="clockSpectator">Open spectator display</button><p>Unofficial clock; confirm timing with the referee.</p></details><details class="card" id="tournamentCenter"><summary>Tournament Manager</summary><label>Tournament<input id="tourName" maxlength="100"></label><label>Date<input id="tourDate" type="date"></label><button type="button" id="tourRoster">Load approved roster</button><div id="tourRows"></div><button type="button" id="tourSave">Save tournament</button><button type="button" id="tourLoad">Load saved tournament</button><button type="button" id="tourPrint">Print roster</button><p id="tourStatus"></p></details><details class="card" id="practiceCenter"><summary>Statistics-Based Practice Builder</summary><label>Practice minutes<input id="practiceMinutes" type="number" min="30" max="180" value="120"></label><button type="button" id="practiceBuild">Build practice from team statistics</button><textarea id="practicePlan" rows="12"></textarea><button type="button" id="practicePrint">Print practice</button><p id="practiceStatus"></p></details><details class="card" id="recruitCenter"><summary>Recruiting Center</summary><label>Athlete<select id="recruitAthlete"></select></label><button type="button" id="recruitRoster">Refresh roster</button><label>Graduation year<input id="recruitYear" type="number" min="2026" max="2040"></label><label>Accomplishments<textarea id="recruitAwards" maxlength="2000"></textarea></label><label>Highlight link (optional)<input id="recruitVideo" type="url" maxlength="500"></label><button type="button" id="recruitSave">Save private profile</button><button type="button" id="recruitLoad">Load profile</button><button type="button" id="recruitPrint">Print recruiting profile</button><p id="recruitStatus"></p></details><details class="card" id="lineupCenter"><summary>Lineup Builder</summary><label>Competition date<input id="lineupDate" type="date"></label><button type="button" id="lineupBuild">Build from dual weight classes</button><div id="lineupRows"></div><button type="button" id="lineupCheck">Review eligibility</button><button type="button" id="lineupPrint">Print lineup</button><p id="lineupStatus"></p></details><details class="card" id="scoutCenter"><summary>Opponent Scouting</summary><label>Opponent / team<input id="scoutName" maxlength="100"></label><label>Observed tendencies<textarea id="scoutNotes" maxlength="4000"></textarea></label><label>Strengths and openings<textarea id="scoutStrengths" maxlength="4000"></textarea></label><label>Match preparation<textarea id="scoutPlan" maxlength="4000"></textarea></label><button type="button" id="scoutSave">Save scouting report</button><button type="button" id="scoutLoad">Load report</button><button type="button" id="scoutPrint">Print report</button><p id="scoutStatus"></p></details><details class="card" id="dualScorecard"><summary>Dual Meet Scorecard</summary><label>Division<select id="dualDivision"><option>Girls</option><option>Boys</option></select></label><label>Weight classes<select id="dualCount"><option>12</option><option>13</option><option>14</option></select></label><label>Your team<input id="dualHome"></label><label>Opponent<input id="dualAway"></label><label>Date<input id="dualDate" type="date"></label><label>Starting weight<select id="dualStart"></select></label><h2 id="dualTotal" aria-live="polite">0 – 0</h2><div id="dualRows"></div><label>Team point deductions — your team<input id="dualDeductHome" type="number" min="0" value="0"></label><label>Opponent deductions<input id="dualDeductAway" type="number" min="0" value="0"></label><button type="button" id="dualCloudSave">Save dual to cloud</button><button type="button" id="dualCloudLoad">Load saved dual</button><button type="button" id="dualImport">Transfer completed bouts to athlete records</button><button type="button" id="dualSave">Save scorecard on this device</button><button type="button" id="dualNew">New dual</button><button type="button" id="dualPrint">Print scorecard</button><p id="dualStatus"></p></details><details class="card" id="matchStatsCenter"><summary>Match Statistics &amp; Performance Center</summary><label>Athlete<select id="statAthlete"></select></label><button type="button" id="statRefresh">Refresh athletes and records</button><label>Opponent<input id="statOpponent" maxlength="100"></label><label>Event<input id="statEvent" maxlength="100"></label><label>Date<input id="statDate" type="date"></label><label>Shared match video<select id="sharedMatch"><option value="">Use a local file</option></select></label><label>Match video (MP4, MOV, WebM; up to 500 MB)<input id="aiMatchVideo" type="file" accept="video/mp4,video/quicktime,video/webm"></label><label>Identify your wrestler by singlet color<input id="aiSinglet" maxlength="80"></label><label><input id="aiConsent" type="checkbox" style="width:auto"> I have permission to submit this footage to the external AI service for analysis.</label><button id="aiAnalyze" type="button">Analyze Match</button><p id="aiStatus" role="status"></p><p id="aiObservations"></p><details class="card" id="aiReview"><summary>Review / correct AI statistics</summary><div id="statScore" aria-live="polite"></div><details class="card" open><summary>Action timeline — review and correct</summary><div id="statTimeline"></div></details><details class="card" id="statManual"><summary>Add missed actions / manual scoring</summary><div class="stat-fields"><label>Period<select id="statPeriod"><option>1</option><option>2</option><option>3</option><option>OT</option></select></label><label>Match clock / video timestamp (optional)<input id="statTime" maxlength="20" placeholder="1:24"></label><label>Technique<select id="statTechnique"></select></label></div><div id="statButtons"></div><button type="button" id="statUndo">Undo last action</button></details><label>Official result<select id="statResult"><option value="">Select result</option><option>Win - Pin</option><option>Win - Technical fall</option><option>Win - Major decision</option><option>Win - Decision</option><option>Win - Forfeit</option><option>Loss - Pin</option><option>Loss - Technical fall</option><option>Loss - Major decision</option><option>Loss - Decision</option><option>Loss - Forfeit</option><option>No contest</option></select></label></details><button type="button" id="statSave">Approve &amp; Save Match</button><p id="statSaveStatus" role="status" aria-live="polite" style="color:#d7e8c4;overflow-wrap:anywhere"></p><button type="button" id="statNew">New Match</button><details class="card"><summary>Individual season statistics</summary><div id="statSeason"></div><div id="statHistory"></div></details><details class="card"><summary>Team statistics</summary><div id="statTeam"></div></details><button type="button" id="statPrint">Print Statistics</button><p id="statStatus" role="status"></p><p>Coach-entered statistics. Confirm official scores and results; attempts are recorded separately from successful actions.</p></details>
+      <h3>Pending join requests</h3><button id="refreshCoachTeamsBtn">Refresh requests and roster</button><div id="pendingTeamRequests"></div><div class="card"><h3>Team tools</h3><details class="card"><summary>Season archive</summary><p>Save a dated roster snapshot for your records. Archiving does not remove athletes or reset eligibility.</p><label>Season name<input id="archiveSeasonName" maxlength="60" placeholder="2026–27"></label><button type="button" id="archiveSeasonSave">Archive current roster</button><button type="button" id="archiveSeasonRefresh">View archives</button><p id="archiveSeasonStatus" role="status"></p><div id="archiveSeasonList"></div></details><label>Event / practice date<input id="teamEventDate" type="date"></label><button id="printTeamRoster">Print roster / attendance sheet</button><label>Team announcement<textarea id="teamAnnouncement" maxlength="1000"></textarea></label><button id="saveTeamAnnouncement">Publish announcement</button><details class="card"><summary>Competition Schedule & Attendance</summary><label>Event name<input id="coachEventName" maxlength="100"></label><button id="saveCoachEvent" type="button">Save Event</button><button id="refreshCoachEvents" type="button">Refresh Schedule</button><div id="coachEvents"></div><button id="showAttendance" type="button">Load Attendance for Selected Date</button><div id="coachAttendance"></div><p id="coachToolsStatus" role="status"></p></details></div><details class="card" id="liveClock"><summary>Live Match Clock</summary><label>Period<select id="clockPeriod"><option>1</option><option>2</option><option>3</option><option>OT</option><option>Injury time</option></select></label><label>Duration in seconds<input id="clockDuration" type="number" min="1" max="600" value="120"></label><h2 id="clockDisplay" aria-live="off">2:00</h2><button type="button" id="clockStart">Start</button><button type="button" id="clockPause">Pause</button><button type="button" id="clockReset">Reset</button><button type="button" id="clockSpectator">Open spectator display</button><p>Unofficial clock; confirm timing with the referee.</p></details><details class="card" id="tournamentCenter"><summary>Tournament Manager</summary><label>Tournament<input id="tourName" maxlength="100"></label><label>Date<input id="tourDate" type="date"></label><button type="button" id="tourRoster">Load approved roster</button><div id="tourRows"></div><button type="button" id="tourSave">Save tournament</button><button type="button" id="tourLoad">Load saved tournament</button><button type="button" id="tourPrint">Print roster</button><p id="tourStatus"></p></details><details class="card" id="practiceCenter"><summary>Statistics-Based Practice Builder</summary><label>Practice minutes<input id="practiceMinutes" type="number" min="30" max="180" value="120"></label><button type="button" id="practiceBuild">Build practice from team statistics</button><textarea id="practicePlan" rows="12"></textarea><button type="button" id="practicePrint">Print practice</button><p id="practiceStatus"></p></details><details class="card" id="recruitCenter"><summary>Recruiting Center</summary><label>Athlete<select id="recruitAthlete"></select></label><button type="button" id="recruitRoster">Refresh roster</button><label>Graduation year<input id="recruitYear" type="number" min="2026" max="2040"></label><label>Accomplishments<textarea id="recruitAwards" maxlength="2000"></textarea></label><label>Highlight link (optional)<input id="recruitVideo" type="url" maxlength="500"></label><button type="button" id="recruitSave">Save private profile</button><button type="button" id="recruitLoad">Load profile</button><button type="button" id="recruitPrint">Print recruiting profile</button><p id="recruitStatus"></p></details><details class="card" id="lineupCenter"><summary>Lineup Builder</summary><label>Competition date<input id="lineupDate" type="date"></label><button type="button" id="lineupBuild">Build from dual weight classes</button><div id="lineupRows"></div><button type="button" id="lineupCheck">Review eligibility</button><button type="button" id="lineupPrint">Print lineup</button><p id="lineupStatus"></p></details><details class="card" id="scoutCenter"><summary>Opponent Scouting</summary><label>Opponent / team<input id="scoutName" maxlength="100"></label><label>Observed tendencies<textarea id="scoutNotes" maxlength="4000"></textarea></label><label>Strengths and openings<textarea id="scoutStrengths" maxlength="4000"></textarea></label><label>Match preparation<textarea id="scoutPlan" maxlength="4000"></textarea></label><button type="button" id="scoutSave">Save scouting report</button><button type="button" id="scoutLoad">Load report</button><button type="button" id="scoutPrint">Print report</button><p id="scoutStatus"></p></details><details class="card" id="dualScorecard"><summary>Dual Meet Scorecard</summary><label>Division<select id="dualDivision"><option>Girls</option><option>Boys</option></select></label><label>Weight classes<select id="dualCount"><option>12</option><option>13</option><option>14</option></select></label><label>Your team<input id="dualHome"></label><label>Opponent<input id="dualAway"></label><label>Date<input id="dualDate" type="date"></label><label>Starting weight<select id="dualStart"></select></label><h2 id="dualTotal" aria-live="polite">0 – 0</h2><div id="dualRows"></div><label>Team point deductions — your team<input id="dualDeductHome" type="number" min="0" value="0"></label><label>Opponent deductions<input id="dualDeductAway" type="number" min="0" value="0"></label><button type="button" id="dualCloudSave">Save dual to cloud</button><button type="button" id="dualCloudLoad">Load saved dual</button><button type="button" id="dualImport">Transfer completed bouts to athlete records</button><button type="button" id="dualSave">Save scorecard on this device</button><button type="button" id="dualNew">New dual</button><button type="button" id="dualPrint">Print scorecard</button><p id="dualStatus"></p></details><details class="card" id="matchStatsCenter"><summary>Match Statistics &amp; Performance Center</summary><label>Athlete<select id="statAthlete"></select></label><button type="button" id="statRefresh">Refresh athletes and records</button><label>Opponent<input id="statOpponent" maxlength="100"></label><label>Event<input id="statEvent" maxlength="100"></label><label>Date<input id="statDate" type="date"></label><label>Shared match video<select id="sharedMatch"><option value="">Use a local file</option></select></label><label>Match video (MP4, MOV, WebM; up to 500 MB)<input id="aiMatchVideo" type="file" accept="video/mp4,video/quicktime,video/webm"></label><label>Identify your wrestler by singlet color<input id="aiSinglet" maxlength="80"></label><label><input id="aiConsent" type="checkbox" style="width:auto"> I have permission to submit this footage to the external AI service for analysis.</label><button id="aiAnalyze" type="button">Analyze Match</button><p id="aiStatus" role="status"></p><p id="aiObservations"></p><details class="card" id="aiReview"><summary>Review / correct AI statistics</summary><div id="statScore" aria-live="polite"></div><details class="card" open><summary>Action timeline — review and correct</summary><div id="statTimeline"></div></details><details class="card" id="statManual"><summary>Add missed actions / manual scoring</summary><div class="stat-fields"><label>Period<select id="statPeriod"><option>1</option><option>2</option><option>3</option><option>OT</option></select></label><label>Match clock / video timestamp (optional)<input id="statTime" maxlength="20" placeholder="1:24"></label><label>Technique<select id="statTechnique"></select></label></div><div id="statButtons"></div><button type="button" id="statUndo">Undo last action</button></details><label>Official result<select id="statResult"><option value="">Select result</option><option>Win - Pin</option><option>Win - Technical fall</option><option>Win - Major decision</option><option>Win - Decision</option><option>Win - Forfeit</option><option>Loss - Pin</option><option>Loss - Technical fall</option><option>Loss - Major decision</option><option>Loss - Decision</option><option>Loss - Forfeit</option><option>No contest</option></select></label></details><button type="button" id="statSave">Approve &amp; Save Match</button><p id="statSaveStatus" role="status" aria-live="polite" style="color:var(--green);overflow-wrap:anywhere"></p><button type="button" id="statNew">New Match</button><details class="card"><summary>Individual season statistics</summary><div id="statSeason"></div><div id="statHistory"></div></details><details class="card"><summary>Team statistics</summary><div id="statTeam"></div></details><button type="button" id="statPrint">Print Statistics</button><p id="statStatus" role="status"></p><p>Coach-entered statistics. Confirm official scores and results; attempts are recorded separately from successful actions.</p></details>
 <!-- Athletes List -->
       <div style="margin-top: 30px;">
-        <h3>👥 Your Athletes (<span id="athleteCount">0</span>)</h3>
+        <h3>Your Athletes (<span id="athleteCount">0</span>)</h3>
         <div id="athleteReview" class="card" hidden></div><div id="coachAthletesList" style="display: grid; gap: 16px;"></div>
-        <div id="noAthletes" style="text-align: center; padding: 40px; color: #666;">
+        <div id="noAthletes" style="text-align: center; padding: 40px; color: var(--muted);">
           <p>No athletes yet. Share your join code to get started!</p>
         </div>
       </div>
@@ -678,37 +571,28 @@
       <h2>Settings</h2>
 
       <!-- Account Info -->
-      <div style="background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #b7ff25; margin: 16px 0;">
-        <h3 style="margin-top: 0; color: #b7ff25;">Account Information</h3>
+      <div style="background: var(--soft); padding: 16px; border-radius: 8px; border-left: 1px solid var(--line); margin: 16px 0;">
+        <h3 style="margin-top: 0; color: var(--green);">Account Information</h3>
         <div style="margin: 12px 0;">
-          <p style="margin: 0; color: #999; font-size: 12px;">Email</p>
+          <p style="margin: 0; color: var(--muted); font-size: 13px;">Email</p>
           <p style="margin: 4px 0 0 0; font-weight: bold;" id="settingsEmail">-</p>
         </div>
         <div style="margin: 12px 0;">
-          <p style="margin: 0; color: #999; font-size: 12px;">Account Type</p>
+          <p style="margin: 0; color: var(--muted); font-size: 13px;">Account Type</p>
           <p style="margin: 4px 0 0 0; font-weight: bold;" id="settingsAccountType">Athlete</p>
         </div>
         <div style="margin: 12px 0;">
-          <p style="margin: 0; color: #999; font-size: 12px;">Member Since</p>
+          <p style="margin: 0; color: var(--muted); font-size: 13px;">Member Since</p>
           <p style="margin: 4px 0 0 0; font-weight: bold;" id="settingsMemberSince">-</p>
         </div>
       </div>
 
-      <!-- Preferences -->
-      <div style="background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #b7ff25; margin: 16px 0;">
-        <h3 style="margin-top: 0; color: #b7ff25;">Preferences</h3>
-        <label style="display: flex; align-items: center; gap: 12px; margin: 12px 0; cursor: pointer;">
-          <input id="darkModeToggle" type="checkbox" checked style="cursor: pointer;">
-          <span>Dark Mode (always enabled)</span>
-        </label>
-      </div>
-
       <!-- Danger Zone -->
-      <div style="background: #222; padding: 16px; border-radius: 8px; border-left: 4px solid #ff6b6b; margin: 16px 0;">
-        <h3 style="margin-top: 0; color: #ff6b6b;">⚠️ Danger Zone</h3>
-        <p style="color: #999; font-size: 12px; margin-bottom: 12px;">These actions cannot be undone.</p>
-        <button id="signOutBtn" style="width: 100%; padding: 12px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 8px 0;">Sign Out</button>
-        <button id="deleteAccountBtn" style="width: 100%; padding: 12px; background: #ff6b6b; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 8px 0;">Delete Account</button>
+      <div style="background: var(--soft); padding: 16px; border-radius: 8px; border-left: 4px solid var(--danger); margin: 16px 0;">
+        <h3 style="margin-top: 0; color: var(--danger);">Account actions</h3>
+        <p style="color: var(--muted); font-size: 13px; margin-bottom: 12px;">Deleting your account is permanent.</p>
+        <button id="signOutBtn" style="width: 100%; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 8px 0;">Sign Out</button>
+        <button id="deleteAccountBtn" style="width: 100%; padding: 12px;  border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 8px 0;">Delete Account</button>
       </div>
     </section>
   </div>
@@ -1311,14 +1195,14 @@
       if(accountAge(dob)<14||accountAge(dob)>99){msgEl.textContent="Enter a valid date of birth (ages 14–99).";return;}
       if (!name || !dob || !height || !pounds(goalWeight)) {
         msgEl.textContent = 'Please fill all required fields';
-        msgEl.style.color = '#ff6b6b';
+        msgEl.style.color = 'var(--danger)';
         return;
       }
 
       try {
         e('saveProfileBtn').disabled = true;
         msgEl.textContent = 'Saving...';
-        msgEl.style.color = '#b7ff25';
+        msgEl.style.color = 'var(--green)';
 
         // Update profile
         userProfile.name = name;
@@ -1335,8 +1219,8 @@
           dislikes
         });
 
-        msgEl.textContent = '✅ Profile updated!';
-        msgEl.style.color = '#4ade80';
+        msgEl.textContent = 'Profile updated.';
+        msgEl.style.color = 'var(--green)';
 
         // Refresh profile display
         e('profileName').textContent = name;
@@ -1356,7 +1240,7 @@
 
       } catch (err) {
         msgEl.textContent = 'Error: ' + err.message;
-        msgEl.style.color = '#ff6b6b';
+        msgEl.style.color = 'var(--danger)';
       } finally {
         e('saveProfileBtn').disabled = false;
       }
@@ -1708,7 +1592,7 @@
         <td>${estimate.toFixed(2)}</td>
         <td>${failed?'Check records':getWeightClass(estimate,id,true)}</td>
         <td>${official?official.toFixed(2):"—"}</td>
-        <td class="actualWeight" data-date="${id}" style="color:#999">-</td></tr>`;
+        <td class="actualWeight" data-date="${id}" style="color:var(--muted)">-</td></tr>`;
     }).join('');
     return plan;
   }
@@ -1760,7 +1644,7 @@
             note.textContent=label;
             cell.append(document.createElement('br'),note);
           }
-          cell.style.color='#b7ff25';
+          cell.style.color='var(--green)';
         }
       }
     }catch(err){console.warn('Daily weights unavailable',err);}
@@ -1861,10 +1745,10 @@
       e('cartCost').textContent='Estimated entered cost: '+items.reduce((n,i)=>n+Math.max(0,Number(prefs[i.id]?.cost)||0),0).toFixed(2)+' USD';
       const make=(tag,t,parent)=>{const x=document.createElement(tag);x.textContent=t;parent.append(x);return x;};
       const btn=(t,parent,fn)=>{const x=make('button',t,parent);x.type='button';x.onclick=fn;return x;};
-      const department=(name,summary)=>{const d=make('details','',root);d.dataset.department=name;d.open=groceryOpen.has(name);d.style.cssText='background:#202420;border:1px solid #454b45;border-radius:10px;padding:12px';make('summary',summary,d).style.cssText='color:#b7ff25;cursor:pointer;font-weight:600';d.ontoggle=()=>{if(d.open)groceryOpen.add(name);else groceryOpen.delete(name);};return d;};
+      const department=(name,summary)=>{const d=make('details','',root);d.dataset.department=name;d.open=groceryOpen.has(name);d.style.cssText='background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px';make('summary',summary,d).style.cssText='color:var(--green);cursor:pointer;font-weight:600';d.ontoggle=()=>{if(d.open)groceryOpen.add(name);else groceryOpen.delete(name);};return d;};
       const leftovers=Object.entries(carry).filter(([id,v])=>v.week<mealWeekId());
       if(leftovers.length){const d=department('Leftover Inventory','Leftover Inventory · '+leftovers.length+' to review');make('p','Confirm only food still available and safe to eat. Estimated leftovers are not automatically treated as usable.',d);for(const [id,v] of leftovers){const row=make('div','',d);make('p',v.name+' — estimated '+v.amount+' '+v.unit,row);const input=make('input','',row);input.type='number';input.min='0';input.step='any';input.value=v.amount;const item=items.find(i=>i.id===id),m=item&&groceryMeasure(item);if(m&&m.unit===v.unit)btn('Confirm available',row,()=>{const p=groceryPrefs();(p[id]??={}).have=Math.max(0,Number(input.value)||0);saveGroceryPrefs(p);const c=groceryCarry();delete c[id];localStorage.setItem(groceryCarryKey(),JSON.stringify(c));loadGroceryList();});else make('small','No matching ingredient/unit in this week yet.',row);btn('Discard',row,()=>{const c=groceryCarry();delete c[id];localStorage.setItem(groceryCarryKey(),JSON.stringify(c));loadGroceryList();});}}
-      for(const cat of [...new Set(items.map(i=>groceryCategory(i.name)))]){const group=items.filter(i=>groceryCategory(i.name)===cat),d=department(cat,cat+' · '+group.filter(i=>i.checked).length+' / '+group.length+' purchased');for(const item of group){if(groceryHide&&item.checked)continue;const row=make('div','',d);row.style.cssText='padding:12px 0;border-bottom:1px solid #454b45';const label=make('label','',row),check=make('input','',label);check.type='checkbox';check.checked=!!item.checked;make('strong',' '+item.name,label);check.onchange=async()=>{await updateDoc(doc(db,'athletes',user.uid,'groceryList',item.id),{checked:check.checked});groceryRecordCarry({...item,checked:check.checked});loadGroceryList();};make('p','Buy: '+groceryBuyQuantity(item),row).style.color='#b7ff25';const detail=make('details','',row);make('summary','Quantity, pantry & price',detail);make('p','Weekly need: '+(item.portion||'Not specified'),detail);const x=groceryPurchase(item);if(x){make('p','Estimated leftover after purchase: '+Number(Math.max(0,x.have+(x.p?x.count*x.p.size:x.need)-x.m.n).toFixed(2))+' '+x.m.unit,detail);}for(const [key,title] of [['have','Already have ('+(x?.m.unit||'whole')+')'],['cost','Total purchase cost (USD)']]){if(key==='have'&&!x)continue;const l=make('label',title,detail),input=make('input','',l);input.type='number';input.min='0';input.step='any';input.value=prefs[item.id]?.[key]??'';input.onchange=()=>{const p=groceryPrefs();(p[item.id]??={})[key]=Math.max(0,Number(input.value)||0);saveGroceryPrefs(p);groceryRecordCarry(item);loadGroceryList();};}const prep=make('label','Meal prep ',detail),pc=make('input','',prep);pc.type='checkbox';pc.checked=!!item.mealPrep;pc.onchange=()=>updateDoc(doc(db,'athletes',user.uid,'groceryList',item.id),{mealPrep:pc.checked});if(!item.fromMealPlan)btn('Remove',detail,async()=>{await deleteDoc(doc(db,'athletes',user.uid,'groceryList',item.id));loadGroceryList();});}}
+      for(const cat of [...new Set(items.map(i=>groceryCategory(i.name)))]){const group=items.filter(i=>groceryCategory(i.name)===cat),d=department(cat,cat+' · '+group.filter(i=>i.checked).length+' / '+group.length+' purchased');for(const item of group){if(groceryHide&&item.checked)continue;const row=make('div','',d);row.style.cssText='padding:12px 0;border-bottom:1px solid var(--line)';const label=make('label','',row),check=make('input','',label);check.type='checkbox';check.checked=!!item.checked;make('strong',' '+item.name,label);check.onchange=async()=>{await updateDoc(doc(db,'athletes',user.uid,'groceryList',item.id),{checked:check.checked});groceryRecordCarry({...item,checked:check.checked});loadGroceryList();};make('p','Buy: '+groceryBuyQuantity(item),row).style.color='var(--green)';const detail=make('details','',row);make('summary','Quantity, pantry & price',detail);make('p','Weekly need: '+(item.portion||'Not specified'),detail);const x=groceryPurchase(item);if(x){make('p','Estimated leftover after purchase: '+Number(Math.max(0,x.have+(x.p?x.count*x.p.size:x.need)-x.m.n).toFixed(2))+' '+x.m.unit,detail);}for(const [key,title] of [['have','Already have ('+(x?.m.unit||'whole')+')'],['cost','Total purchase cost (USD)']]){if(key==='have'&&!x)continue;const l=make('label',title,detail),input=make('input','',l);input.type='number';input.min='0';input.step='any';input.value=prefs[item.id]?.[key]??'';input.onchange=()=>{const p=groceryPrefs();(p[item.id]??={})[key]=Math.max(0,Number(input.value)||0);saveGroceryPrefs(p);groceryRecordCarry(item);loadGroceryList();};}const prep=make('label','Meal prep ',detail),pc=make('input','',prep);pc.type='checkbox';pc.checked=!!item.mealPrep;pc.onchange=()=>updateDoc(doc(db,'athletes',user.uid,'groceryList',item.id),{mealPrep:pc.checked});if(!item.fromMealPlan)btn('Remove',detail,async()=>{await deleteDoc(doc(db,'athletes',user.uid,'groceryList',item.id));loadGroceryList();});}}
       if(!items.length)make('p','Lock meals in the Weekly Planner to build your cart.',root);
     }catch(err){console.error(err);e('cartProgress').textContent='Unable to load shopping cart: '+err.message;}
   }
@@ -2741,9 +2625,9 @@
       card.innerHTML = `
         <h3 style="margin: 0 0 8px 0; font-size: 16px;">${option.name}</h3>
         <p style="margin: 0; font-size: 12px;">${option.time} | ${adjustedCals} cal | ${option.desc}</p>
-        <small style="margin: 4px 0; color: #aaa; font-size: 10px;">P:${adjustedProtein}g | C:${adjustedCarbs}g | F:${adjustedFat}g</small>
-        <small style="margin: 4px 0; color: #999; font-size: 10px; display: block;">${option.ingredients}</small>
-        <p style="margin: 4px 0 0 0; font-size: 11px; color: #b7ff25;">Best: ${option.best} before match</p>
+        <small style="margin: 4px 0; color: var(--muted); font-size: 10px;">P:${adjustedProtein}g | C:${adjustedCarbs}g | F:${adjustedFat}g</small>
+        <small style="margin: 4px 0; color: var(--muted); font-size: 10px; display: block;">${option.ingredients}</small>
+        <p style="margin: 4px 0 0 0; font-size: 11px; color: var(--green);">Best: ${option.best} before match</p>
       `;
       container.appendChild(card);
     });
@@ -3102,7 +2986,7 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
  const meta=document.createElement('p');meta.textContent=[food.dataType,food.brandOwner,food.fdcId?'FDC ID: '+food.fdcId:'',food.servingSize?'Listed serving: '+food.servingSize+' '+(food.servingSizeUnit||''):''].filter(Boolean).join(' · ');card.append(meta);
  const list=document.createElement('ul');
  const values=food.nutrients||food.foodNutrients||[];
- const macro=document.createElement('p');macro.style.color='#b7ff25';
+ const macro=document.createElement('p');macro.style.color='var(--green)';
  const keys=[[1008,'Calories','kcal'],[1003,'Protein','g'],[1005,'Carbohydrates','g'],[1004,'Fat','g']];
  const summary=keys.map(([id,label,unit])=>{const n=values.find(n=>Number(n.nutrientId??n.nutrient?.id)===id);const v=n?.value??n?.amount;return label+': '+(v==null?'Not reported':v+' '+unit);});
  macro.textContent='USDA-sourced nutrition per 100 g: '+summary.join(' | ');card.append(macro);
@@ -3142,9 +3026,9 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
 })();
 </script>
 <script>
-(()=>{const d=id=>document.getElementById(id);const sets=window.cutiqClassSets={Girls:{12:[100,107,114,120,126,132,138,145,152,165,185,235],13:[100,106,112,118,124,130,136,142,148,155,170,190,235],14:[100,105,110,115,120,125,130,135,140,145,155,170,190,235]},Boys:{12:[108,116,124,131,138,145,152,160,170,190,215,285],13:[107,114,121,127,133,139,145,152,160,172,189,215,285],14:[106,113,120,126,132,138,144,150,157,165,175,190,215,285]}};const results={'Pending':0,'Decision':3,'Major decision':4,'Technical fall':5,'Fall':6,'Forfeit':6,'Default':6,'Disqualification':6,'Double forfeit':0};let rows={};let dualId=null;const fields=['dualDivision','dualCount','dualHome','dualAway','dualDate','dualStart','dualDeductHome','dualDeductAway'];const weights=()=>sets[d('dualDivision').value][d('dualCount').value];function total(){let h=0,a=0,n=0;for(const w of weights()){const r=rows[w];if(!r||r.result==='Pending')continue;n++;if(r.result==='Double forfeit')continue;if(r.winner==='Home')h+=results[r.result]||0;if(r.winner==='Away')a+=results[r.result]||0;}h-=Math.max(0,Number(d('dualDeductHome').value)||0);a-=Math.max(0,Number(d('dualDeductAway').value)||0);d('dualTotal').textContent=h+' – '+a+' | '+n+'/'+weights().length+' bouts'+(n===weights().length&&h===a?' | Tie: confirm official tiebreaker':'');return [h,a];}function render(){const ws=weights(),start=Number(d('dualStart').value),i=Math.max(0,ws.indexOf(start));d('dualStart').replaceChildren(...ws.map(w=>new Option(w+' lb',w)));d('dualStart').value=ws[i];const root=d('dualRows');root.replaceChildren();for(const w of [...ws.slice(i),...ws.slice(0,i)]){const r=rows[w]||={home:'',away:'',score:'',winner:'Home',result:'Pending'};const box=document.createElement('details');box.className='card';const title=document.createElement('summary');box.append(title);const refresh=()=>{title.textContent=w+' lb — '+r.result+(r.result!=='Pending'&&r.result!=='Double forfeit'?' ('+r.winner+')':'');total();};for(const [key,label,opts] of [['home','Your wrestler'],['away','Opponent wrestler'],['score','Bout score / fall time'],['winner','Winner',['Home','Away']],['result','Result',Object.keys(results)]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement(opts?'select':'input');if(opts)input.append(...opts.map(v=>new Option(v,v)));else input.maxLength=100;input.value=r[key];input.oninput=()=>{r[key]=input.value;refresh();};l.append(input);box.append(l);}const periods=['1','2','3','OT'];r.scoring||={};const scoreboard=document.createElement('div');scoreboard.setAttribute('aria-live','polite');box.append(scoreboard);const updateScore=()=>{let h=0,a=0;for(const p of periods){for(const side of ['home','away']){const entries=r.scoring[p]?.[side]||[];const sum=entries.reduce((n,x)=>n+({'T3':3,'E1':1,'R2':2,'N2':2,'N3':3,'N4':4,'N5':5,'P1':1,'P2':2,'SW':0}[x]||0),0);if(side==='home')h+=sum;else a+=sum;}}scoreboard.textContent='Bout score: '+h+' – '+a;};for(const p of periods){const section=document.createElement('details');section.className='card';const heading=document.createElement('summary');heading.textContent=p==='OT'?'Overtime':'Period '+p;section.append(heading);r.scoring[p]||={home:[],away:[]};for(const side of ['home','away']){const label=document.createElement('div');label.textContent=side==='home'?'Your wrestler':'Opponent wrestler';section.append(label);const line=document.createElement('p');section.append(line);const redraw=()=>{line.textContent=r.scoring[p][side].join(' | ')||'No scoring actions';updateScore();};const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:4px';for(const [code,name] of Object.entries({T3:'Takedown +3',E1:'Escape +1',R2:'Reversal +2',N2:'Near fall +2',N3:'Near fall +3',N4:'Near fall +4',N5:'Near fall +5',P1:'Penalty +1',P2:'Penalty +2',SW:'Stall warning',UNDO:'Undo'})){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{if(code==='UNDO')r.scoring[p][side].pop();else r.scoring[p][side].push(code);redraw();};controls.append(b);}section.append(controls);redraw();}box.append(section);}updateScore();root.append(box);refresh();}total();}for(const id of ['dualDivision','dualCount'])d(id).onchange=()=>{if(Object.values(rows).some(r=>r.result!=='Pending'||r.home||r.away)&&!confirm('Changing weight classes clears current bouts. Continue?')){const old=JSON.parse(d('dualScorecard').dataset.format||'["Girls","12"]');d('dualDivision').value=old[0];d('dualCount').value=old[1];return;}rows={};d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualStart').onchange=render;for(const id of ['dualDeductHome','dualDeductAway'])d(id).oninput=total;window.dualSnapshot=()=>({id:dualId||(dualId=crypto.randomUUID()),fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows:JSON.parse(JSON.stringify(rows))});window.dualRestore=data=>{dualId=data.id;for(const id of fields)if(id!=='dualStart'&&data.fields[id]!=null)d(id).value=data.fields[id];rows=data.rows||{};render();d('dualStart').value=data.fields.dualStart;d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualSave').onclick=()=>{try{localStorage.setItem('cutiq-dual-scorecard',JSON.stringify({fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows}));d('dualStatus').textContent='Saved locally. Not synced to team records.';}catch{d('dualStatus').textContent='Could not save.';}};d('dualNew').onclick=()=>{if(confirm('Clear current scorecard?')){dualId=null;rows={};d('dualAway').value='';d('dualDeductHome').value=d('dualDeductAway').value=0;render();}};d('dualPrint').onclick=()=>{const win=window.open('','_blank');if(!win)return;const doc=win.document;const h=doc.createElement('h1');h.textContent=d('dualHome').value+' vs '+d('dualAway').value;doc.body.append(h);const p=doc.createElement('p');p.textContent=d('dualDate').value+' | '+d('dualTotal').textContent;doc.body.append(p);const table=doc.createElement('table');table.style.cssText='border-collapse:collapse;width:100%';for(const values of [['Weight','Your wrestler','Opponent','Bout score','Winner','Result','Team points'],...weights().map(w=>{const r=rows[w];return [w,r.home,r.away,r.score,r.result==='Pending'||r.result==='Double forfeit'?'':r.winner,r.result,results[r.result]];})]){const tr=table.insertRow();for(const v of values){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid #999;padding:6px';}}doc.body.append(table);const legend=doc.createElement('p');legend.textContent='T3 = takedown; E1 = escape; R2 = reversal; N = near fall; P = penalty points awarded; SW = stall warning.';doc.body.append(legend);for(const w of weights()){const r=rows[w];const block=doc.createElement('section');block.style.cssText='break-inside:avoid;margin:14px 0';const title=doc.createElement('h3');title.textContent=w+' lb — '+(r.home||'Your wrestler')+' vs '+(r.away||'Opponent');block.append(title);const t=doc.createElement('table');t.style.cssText='border-collapse:collapse;width:100%;table-layout:fixed';for(const vals of [['Wrestler','Period 1','Period 2','Period 3','OT'],...['home','away'].map(side=>[side==='home'?'Your wrestler':'Opponent',...['1','2','3','OT'].map(p=>(r.scoring?.[p]?.[side]||[]).join(' | '))])]){const tr=t.insertRow();for(const v of vals){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid #777;padding:8px;height:32px;overflow-wrap:anywhere';}}block.append(t);const finish=doc.createElement('p');finish.textContent='Final score: __________   Fall time: __________   Result: __________';block.append(finish);doc.body.append(block);}win.print();};try{const saved=JSON.parse(localStorage.getItem('cutiq-dual-scorecard')||'null');if(saved){for(const id of fields)if(id!=='dualStart'&&saved.fields[id]!=null)d(id).value=saved.fields[id];rows=saved.rows||{};render();d('dualStart').value=saved.fields.dualStart;}}catch{}d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();})();
+(()=>{const d=id=>document.getElementById(id);const sets=window.cutiqClassSets={Girls:{12:[100,107,114,120,126,132,138,145,152,165,185,235],13:[100,106,112,118,124,130,136,142,148,155,170,190,235],14:[100,105,110,115,120,125,130,135,140,145,155,170,190,235]},Boys:{12:[108,116,124,131,138,145,152,160,170,190,215,285],13:[107,114,121,127,133,139,145,152,160,172,189,215,285],14:[106,113,120,126,132,138,144,150,157,165,175,190,215,285]}};const results={'Pending':0,'Decision':3,'Major decision':4,'Technical fall':5,'Fall':6,'Forfeit':6,'Default':6,'Disqualification':6,'Double forfeit':0};let rows={};let dualId=null;const fields=['dualDivision','dualCount','dualHome','dualAway','dualDate','dualStart','dualDeductHome','dualDeductAway'];const weights=()=>sets[d('dualDivision').value][d('dualCount').value];function total(){let h=0,a=0,n=0;for(const w of weights()){const r=rows[w];if(!r||r.result==='Pending')continue;n++;if(r.result==='Double forfeit')continue;if(r.winner==='Home')h+=results[r.result]||0;if(r.winner==='Away')a+=results[r.result]||0;}h-=Math.max(0,Number(d('dualDeductHome').value)||0);a-=Math.max(0,Number(d('dualDeductAway').value)||0);d('dualTotal').textContent=h+' – '+a+' | '+n+'/'+weights().length+' bouts'+(n===weights().length&&h===a?' | Tie: confirm official tiebreaker':'');return [h,a];}function render(){const ws=weights(),start=Number(d('dualStart').value),i=Math.max(0,ws.indexOf(start));d('dualStart').replaceChildren(...ws.map(w=>new Option(w+' lb',w)));d('dualStart').value=ws[i];const root=d('dualRows');root.replaceChildren();for(const w of [...ws.slice(i),...ws.slice(0,i)]){const r=rows[w]||={home:'',away:'',score:'',winner:'Home',result:'Pending'};const box=document.createElement('details');box.className='card';const title=document.createElement('summary');box.append(title);const refresh=()=>{title.textContent=w+' lb — '+r.result+(r.result!=='Pending'&&r.result!=='Double forfeit'?' ('+r.winner+')':'');total();};for(const [key,label,opts] of [['home','Your wrestler'],['away','Opponent wrestler'],['score','Bout score / fall time'],['winner','Winner',['Home','Away']],['result','Result',Object.keys(results)]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement(opts?'select':'input');if(opts)input.append(...opts.map(v=>new Option(v,v)));else input.maxLength=100;input.value=r[key];input.oninput=()=>{r[key]=input.value;refresh();};l.append(input);box.append(l);}const periods=['1','2','3','OT'];r.scoring||={};const scoreboard=document.createElement('div');scoreboard.setAttribute('aria-live','polite');box.append(scoreboard);const updateScore=()=>{let h=0,a=0;for(const p of periods){for(const side of ['home','away']){const entries=r.scoring[p]?.[side]||[];const sum=entries.reduce((n,x)=>n+({'T3':3,'E1':1,'R2':2,'N2':2,'N3':3,'N4':4,'N5':5,'P1':1,'P2':2,'SW':0}[x]||0),0);if(side==='home')h+=sum;else a+=sum;}}scoreboard.textContent='Bout score: '+h+' – '+a;};for(const p of periods){const section=document.createElement('details');section.className='card';const heading=document.createElement('summary');heading.textContent=p==='OT'?'Overtime':'Period '+p;section.append(heading);r.scoring[p]||={home:[],away:[]};for(const side of ['home','away']){const label=document.createElement('div');label.textContent=side==='home'?'Your wrestler':'Opponent wrestler';section.append(label);const line=document.createElement('p');section.append(line);const redraw=()=>{line.textContent=r.scoring[p][side].join(' | ')||'No scoring actions';updateScore();};const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:4px';for(const [code,name] of Object.entries({T3:'Takedown +3',E1:'Escape +1',R2:'Reversal +2',N2:'Near fall +2',N3:'Near fall +3',N4:'Near fall +4',N5:'Near fall +5',P1:'Penalty +1',P2:'Penalty +2',SW:'Stall warning',UNDO:'Undo'})){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{if(code==='UNDO')r.scoring[p][side].pop();else r.scoring[p][side].push(code);redraw();};controls.append(b);}section.append(controls);redraw();}box.append(section);}updateScore();root.append(box);refresh();}total();}for(const id of ['dualDivision','dualCount'])d(id).onchange=()=>{if(Object.values(rows).some(r=>r.result!=='Pending'||r.home||r.away)&&!confirm('Changing weight classes clears current bouts. Continue?')){const old=JSON.parse(d('dualScorecard').dataset.format||'["Girls","12"]');d('dualDivision').value=old[0];d('dualCount').value=old[1];return;}rows={};d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualStart').onchange=render;for(const id of ['dualDeductHome','dualDeductAway'])d(id).oninput=total;window.dualSnapshot=()=>({id:dualId||(dualId=crypto.randomUUID()),fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows:JSON.parse(JSON.stringify(rows))});window.dualRestore=data=>{dualId=data.id;for(const id of fields)if(id!=='dualStart'&&data.fields[id]!=null)d(id).value=data.fields[id];rows=data.rows||{};render();d('dualStart').value=data.fields.dualStart;d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualSave').onclick=()=>{try{localStorage.setItem('cutiq-dual-scorecard',JSON.stringify({fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows}));d('dualStatus').textContent='Saved locally. Not synced to team records.';}catch{d('dualStatus').textContent='Could not save.';}};d('dualNew').onclick=()=>{if(confirm('Clear current scorecard?')){dualId=null;rows={};d('dualAway').value='';d('dualDeductHome').value=d('dualDeductAway').value=0;render();}};d('dualPrint').onclick=()=>{const win=window.open('','_blank');if(!win)return;const doc=win.document;const h=doc.createElement('h1');h.textContent=d('dualHome').value+' vs '+d('dualAway').value;doc.body.append(h);const p=doc.createElement('p');p.textContent=d('dualDate').value+' | '+d('dualTotal').textContent;doc.body.append(p);const table=doc.createElement('table');table.style.cssText='border-collapse:collapse;width:100%';for(const values of [['Weight','Your wrestler','Opponent','Bout score','Winner','Result','Team points'],...weights().map(w=>{const r=rows[w];return [w,r.home,r.away,r.score,r.result==='Pending'||r.result==='Double forfeit'?'':r.winner,r.result,results[r.result]];})]){const tr=table.insertRow();for(const v of values){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid var(--muted);padding:6px';}}doc.body.append(table);const legend=doc.createElement('p');legend.textContent='T3 = takedown; E1 = escape; R2 = reversal; N = near fall; P = penalty points awarded; SW = stall warning.';doc.body.append(legend);for(const w of weights()){const r=rows[w];const block=doc.createElement('section');block.style.cssText='break-inside:avoid;margin:14px 0';const title=doc.createElement('h3');title.textContent=w+' lb — '+(r.home||'Your wrestler')+' vs '+(r.away||'Opponent');block.append(title);const t=doc.createElement('table');t.style.cssText='border-collapse:collapse;width:100%;table-layout:fixed';for(const vals of [['Wrestler','Period 1','Period 2','Period 3','OT'],...['home','away'].map(side=>[side==='home'?'Your wrestler':'Opponent',...['1','2','3','OT'].map(p=>(r.scoring?.[p]?.[side]||[]).join(' | '))])]){const tr=t.insertRow();for(const v of vals){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid #777;padding:8px;height:32px;overflow-wrap:anywhere';}}block.append(t);const finish=doc.createElement('p');finish.textContent='Final score: __________   Fall time: __________   Result: __________';block.append(finish);doc.body.append(block);}win.print();};try{const saved=JSON.parse(localStorage.getItem('cutiq-dual-scorecard')||'null');if(saved){for(const id of fields)if(id!=='dualStart'&&saved.fields[id]!=null)d(id).value=saved.fields[id];rows=saved.rows||{};render();d('dualStart').value=saved.fields.dualStart;}}catch{}d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();})();
 </script><script>
-(()=>{const d=id=>document.getElementById(id);let remaining=120000,deadline=0,timer=null,screen=null;function draw(){const n=Math.ceil(remaining/1000),label=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');d('clockDisplay').textContent=label;if(screen&&!screen.closed){screen.document.getElementById('spectatorClock').textContent=label;screen.document.getElementById('spectatorPeriod').textContent='Period '+d('clockPeriod').value;screen.document.getElementById('spectatorScore').textContent=(d('dualHome').value||'Home')+' vs '+(d('dualAway').value||'Away')+' — '+d('dualTotal').textContent;}}function pause(){if(timer){remaining=Math.max(0,deadline-Date.now());clearInterval(timer);timer=null;}draw();}d('clockStart').onclick=()=>{if(timer||remaining<=0)return;deadline=Date.now()+remaining;timer=setInterval(()=>{remaining=Math.max(0,deadline-Date.now());draw();if(!remaining)pause();},100);};d('clockPause').onclick=pause;d('clockReset').onclick=()=>{pause();remaining=Math.min(600,Math.max(1,Number(d('clockDuration').value)||120))*1000;draw();};d('clockPeriod').onchange=()=>{pause();draw();};d('clockSpectator').onclick=()=>{screen=window.open('','cutiqScoreboard');if(!screen)return;screen.document.body.replaceChildren();screen.document.body.style.cssText='background:#101210;color:#b7ff25;text-align:center;font: bold 5vw system-ui';for(const id of ['spectatorPeriod','spectatorClock','spectatorScore']){const el=screen.document.createElement('div');el.id=id;screen.document.body.append(el);}screen.document.getElementById('spectatorClock').style.fontSize='20vw';draw();};new MutationObserver(draw).observe(d('dualTotal'),{childList:true,subtree:true});for(const id of ['dualHome','dualAway'])d(id).addEventListener('input',draw);draw();})();
+(()=>{const d=id=>document.getElementById(id);let remaining=120000,deadline=0,timer=null,screen=null;function draw(){const n=Math.ceil(remaining/1000),label=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');d('clockDisplay').textContent=label;if(screen&&!screen.closed){screen.document.getElementById('spectatorClock').textContent=label;screen.document.getElementById('spectatorPeriod').textContent='Period '+d('clockPeriod').value;screen.document.getElementById('spectatorScore').textContent=(d('dualHome').value||'Home')+' vs '+(d('dualAway').value||'Away')+' — '+d('dualTotal').textContent;}}function pause(){if(timer){remaining=Math.max(0,deadline-Date.now());clearInterval(timer);timer=null;}draw();}d('clockStart').onclick=()=>{if(timer||remaining<=0)return;deadline=Date.now()+remaining;timer=setInterval(()=>{remaining=Math.max(0,deadline-Date.now());draw();if(!remaining)pause();},100);};d('clockPause').onclick=pause;d('clockReset').onclick=()=>{pause();remaining=Math.min(600,Math.max(1,Number(d('clockDuration').value)||120))*1000;draw();};d('clockPeriod').onchange=()=>{pause();draw();};d('clockSpectator').onclick=()=>{screen=window.open('','cutiqScoreboard');if(!screen)return;screen.document.body.replaceChildren();screen.document.body.style.cssText='background:#fff;color:#12553e;text-align:center;font: bold 5vw system-ui';for(const id of ['spectatorPeriod','spectatorClock','spectatorScore']){const el=screen.document.createElement('div');el.id=id;screen.document.body.append(el);}screen.document.getElementById('spectatorClock').style.fontSize='20vw';draw();};new MutationObserver(draw).observe(d('dualTotal'),{childList:true,subtree:true});for(const id of ['dualHome','dualAway'])d(id).addEventListener('input',draw);draw();})();
 </script><script>
 (()=>{const d=id=>document.getElementById(id),nav=d('mealBubbleNav'),root=d('mealBubblePanels');const entries=[];function panel(title,nodes,activate){const b=document.createElement('button'),p=document.createElement('div');b.type='button';b.className='meal-bubble';b.textContent=title;b.dataset.section=title;b.setAttribute('aria-pressed','false');p.hidden=true;nav.append(b);root.append(p);for(const n of nodes)if(n)p.append(n);entries.push({b,p});b.onclick=()=>{for(const x of entries){x.p.hidden=x.p!==p;x.b.setAttribute('aria-pressed',String(x.p===p));}if(activate)activate();};return b;}function range(first,last){const a=[];for(let n=first;n;n=n.nextSibling){a.push(n);if(n===last)return a;}return [];}const recipe=d('showRecipeLibrary'),fuel=d('competitionFuelingBtn'),card=recipe.parentElement;const advanced=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#manualWeek'));const usda=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#usdaSearchForm'));const custom=usda.querySelector('details');function unwrap(detail){const nodes=[...detail.children].filter(n=>n.tagName!=='SUMMARY');detail.remove();return nodes;}panel('Weekly Planner',[d('plannerDateWrap'),...range(d('calorieTarget').parentElement.parentElement,d('printPlanBtn').parentElement),d('mealPlanContainer'),d('noMealPlan')]);panel('Recipe Library',[recipe,d('recipeLibrary')],()=>{if(d('recipeLibrary').hidden)recipe.click();});recipe.style.display='none';panel('Preferences',range(d('mealAvoid').closest('label'),d('mealAvoidStatus')));const extra=document.createElement('details');const extraTitle=document.createElement('summary');extraTitle.textContent='Advanced planner tools';extra.append(extraTitle,...unwrap(advanced));entries[0].p.append(extra);panel('Food Search',unwrap(usda).filter(n=>n!==custom));panel('My Recipes',unwrap(custom));const legacy=document.createElement('div');legacy.hidden=true;legacy.append(fuel,d('competitionFuelingPanel'),d('competitionWeek'));root.append(legacy);fuel.style.display='none';const energy=d('energyPage');const quick=d('cwQuick');const match=d('firstMatchTime');quick.append(match.closest('label').parentElement,d('energyCardsContainer'));const quickTitle=document.createElement('h3');quickTitle.textContent='Quick Energy & Match Timing';quick.prepend(quickTitle);const fueling=document.createElement('details');const fuelTitle=document.createElement('summary');fuelTitle.textContent='Competition fueling & match timing';fueling.append(fuelTitle,quick);quick.hidden=false;entries[0].p.append(fueling);card.remove();d('mealDisclaimer').onclick=()=>d('mealDisclaimerDialog').showModal();d('mealDisclaimerClose').onclick=()=>d('mealDisclaimerDialog').close();d('mealSaveFixed').onclick=()=>d('savePlanBtn').click();entries[0].b.click();d('generatePlanBtn').addEventListener('click',()=>entries[0].b.click());})();
 </script><script src="/cutiq-ui.js" defer></script></body>

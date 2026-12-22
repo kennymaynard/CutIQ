@@ -1,3 +1,233 @@
-:root{--ui-bg:#101210;--ui-card:#1b201b;--ui-line:#394239;--ui-accent:#b7ff25;--ui-muted:#b9c3b9}body{background:var(--ui-bg)}main{max-width:1120px}section,.card{border-radius:14px;border-color:var(--ui-line)}button,input,select,textarea{min-height:44px;border-radius:9px}input[type=checkbox],input[type=radio]{min-height:0;width:auto;accent-color:var(--ui-accent)}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}.nav{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.nav button,.meal-bubble,.ui-coach-nav button{min-height:48px;white-space:normal}.ui-grid,.ui-coach-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ui-grid button{text-align:left;background:var(--ui-card);color:white;border:1px solid var(--ui-line);padding:16px;margin:0;min-width:0}.ui-grid small,.ui-grid strong{display:block;overflow-wrap:anywhere}.ui-grid small{color:var(--ui-muted);font-weight:400}.ui-grid strong{color:var(--ui-accent);margin-top:8px;font-size:1.15rem}.ui-coach-nav button[aria-pressed=false]{background:var(--ui-card);color:white;border:1px solid var(--ui-line)}details>summary{cursor:pointer;padding:10px 4px;min-height:44px}#mealBubbleNav{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important}#mealBubblePanels>div{min-width:0}#mealSaveFixed{position:sticky;bottom:8px;z-index:3;width:100%}#weightPage section{overflow-x:auto}#groceryChecklistContainer details input[type=number]{max-width:180px}dialog{max-width:calc(100% - 24px)}@media(max-width:640px){main{padding:12px}h1{font-size:30px}h2{font-size:21px}section{padding:14px}.nav{grid-template-columns:repeat(3,minmax(0,1fr));position:sticky;top:0;z-index:5;background:var(--ui-bg);padding:8px 0;margin:8px 0}.nav button{font-size:12px;padding:8px 4px}.ui-grid,.ui-coach-nav{grid-template-columns:repeat(2,minmax(0,1fr))}input,select,textarea{font-size:16px}#authScreen{padding:20px;margin:24px auto}#groceryPage section>div{min-width:0;grid-template-columns:minmax(0,1fr)!important}.weekly-day-grid button{font-size:11px;padding:6px 2px}}
-/* Mobile layout refinement: keep controls and media within their containers. */
-@media(max-width:640px){main,section,.card,details,.ui-coach-panel{min-width:0;max-width:100%}main{overflow-wrap:anywhere}input,select,textarea,video,img{max-width:100%}button{white-space:normal;overflow-wrap:anywhere}#coachPage details>div{min-width:0;max-width:calc(100% - 28px)}#weightPage table{font-size:13px}#weightPage th,#weightPage td{padding:7px}#weightPage input{min-width:72px}#mealSaveFixed{bottom:calc(8px + env(safe-area-inset-bottom,0px))}dialog{width:calc(100% - 24px);max-height:85dvh;overflow:auto}}
+/* CutIQ · shared screen and print palette */
+:root {
+  color-scheme: light;
+  --ink: #192d32;
+  --muted: #52646a;
+  --green: #126045;
+  --deep: #0b4735;
+  --lime: #abd84b;
+  --soft: #f4f7f6;
+  --tint: #e9f4ed;
+  --line: #d7e1de;
+  --control: #899b99;
+  --danger: #a72435;
+}
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { margin:0; background:white; color:var(--ink); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif }
+main { max-width:1140px; margin:auto; padding:0 32px 48px; overflow-wrap:anywhere }
+h1,h2,h3 { line-height:1.2; font-weight:700; color:var(--ink); letter-spacing:-.025em }
+h1 { margin:0 }
+h2 { margin:24px 0 18px; font-size:clamp(23px,3vw,29px) }
+h3 { font-size:18px; margin:20px 0 10px }
+p { color:var(--muted); margin:8px 0 }
+small { color:var(--muted); font-size:13px; line-height:1.4 }
+a { color:var(--green) }
+button,input,select,textarea { font:inherit; min-width:0; max-width:100%; min-height:44px; border-radius:7px; padding:10px 13px; margin:7px 0 }
+input,select,textarea { width:100%; color:var(--ink); background:white; border:1px solid var(--control) }
+::placeholder { color:#64747a; opacity:1 }
+input[type=checkbox],input[type=radio] { min-height:0; margin:3px 0; width:18px; height:18px; accent-color:var(--green); flex-shrink:0 }
+button { color:var(--green); background:white; border:1px solid #adc2ba; font-size:15px; font-weight:600; cursor:pointer; line-height:1.3; overflow-wrap:anywhere }
+button:hover:not(:disabled) { background:var(--tint); border-color:var(--green) }
+button:disabled { color:#596966; background:#eef1f0; border-color:var(--line); cursor:not-allowed }
+:focus-visible { outline:3px solid #23815f; outline-offset:3px }
+:is(#signInBtn,#signUpBtn,#saveProfileBtn,#onbSubmit,#logWeightBtn,#logWaterBtn,#quickLogBtn,#savePlanSettings,#saveAssessmentDate,#generatePlanBtn,#savePlanBtn,#groceryAddBtn,#videoUpload,#academicSave,#saveCoachEvent,#saveStaffTeamName,#aiScoutSave,#competitionWeighIns>button:first-of-type):enabled {
+  background:var(--green); border-color:var(--green); color:white
+}
+:is(#signInBtn,#signUpBtn,#saveProfileBtn,#onbSubmit,#logWeightBtn,#logWaterBtn,#quickLogBtn,#savePlanSettings,#saveAssessmentDate,#generatePlanBtn,#savePlanBtn,#groceryAddBtn,#videoUpload,#academicSave,#saveCoachEvent,#saveStaffTeamName,#aiScoutSave,#competitionWeighIns>button:first-of-type):enabled:hover { background:var(--deep) }
+#deleteAccountBtn,#deleteManagedTeam { color:white; background:var(--danger); border-color:var(--danger) }
+#deleteAccountBtn:hover,#deleteManagedTeam:hover { background:#821c29 }
+section,.card,details,dialog { min-width:0; max-width:100% }
+section { margin:20px 0 }
+.card { border:1px solid var(--line); background:white; padding:16px; margin:12px 0; border-radius:8px }
+.card-value { font-weight:650; color:var(--ink); font-size:20px; line-height:1.3; font-variant-numeric:tabular-nums }
+summary { cursor:pointer; padding:10px 4px; min-height:44px }
+summary::marker { color:var(--green) }
+dialog { background:white; color:var(--ink); border:1px solid var(--line); border-radius:10px; max-width:calc(100% - 24px); max-height:85dvh; overflow:auto }
+dialog::backdrop,#onboardingModal { background:rgb(19 38 34 / 42%) }
+video,img { max-width:100% }
+#onboardingModal { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:16px }
+#onboardingModal>div { background:white; padding:24px; max-width:520px; width:100%; max-height:90dvh; overflow:auto; border-radius:12px }
+
+/* Account and navigation */
+.wordmark { display:inline-flex; align-items:center; letter-spacing:-.065em; font-weight:850; font-size:1em; line-height:1.2; color:var(--ink) }
+.wordmark span { color:var(--green) }
+.wordmark:before { content:""; width:.17em; height:.74em; margin:0 .55em 0 .1em; background:var(--green); transform:skewX(-17deg); box-shadow:.235em 0 var(--lime) }
+#authScreen { margin:clamp(24px,9vh,112px) auto; width:min(420px,calc(100% - 32px)); padding:30px 32px 18px; border:1px solid var(--line); border-radius:12px }
+#authScreen h1 { font-size:38px }
+#authScreen .tagline { margin:4px 0 22px; padding-bottom:20px; border-bottom:1px solid var(--line); font-size:14px }
+#authScreen h2 { font-size:22px; margin:0 0 16px }
+#authScreen label { display:block; font-size:14px; font-weight:550 }
+#authScreen input:not([type=checkbox]) { margin:5px 0 16px }
+#signInBtn,#signUpBtn { width:100%; margin:20px 0 6px }
+#forgotPasswordBtn,#signUpToggle,#signInToggle { font-size:14px; padding:0; margin:0 }
+#forgotPasswordBtn { float:left }
+#signInView>p { text-align:right!important; margin:0!important }
+#signInView #authStatus { clear:both; text-align:left!important }
+#authStatus:empty,#signupStatus:empty { display:none }
+.masthead { display:flex; align-items:center; gap:18px; padding:21px 0 14px }
+.masthead h1 { font-size:30px; margin-right:auto }
+#dashboardName { color:var(--muted); font-size:15px; font-weight:550; min-width:0 }
+#logoutBtn { min-height:38px; margin:0; font-size:14px }
+.nav { display:flex; flex-wrap:wrap; column-gap:clamp(14px,3vw,36px); background:white; border-bottom:1px solid var(--line); margin-bottom:24px }
+.nav button { background:none; padding:12px 1px; color:var(--muted); border:0; border-radius:0; margin:0; min-height:48px }
+.nav button[data-active=true] { color:var(--green); box-shadow:inset 0 -3px var(--green); font-weight:700 }
+.nav button:hover:not(:disabled) { color:var(--green); background:var(--soft) }
+.ui-grid,.weight-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:9px; overflow:hidden; margin:14px 0 24px }
+.ui-grid button,.weight-summary .card { text-align:left; margin:0; padding:18px; border:none; background:white; border-radius:0; color:var(--ink) }
+.ui-grid small,.ui-grid strong { display:block; overflow-wrap:anywhere }
+.ui-grid small { font-weight:500; font-size:14px }
+.ui-grid strong,.weight-summary .card-value { font-size:clamp(18px,2vw,23px); letter-spacing:-.02em; margin:6px 0 0; font-weight:650 }
+.weight-summary small { display:block; margin-top:6px }
+.ui-grid button:focus-visible { outline-offset:-3px }
+#profileViewMode .card { margin:0; padding:10px 0; border:none; border-radius:0; border-bottom:1px solid var(--line) }
+#profileViewMode strong { color:var(--ink) }
+#weightPage section { overflow-x:auto }
+.calendar-hint { display:none }
+@media screen and (max-width:640px) { .calendar-hint { display:block; color:var(--muted); margin-top:10px } }
+.calendar-scroll { overflow:auto; max-height:70dvh; margin-top:16px; border:1px solid var(--line); border-radius:8px }
+table { width:100%; border-collapse:collapse; margin:14px 0; font-size:15px; line-height:1.4; font-variant-numeric:tabular-nums }
+th,td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--line) }
+th { background:#eaf0ee; font-size:14px; font-weight:650; color:#304841 }
+tbody tr:nth-child(even) { background:#f7f9f8 }
+tbody tr:hover { background:var(--tint) }
+.calendar-scroll table { margin:0; min-width:780px }
+.calendar-scroll th { position:sticky; top:0; z-index:1 }
+.calendar-scroll :is(td,th):is(:nth-child(3),:nth-child(5),:nth-child(6)) { text-align:right }
+.calendar-scroll td:first-child { white-space:nowrap }
+.calendar-scroll td:nth-child(3),.calendar-scroll td:nth-child(4) { font-weight:600 }
+.calendar-scroll .actualWeight { font-weight:650 }
+#groceryChecklistContainer details input[type=number] { max-width:180px }
+.ui-coach-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px }
+.ui-coach-nav button { margin:0 }
+.ui-coach-nav button[aria-pressed=true] { background:var(--green); border-color:var(--green); color:white }
+#mealBubblePanels>div { min-width:0 }
+#mealSaveFixed { position:sticky; bottom:calc(8px + env(safe-area-inset-bottom,0px)); z-index:3; width:100% }
+.cutiq-dropdown{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:white;min-width:0}.cutiq-dropdown>summary,details.card>summary{cursor:pointer;color:var(--green);font-weight:700;padding:10px 4px;overflow-wrap:anywhere}.cutiq-dropdown[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}.cutiq-dropdown>summary:focus-visible{outline:2px solid var(--green)} @media(max-width:600px){.cutiq-dropdown{padding:8px}}
+
+/* Coach center visual refresh */
+#coachPage{max-width:1100px;margin:auto;--coach-accent:var(--green)}
+#coachPage details{border:1px solid var(--line);border-radius:8px;background:white;margin:12px 0;overflow:hidden}
+#coachPage details>summary{list-style:none;cursor:pointer;padding:17px 44px 17px 18px;position:relative;font-weight:750;letter-spacing:.015em;color:var(--ink);background:white}
+#coachPage details>summary::-webkit-details-marker{display:none}
+#coachPage details>summary:after{content:'+';position:absolute;right:18px;color:var(--coach-accent);font-size:22px;line-height:1}
+#coachPage details[open]>summary:after{content:'−'}
+#coachPage details[open]>summary{border-bottom:1px solid var(--line)}
+#coachPage details>label,#coachPage details>p,#coachPage details>textarea,#coachPage details>div:not(.coach-hero){margin:12px 14px}
+#coachPage details>button{margin:6px 6px 8px 14px}
+#coachPage label{display:block;color:var(--muted);font-size:13px;font-weight:650}
+#coachPage input:not([type=checkbox]),#coachPage select,#coachPage textarea{background:white;border:1px solid var(--control);border-radius:9px;color:var(--ink);min-height:42px;padding:10px;width:100%;margin-top:6px}
+#coachPage button{border-radius:9px;min-height:42px;font-weight:700;white-space:normal}
+#coachPage button:focus-visible,#coachPage summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+#coachPage #dualTotal,#coachPage #clockDisplay,#coachPage #statScore{font-variant-numeric:tabular-nums;text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:20px;color:var(--green);font-weight:800;font-size:clamp(22px,5vw,42px)}
+#coachPage #clockDisplay{font-size:clamp(48px,10vw,90px);letter-spacing:-.06em}
+#coachPage #dualRows details,#coachPage #tourRows details{background:var(--soft)}
+#coachPage #dualRows details>summary{font-size:14px}
+#coachPage #aiAnalyze,#coachPage #dualCloudSave,#coachPage #practiceBuild,#coachPage #tourSave,#coachPage #clockStart{background:var(--green);color:white;border:0}
+#coachPage #practicePlan{line-height:1.6;min-height:250px}
+#coachPage .coach-hero{padding:24px;border:1px solid var(--line);border-radius:8px;background:white;margin:0 0 18px}
+#coachPage .coach-hero small{color:var(--green);letter-spacing:.18em;font-weight:800}
+#coachPage .coach-hero h2{font-size:clamp(25px,5vw,38px);margin:8px 0;color:var(--ink);letter-spacing:-.035em}
+#coachPage .coach-hero p{color:var(--muted);margin:0;font-size:14px}
+@media(max-width:600px){#coachPage details>button{max-width:calc(100% - 28px)}#coachPage details>summary{padding-left:14px}#coachPage .coach-hero{padding:18px}}
+
+
+#mealBubbleNav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#mealsPage .meal-bubble{border-radius:7px;padding:11px 17px;background:var(--soft);color:var(--ink);border:1px solid var(--line);margin:0;font-size:14px}
+#mealsPage .meal-bubble[aria-pressed=true],#mealsPage #mealSaveFixed{background:var(--green);color:white;border-color:var(--green)}
+#mealBubblePanels>div{padding:16px;border:1px solid var(--line);border-radius:8px;background:white;margin-bottom:14px}
+#mealDisclaimerDialog{background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;max-width:min(540px,90vw);padding:20px}
+#mealDisclaimerDialog::backdrop{background:#000b}
+#mealSaveStatus{color:var(--green)}
+
+
+#mealBubbleNav,#cwStages{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;align-items:stretch}
+#mealsPage .meal-bubble{min-height:44px;border-radius:7px;white-space:normal;line-height:1.2;text-align:center;font-size:13px;padding:10px 8px}
+#mealBubbleNav .meal-bubble,#cwStages .meal-bubble{width:100%;height:100%;margin:0}
+.weekly-day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekly-day-grid button{min-width:0;padding:10px 2px!important}
+.weekly-macro-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.weekly-macro,.weekly-meal-card{background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:14px;min-width:0}
+.weekly-macro small,.weekly-macro strong{display:block}.weekly-macro strong{color:var(--green);margin-top:5px}
+.weekly-meal-card h3{margin:6px 0}.weekly-meal-card small{color:var(--green)}.weekly-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.weekly-recipe-dialog{background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;max-width:min(540px,90vw);padding:20px}.weekly-recipe-dialog::backdrop{background:#000b}
+@media(max-width:600px){#mealBubbleNav,#cwStages{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-macro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-day-grid button{font-size:11px!important}}
+
+
+#coachPage #aiPerformanceReport{padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);min-width:0}
+#aiPerformanceReport h3{margin:0 0 6px;color:var(--green);font-size:20px}
+#aiPerformanceReport .ai-report-note{font-size:12px;color:var(--muted);margin:0 0 16px}
+#aiPerformanceReport .ai-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+#aiPerformanceReport .ai-metric-grid>div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+#aiPerformanceReport .ai-metric-grid small{display:block;color:var(--muted);font-size:12px}
+#aiPerformanceReport .ai-metric-grid strong{display:block;color:var(--green);font-size:clamp(16px,3vw,24px);margin-top:6px;overflow-wrap:anywhere}
+#coachPage #aiPerformanceReport details{margin:8px 0}
+#coachPage #aiPerformanceReport details p{font-size:14px;line-height:1.5;overflow-wrap:anywhere;border-bottom:1px solid var(--line);padding-bottom:8px}
+#coachPage #aiObservations{line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+#coachPage #statSave{background:var(--green);color:white;font-weight:800}
+@media(max-width:600px){#aiPerformanceReport .ai-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#coachPage #aiPerformanceReport{padding:10px;margin:10px 8px}#coachPage #statSave{width:calc(100% - 28px)}}
+
+
+#coachPage #statScore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;font-size:16px}
+#statScore>div{padding:10px;background:var(--soft);border-radius:8px;min-width:0}
+#statScore small,#statScore strong{display:block}#statScore small{font-size:12px;color:var(--muted)}#statScore strong{font-size:24px}
+#statManual .stat-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#statManual .stat-control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;padding:10px}
+#coachPage #statManual button,#coachPage .stat-action-row button{background:var(--soft);color:var(--green);border:1px solid var(--control);font-size:13px;padding:8px;margin:0}
+#coachPage #statManual button.stat-conceded{color:var(--danger);border-color:#e8bcbc}
+.stat-action-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.stat-action-row span{flex:1 1 220px;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:600px){#coachPage #statScore{grid-template-columns:repeat(2,minmax(0,1fr))}#statManual .stat-fields{grid-template-columns:1fr}}
+
+#coachPage .coach-hero { padding:0; margin:0 0 20px; border:none }
+#coachPage .coach-hero h2 { font-size:clamp(23px,3vw,29px) }
+#coachPage details>summary { font-weight:650; letter-spacing:0 }
+#coachPage details>summary:hover { background:var(--soft) }
+#coachPage details[open]>summary { color:var(--green); background:var(--tint) }
+#coachPage label { font-size:14px; font-weight:550 }
+#coachPage button { font-weight:600; border-radius:7px }
+#coachPage #statManual button.stat-conceded { background:#fff5f4 }
+#coachPage .ui-coach-panel { overflow-x:auto }
+#mealBubbleNav { grid-template-columns:repeat(auto-fit,minmax(120px,1fr)) }
+#mealsPage .meal-bubble { border-radius:7px; font-size:14px }
+#mealsPage .meal-bubble:hover:not([aria-pressed=true]):not(#mealSaveFixed) { background:var(--tint) }
+#mealsPage .weekly-meal-card { background:white }
+@media(max-width:900px) {
+  .nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px 6px }
+  .nav button:only-child { grid-column:1/-1 }
+  .ui-grid,.weight-summary { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:640px) {
+  main { padding:0 14px 36px }
+  .masthead { gap:10px; padding:15px 0 10px }
+  .masthead h1 { font-size:25px }
+  #dashboardName { font-size:13px }
+  #logoutBtn { padding:7px 10px!important; font-size:13px; flex-shrink:0 }
+  .nav { margin:0 0 16px; position:sticky; top:0; z-index:5 }
+  .nav button { padding:6px 1px; font-size:13px; min-height:46px }
+  .nav button[data-active=true] { background:var(--tint) }
+  #authScreen { padding:22px 19px 12px; margin:24px auto }
+  #onboardingModal>div { padding:16px }
+  .ui-grid button,.weight-summary .card { padding:13px 11px }
+  .card { padding:12px }
+  .ui-coach-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #coachPage details>div { min-width:0; max-width:calc(100% - 28px) }
+  #weightPage table { font-size:14px }
+  .calendar-scroll table { min-width:680px }
+  .calendar-scroll th,.calendar-scroll td { padding:10px 8px }
+  .calendar-scroll :is(th,td):first-child { position:sticky; left:0; background:white; box-shadow:1px 0 var(--line) }
+  .calendar-scroll th:first-child { z-index:2; background:#eaf0ee }
+  #groceryPage section>div { min-width:0; grid-template-columns:minmax(0,1fr)!important }
+  .weekly-day-grid button.meal-bubble { font-size:12px!important; padding:7px 1px!important }
+  #mealBubbleNav { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  dialog { width:calc(100% - 24px) }
+}
+@media(max-width:360px) {
+  .weight-summary { grid-template-columns:1fr }
+  .ui-grid strong { font-size:16px }
+}
+@media print {
+  .nav,.masthead button,.ui-coach-nav,#mealSaveFixed { display:none }
+  .calendar-scroll,#weightPage section { max-height:none; overflow:visible }
+  .calendar-scroll table { min-width:0; font-size:10pt }
+  .calendar-scroll th { position:static }
+}
