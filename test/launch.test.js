@@ -42,11 +42,11 @@ test('calendar extends beyond day 85, handles leap day and avoids rounding class
   assert.equal(p.rows[1].id,'2024-02-29');
   assert.equal(p.review,true);
   ctx.userProfile={classSchedule:{division:'Girls',count:12}};
-  assert.equal(ctx.getWeightClass(132),'132 (est.)');
-  assert.equal(ctx.getWeightClass(132.01),'138 (est.)');
-  assert.equal(ctx.getWeightClass(236),'Above highest class');
+  assert.equal(ctx.getWeightClass(132,'2026-12-24'),'132 (est.)');
+  assert.equal(ctx.getWeightClass(132.01,'2026-12-24'),'138 (est.)');
+  assert.equal(ctx.getWeightClass(236,'2026-12-24'),'Above highest class');
   ctx.userProfile.eligibilityRules={association:'Sample',season:'2026',verified:true,weightClasses:['140','134']};
-  assert.equal(ctx.getWeightClass(133),'134 (est.)');
+  assert.equal(ctx.getWeightClass(133,'2026-12-24'),'134 (est.)');
 });
 test('weekly cart sums fractions and pounds from locked meals only',()=>{
   const meal=(rice,beef)=>({locked:true,portions:{rice,beef}});
@@ -126,7 +126,7 @@ test('class estimates follow allowance dates, include the limit without repeated
     [156.5,'2026-12-19','165']
   ])assert.equal(context.getWeightClass(weight,date),label+' (est.)');
   context.renderCalendar(new Map([['2026-12-19',136.8]]));
-  assert.match(nodes.weightTimeline.innerHTML,/132 & 138 \(est\.\)<\/td>/);
+  assert.match(nodes.weightTimeline.innerHTML,/132 & 138 · 134 & 140 lb limits \(est\.\)<\/td>/);
   context.renderCalendar(new Map([['2026-12-19',156.5]]));
   assert.match(nodes.weightTimeline.innerHTML,/165 \(est\.\)<\/td>/);
 });
@@ -162,4 +162,31 @@ test('weekly generation uses the base estimate without a slider and keeps locked
   assert.equal(Object.keys(context.window.currentMealPlan).length,7);
   assert.equal(context.window.currentMealPlan.Monday.breakfast,locked);
   assert.equal(context.window.currentMealDailyTarget,2000);
+});
+
+test('automatic two-pound limits apply to every class across New Year, without compounding',()=>{
+  for(const [division,sets] of Object.entries(ctx.window.cutiqClassSets)){
+    for(const [count,classes] of Object.entries(sets)){
+      ctx.userProfile={classSchedule:{division,count,allowanceStart:'',allowanceEnd:''}};
+      for(const n of classes){
+        const label=n+' (est.)';
+        assert.notEqual(ctx.getWeightClass(n+2,'2026-12-24'),label);
+        for(const date of ['2026-12-25','2026-12-26','2027-01-01','2027-02-28','2027-06-30','2027-12-25']){
+          assert.equal(ctx.getWeightClass(n+2,date),label);
+          assert.notEqual(ctx.getWeightClass(n+2.01,date),label);
+        }
+        assert.notEqual(ctx.getWeightClass(n+2,'2027-07-01'),label);
+      }
+    }
+  }
+});
+test('automatic display keeps base names, respects overrides and preserves projected weights',()=>{
+  ctx.userProfile={...profile,assessmentWeight:135.8};
+  const original=plan(ctx.userProfile).rows;
+  assert.equal(ctx.getWeightClass(134,'2026-12-24',true),'138 (est.)');
+  assert.equal(ctx.getWeightClass(134,'2026-12-25',true),'132 & 138 · 134 & 140 lb limits (est.)');
+  assert.equal(ctx.getWeightClass(134.01,'2027-01-01',true),'138 · 140 lb limit (est.)');
+  ctx.userProfile.classSchedule={allowanceMode:'off'};
+  assert.equal(ctx.getWeightClass(134,'2027-01-01',true),'138 (est.)');
+  assert.deepEqual(plan(ctx.userProfile).rows,original);
 });
