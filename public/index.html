@@ -398,6 +398,9 @@
         <details class="card"><summary>Assessment settings</summary><label>Official assessment date<input id="editAssessmentDate" type="date"></label><button type="button" id="saveAssessmentDate">Save Assessment Date</button><label>Certified minimum (lb, from official record only)<input type="number" min="1" max="500" step="any" id="editMinimum"></label>
 <label>Competition division<select id="classDivision"><option>Girls</option><option>Boys</option></select></label>
 <label>Weight classes for estimates<select id="classSchedule"><option value="">Select schedule</option><option>12</option><option>13</option><option>14</option></select></label>
+<label>+2 lb allowance starts (optional)<input id="allowanceStart" type="date"></label>
+<label>Last day of allowance<input id="allowanceEnd" type="date"></label>
+<p>Enter the dates from your association. With +2 lb, the 132 class includes 134.00 lb. When the estimate drops below the assessment class, the next class is shown too. Clear both dates to disable.</p>
 <button type="button" id="savePlanSettings">Save minimum and classes</button><p>Leave the minimum blank for a body composition estimate. Confirm the class schedule with your association. A verified association schedule takes precedence.</p><p id="assessmentDateStatus" role="status">Use the date on your official assessment record. Changing this date does not change official eligibility.</p></details><div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs
           <button id="editAssessmentBtn" style="padding: 4px 8px; font-size: 11px; margin-left: 8px; cursor: pointer; background: #b7ff25; border: 1px solid #999; border-radius: 4px;">Edit</button>
           <input id="assessmentWeightInput" type="number" min="80" max="285" step="0.1" style="display: none; width: 80px; padding: 4px;">
@@ -1613,13 +1616,21 @@
     if (!w || !['female','male'].includes(gender) || !(fat>0 && fat<100)) return null;
     return Math.min(w,calculateMinimumWrestlingWeight(w,fat,gender));
   }
-  function getWeightClass(weight) {
-    const config=userProfile?.eligibilityRules;
+  function getWeightClass(weight, date=localDay()) {
+    const config=userProfile?.eligibilityRules, schedule=userProfile?.classSchedule;
     const verified=config?.association && config.season && config.verified===true;
-    const classes=verified ? config.weightClasses : window.cutiqClassSets?.[userProfile.classSchedule?.division]?.[userProfile.classSchedule?.count];
+    const classes=verified ? config.weightClasses : window.cutiqClassSets?.[schedule?.division]?.[schedule?.count];
     if (!Array.isArray(classes) || !classes.length || !classes.every(n=>pounds(n)) || !pounds(weight)) return 'Check class schedule';
-    const match=classes.map(pounds).sort((a,b)=>a-b).find(n=>n>=weight);
-    return match ? match+' (est.)' : 'Official review';
+    const limits=[...new Set(classes.map(pounds))].sort((a,b)=>a-b);
+    const start=assessmentDay(schedule?.allowanceStart), end=assessmentDay(schedule?.allowanceEnd);
+    const extra=start && end && start<=date && date<=end ? 2 : 0;
+    const index=limits.findIndex(limit=>Number(weight)<=limit+extra+1e-9);
+    if(index<0)return 'Official review';
+    // Keep the next class visible when the estimate moves below the assessment class.
+    const assessment=pounds(userProfile.assessmentWeight);
+    const original=assessment?limits.findIndex(limit=>assessment<=limit):-1;
+    const labels=limits.slice(index,index+(index<original?2:1));
+    return labels.join(' & ')+' (est.)';
   }
   const weeklyPercent=1.5;
   const weeklyAmount=weight=>weight*weeklyPercent/100;
@@ -1680,7 +1691,7 @@
       const hold=review||failed;
       return `<tr><td>${format(id)}</td><td>${i?'Day '+i:'Initial assessment'}${plan.higher.has(id)?' · Competition reset':''}</td>
         <td>${estimate.toFixed(2)}${hold?' (review)':''}</td>
-        <td>${hold?'Review required':getWeightClass(estimate)}</td>
+        <td>${failed?'Check records':getWeightClass(estimate,id)}${review&&!failed?'<br><small>Review required</small>':''}</td>
         <td>${official?official.toFixed(2):"—"}</td>
         <td class="actualWeight" data-date="${id}" style="color:#999">-</td></tr>`;
     }).join('');
@@ -1693,6 +1704,8 @@
     const certified=pounds('certifiedMinimumWeight' in userProfile?userProfile.certifiedMinimumWeight:userProfile.certifiedMinimum);
     e('editAssessmentDate').value=assessmentDay(userProfile.assessmentDate);
     e('editMinimum').value=certified??'';
+    e('allowanceStart').value=assessmentDay(userProfile.classSchedule?.allowanceStart);
+    e('allowanceEnd').value=assessmentDay(userProfile.classSchedule?.allowanceEnd);
     e('classSchedule').value=userProfile.classSchedule?.count||'';
     e('classDivision').value=userProfile.classSchedule?.division||(String(userProfile.gender).toLowerCase()==='female'?'Girls':'Boys');
     e('assessmentWeightDisplay').textContent=weight?.toFixed(1)||'—';
@@ -1714,7 +1727,16 @@
       const weights=new Map(snap.docs.map(d=>[d.id,pounds(d.data().weight)]));
       for(const cell of e('weightTimeline').querySelectorAll('.actualWeight')){
         const weight=weights.get(cell.dataset.date);
-        if(weight){cell.textContent=weight.toFixed(2);cell.style.color='#b7ff25';}
+        if(weight){
+          cell.textContent=weight.toFixed(2);
+          const label=getWeightClass(weight,cell.dataset.date);
+          if(label.endsWith('(est.)')){
+            const note=document.createElement('small');
+            note.textContent=label;
+            cell.append(document.createElement('br'),note);
+          }
+          cell.style.color='#b7ff25';
+        }
       }
     }catch(err){console.warn('Daily weights unavailable',err);}
   }
@@ -1986,7 +2008,11 @@
     if(!uid||coachMode||!userProfile)return;
     const minimum=pounds(field.value);
     if(!field.validity.valid || (field.value&&!minimum)){status.textContent='Check the minimum on your official record.';return;}
-    const changes={certifiedMinimumWeight:minimum,classSchedule:{division:e('classDivision').value,count:e('classSchedule').value}};
+    const allowanceStart=e('allowanceStart').value,allowanceEnd=e('allowanceEnd').value;
+    if((allowanceStart||allowanceEnd)&&(!allowanceStart||!allowanceEnd||allowanceStart>allowanceEnd)){
+      status.textContent='Enter both allowance dates in order, or clear both.';return;
+    }
+    const changes={certifiedMinimumWeight:minimum,classSchedule:{...userProfile.classSchedule,division:e('classDivision').value,count:e('classSchedule').value,allowanceStart,allowanceEnd}};
     try{
       await updateDoc(doc(db,'athletes',uid),changes);
       if(auth.currentUser?.uid!==uid)return;

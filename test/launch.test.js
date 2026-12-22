@@ -111,3 +111,22 @@ test('both daily save buttons refresh the displayed weight after the transaction
     assert.equal(saved.at(-1),value);
   }
 });
+
+test('class estimates follow allowance dates, include the limit and retain review flags',()=>{
+  const nodes={};
+  const context={window:ctx.window,e:id=>nodes[id]??={},userProfile:{
+    assessmentDate:'2026-12-19',assessmentWeight:135.8,certifiedMinimumWeight:120,
+    classSchedule:{division:'Girls',count:12,allowanceStart:'2026-12-25',allowanceEnd:'2027-02-28'}
+  }};
+  vm.runInNewContext(between('function pounds(','function generateTimeline(')+'\nlocalDay=()=>"2026-12-26";',context);
+  for(const [weight,date,label] of [
+    [136.8,'2026-12-19','138'],[134,'2026-12-24','138'],
+    [134.01,'2026-12-25','138'],[134,'2026-12-25','132 & 138'],
+    [133.99,'2027-02-28','132 & 138'],[134,'2027-03-01','138'],
+    [156.5,'2026-12-19','165']
+  ])assert.equal(context.getWeightClass(weight,date),label+' (est.)');
+  context.renderCalendar(new Map([['2026-12-19',136.8]]));
+  assert.match(nodes.weightTimeline.innerHTML,/132 & 138 \(est\.\)<br><small>Review required/);
+  context.renderCalendar(new Map([['2026-12-19',156.5]]));
+  assert.match(nodes.weightTimeline.innerHTML,/165 \(est\.\)<br><small>Review required/);
+});
