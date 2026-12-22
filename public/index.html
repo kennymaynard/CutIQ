@@ -332,8 +332,8 @@
       <h2>Weight Descent Plan</h2>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Current Weight</p>
-          <p id="currentWeightDisplay" class="card-value">-</p>
+          <p style="margin: 0; font-size: 12px;">Current weight · daily log</p>
+          <p id="currentWeightDisplay" class="card-value">-</p><small id="dailyComparison"></small>
         </div>
         <div class="card">
           <p style="margin: 0; font-size: 12px;">Current BFP</p>
@@ -344,8 +344,8 @@
           <p id="goalWeightDisplay" class="card-value">-</p>
         </div>
         <div class="card">
-          <p style="margin: 0; font-size: 12px;">Weight Loss Rate</p>
-          <p id="lossRateDisplay" class="card-value">-</p>
+          <p style="margin: 0; font-size: 12px;">Weekly calendar estimate</p>
+          <p id="lossRateDisplay" class="card-value">-</p><small id="planBasis"></small>
         </div>
         <div class="card">
           <p style="margin: 0; font-size: 12px;">Current class estimate</p>
@@ -402,7 +402,7 @@
           <button id="editAssessmentBtn" style="padding: 4px 8px; font-size: 11px; margin-left: 8px; cursor: pointer; background: #b7ff25; border: 1px solid #999; border-radius: 4px;">Edit</button>
           <input id="assessmentWeightInput" type="number" min="80" max="285" step="0.1" style="display: none; width: 80px; padding: 4px;">
         </div>
-        <div>Weight Loss per Week: <span id="lossPercentDisplay">1.5</span>% (<span id="lossPerWeekDisplay">0</span> lbs)</div>
+        <div>Calendar rate · <span id="lossPerWeekDisplay">—</span></div>
         <div>Estimated minimum date: <span id="targetWeightDateDisplay">-</span></div>
       </div>
       <div style="overflow-x: auto;">
@@ -413,7 +413,7 @@
               <th>Day</th>
               <th>Estimated weight</th>
               <th>Estimated class (not certification)</th>
-              <th>Daily log</th>
+              <th>Competition (lb)</th><th>Daily log (lb)</th>
             </tr>
           </thead>
           <tbody id="weightTimeline">
@@ -1384,8 +1384,7 @@
     e('profileDislikes').textContent = (Array.isArray(userProfile.dislikes)?userProfile.dislikes:[]).join(', ') || 'None';
 
     // Weight page
-    const current=pounds(userProfile.todayWeight);
-    e('currentWeightDisplay').textContent=current?current.toFixed(1)+' lbs':'—';
+
     e('currentBFPDisplay').textContent=Number(userProfile.bodyFatPercent)>0?Number(userProfile.bodyFatPercent).toFixed(1)+'%':'—';
     generateTimeline();
 
@@ -1622,6 +1621,16 @@
     const match=classes.map(pounds).sort((a,b)=>a-b).find(n=>n>=weight);
     return match ? match+' (est.)' : 'Official review';
   }
+  const weeklyPercent=1.5;
+  const weeklyAmount=weight=>weight*weeklyPercent/100;
+  function showDailyWeight(value){
+    const weight=pounds(value);
+    const label=weight?weight.toFixed(1)+' lbs':'—';
+    e('currentWeightDisplay').textContent=label;
+    e('homeWeight').textContent=label;
+    e('currentClassDisplay').textContent=getWeightClass(weight);
+    e('dailyComparison').textContent=weight?weeklyPercent+'% of this reading = '+weeklyAmount(weight).toFixed(2)+' lb. Daily logs do not reset the competition calendar.':'';
+  }
   function buildCalendar(profile, records, today) {
     const date=assessmentDay(profile.assessmentDate), weight=pounds(profile.assessmentWeight), floor=planMinimum(profile);
     if (!date || date>today || !weight || !floor) return null;
@@ -1630,12 +1639,12 @@
     const key=i=>new Date(start+i*86400000).toISOString().slice(0,10);
     const rows=[], higher=new Set();
     let anchor=weight, day=0, target=0, review=false;
-    const schedule=()=>day+Math.max(0,Math.ceil((anchor-floor)/(anchor*0.015/7)-1e-9));
+    const schedule=()=>day+Math.max(0,Math.ceil((anchor-floor)/(weeklyAmount(anchor)/7)-1e-9));
     target=schedule();
     for(let i=0;i<=Math.max(85,elapsed+60,target);i++){
-      const id=key(i), official=records.get(id);
-      let estimate=Math.max(floor,anchor-(i-day)*anchor*0.015/7);
-      if(records.has(id) && !official) review=true;
+      const id=key(i), official=id<=today?pounds(records.get(id)):null;
+      let estimate=Math.max(floor,anchor-(i-day)*weeklyAmount(anchor)/7);
+      if(id<=today && records.has(id) && !official) review=true;
       if(official && official>estimate+1e-9){
         higher.add(id);
         review=true;
@@ -1644,29 +1653,35 @@
         estimate=official;
         target=schedule();
       }
-      rows.push({id,estimate,review});
+      rows.push({id,estimate,review,official});
     }
-    return {rows,higher,target:key(target),review};
+    return {rows,higher,target:key(target),review,anchor,basisDate:key(day),weekly:weeklyAmount(anchor)};
   }
 
   let calendarVersion=0;
   function renderCalendar(records, failed=false) {
     const tbody=e('weightTimeline'), plan=buildCalendar(userProfile,records,localDay());
     const format=id=>new Date(id+'T12:00:00').toLocaleDateString('en-US');
+    const basis=plan&&!failed ? (plan.higher.has(plan.basisDate)?'Competition':'Assessment')+' · '+format(plan.basisDate)+' · '+plan.anchor.toFixed(2)+' lb' : '';
+    const rate=basis?plan.weekly.toFixed(2)+' lb/week ('+weeklyPercent+'%)':'—';
+    e('lossRateDisplay').textContent=rate;
+    e('planBasis').textContent=basis;
+    e('lossPerWeekDisplay').textContent=basis?rate+' · '+basis:'—';
     const target=failed?'Check competition records':!plan?'Check assessment':plan.review?'Pending certified review':format(plan.target);
     for(const id of ['targetDateDisplay','targetWeightDateDisplay']) e(id).textContent=target;
     if(!plan){
       tbody.replaceChildren();
       const cell=tbody.insertRow().insertCell();
-      cell.colSpan=5;
+      cell.colSpan=6;
       cell.textContent='Check assessment date, weight and body fat or enter your certified minimum in Assessment settings.';
       return null;
     }
-    tbody.innerHTML=plan.rows.map(({id,estimate,review},i)=>{
+    tbody.innerHTML=plan.rows.map(({id,estimate,review,official},i)=>{
       const hold=review||failed;
-      return `<tr><td>${format(id)}</td><td>${i?'Day '+i:'Initial Assessment'}</td>
+      return `<tr><td>${format(id)}</td><td>${i?'Day '+i:'Initial assessment'}${plan.higher.has(id)?' · Competition reset':''}</td>
         <td>${estimate.toFixed(2)}${hold?' (review)':''}</td>
         <td>${hold?'Review required':getWeightClass(estimate)}</td>
+        <td>${official?official.toFixed(2):"—"}</td>
         <td class="actualWeight" data-date="${id}" style="color:#999">-</td></tr>`;
     }).join('');
     return plan;
@@ -1681,11 +1696,10 @@
     e('classSchedule').value=userProfile.classSchedule?.count||'';
     e('classDivision').value=userProfile.classSchedule?.division||(String(userProfile.gender).toLowerCase()==='female'?'Girls':'Boys');
     e('assessmentWeightDisplay').textContent=weight?.toFixed(1)||'—';
-    e('lossPerWeekDisplay').textContent=weight?(weight*.015).toFixed(2):'—';
-    e('lossRateDisplay').textContent='1.5% / week (est.)';
+    showDailyWeight(userProfile.todayWeight);
     e('minimumLabel').textContent=certified?'Certified minimum (entered)':'Minimum estimate';
     e('goalWeightDisplay').textContent=floor?floor.toFixed(2)+' lb':'—';
-    e('currentClassDisplay').textContent=getWeightClass(pounds(userProfile.todayWeight));
+
     e('competitionReviewStatus').textContent='Loading competition records…';
     renderCalendar(new Map(),true);
     renderCompetitionWeighIns(auth.currentUser.uid,e('competitionWeighIns'),true,version)
@@ -1873,7 +1887,7 @@
 
       if(page==='weight' && userProfile && !coachMode){
         try { generateTimeline(); displayWeightChart(); }
-        catch(err){console.error('Descent plan:',err);e('weightTimeline').replaceChildren();const row=e('weightTimeline').insertRow();const cell=row.insertCell();cell.colSpan=5;cell.textContent='Unable to display assessment. Check your saved assessment information.';}
+        catch(err){console.error('Descent plan:',err);e('weightTimeline').replaceChildren();const row=e('weightTimeline').insertRow();const cell=row.insertCell();cell.colSpan=6;cell.textContent='Unable to display assessment. Check your saved assessment information.';}
       }
       // Load coach athletes when coach page is shown
       if (page === 'coach') {
@@ -1946,7 +1960,7 @@
     });
     if(auth.currentUser?.uid!==user.uid)throw Error('Account changed.');
     userProfile.todayWeight=data.weight;
-    e('currentClassDisplay').textContent=getWeightClass(data.weight);
+    showDailyWeight(data.weight);
     displayWeightChart();
     loadActualWeights();
   }
@@ -1960,7 +1974,7 @@
     const dateStr = localDay();
     try{await saveDailyWeight(user,dateStr,{weight,timestamp:new Date()});}catch(err){alert(err.message);return;}
     e('logWeightInput').value = '';
-    e('currentWeightDisplay').textContent = weight.toFixed(1) + ' lbs';
+
 
 
 
@@ -2074,7 +2088,7 @@
       e('quickLogWeightInput').value = '';
       e('quickLogWaterInput').value = '';
       e('quickLogTimeInput').value = '';
-      e('currentWeightDisplay').textContent = weight.toFixed(1) + ' lbs';
+
 
       alert('Daily log saved!');
     } catch (err) {
@@ -2606,10 +2620,13 @@
   e('refreshTeamsBtn').onclick=loadMyTeams;
   e('refreshCoachTeamsBtn').onclick=loadCoachAthletes;
 
-  async function renderCompetitionWeighIns(athlete,root,ownView,version=calendarVersion){const uid=auth.currentUser?.uid;if(!uid)return;root.replaceChildren();const add=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;root.append(n);return n;};const field=(label,type)=>{const l=add('label',label),i=document.createElement('input');i.type=type;l.append(i);return i;};const date=field('Competition date','date'),event=field('Event name','text'),weight=field('Official weigh-in (lb)','number'),official=field('Revised official eligibility date (if issued)','date');weight.step='0.1';weight.min='1';weight.max='500';event.maxLength=100;const now=new Date();date.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');const status=add('p','');const save=add('button','Save competition weigh-in');save.type='button';save.onclick=async()=>{save.disabled=true;try{if(!date.value||date.value>date.max||!event.value.trim()||!(Number(weight.value)>0&&Number(weight.value)<=500))throw Error('Enter valid competition details.');if(official.value&&official.value<date.value)throw Error('Revised eligibility cannot precede the competition.');if(!confirm('Save this official competition record?'))return;await setDoc(doc(db,'competitionWeighIns',athlete,'records',date.value),{event:event.value.trim(),weight:Number(weight.value),officialDate:official.value,recordedBy:uid,updatedAt:serverTimestamp()});if(ownView){if(version===calendarVersion)generateTimeline();}else await renderCompetitionWeighIns(athlete,root,false);}catch(err){status.textContent=err.message;}finally{save.disabled=false;}};const snap=await getDocs(collection(db,'competitionWeighIns',athlete,'records'));if(auth.currentUser?.uid!==uid||!root.isConnected)return;
+  async function renderCompetitionWeighIns(athlete,root,ownView,version=calendarVersion){const uid=auth.currentUser?.uid;if(!uid)return;root.replaceChildren();const add=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;root.append(n);return n;};const field=(label,type)=>{const l=add('label',label),i=document.createElement('input');i.type=type;l.append(i);return i;};const date=field('Competition date','date'),event=field('Event name','text'),weight=field('Official weigh-in (lb)','number'),official=field('Revised official eligibility date (if issued)','date');weight.step='0.1';weight.min='1';weight.max='500';event.maxLength=100;const now=new Date();date.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');const status=add('p','');const save=add('button','Save competition weigh-in');save.type='button';save.disabled=true;save.onclick=async()=>{save.disabled=true;try{if(!date.value||date.value>date.max||!event.value.trim()||!(Number(weight.value)>0&&Number(weight.value)<=500))throw Error('Enter valid competition details.');if(official.value&&official.value<date.value)throw Error('Revised eligibility cannot precede the competition.');const prior=records.get(date.value);
+    const message=(prior?'Replace '+prior.toFixed(2)+' lb with ':'Save ')+Number(weight.value).toFixed(2)+' lb for '+event.value.trim()+' on '+date.value+'?';
+    if(!confirm(message))return;await setDoc(doc(db,'competitionWeighIns',athlete,'records',date.value),{event:event.value.trim(),weight:Number(weight.value),officialDate:official.value,recordedBy:uid,updatedAt:serverTimestamp()});if(ownView){if(auth.currentUser?.uid===uid&&athlete===uid)generateTimeline();}else await renderCompetitionWeighIns(athlete,root,false);}catch(err){status.textContent=err.message;}finally{save.disabled=false;}};const snap=await getDocs(collection(db,'competitionWeighIns',athlete,'records'));if(auth.currentUser?.uid!==uid||!root.isConnected)return;
     if(ownView && version!==calendarVersion)return;
     const docs=[...snap.docs].sort((a,b)=>a.id.localeCompare(b.id));
     const records=new Map(docs.map(item=>[item.id,pounds(item.data().weight)]));
+    save.disabled=false;
     const plan=ownView?renderCalendar(records):null;
     let latest='';
     for(const item of docs){
@@ -2620,7 +2637,7 @@
         (v.officialDate?' | Reported official date: '+v.officialDate:''));
       const edit=add('button','Correct '+item.id);
       edit.type='button';
-      edit.onclick=()=>{date.value=item.id;event.value=v.event;weight.value=value??'';official.value=v.officialDate||'';};
+      edit.onclick=()=>{date.value=item.id;date.focus();event.value=v.event;weight.value=value??'';official.value=v.officialDate||'';};
     }
     if(ownView){
       e('competitionReviewStatus').textContent=(plan?.review?'Recalculated estimates require certified review. ':'')+

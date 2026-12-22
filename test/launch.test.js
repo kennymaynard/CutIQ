@@ -72,3 +72,42 @@ test('500 MB client path uses 8 MiB chunks, checks offsets, rejects oversize and
   assert.equal(modes.at(-1),undefined);
   assert.match(fs.readFileSync('storage.rules','utf8'),/request.resource.size <= 500000000/);
 });
+
+test('calendar summary follows competition resets and corrections while daily readings stay separate',()=>{
+  const nodes={};
+  const context={window:{},e:id=>nodes[id]??={},userProfile:{assessmentDate:'2026-12-19',assessmentWeight:135.8,certifiedMinimumWeight:120}};
+  vm.runInNewContext(between('function pounds(','function generateTimeline(')+'\nlocalDay=()=>"2026-12-22";',context);
+  context.renderCalendar(new Map());
+  assert.equal(nodes.lossRateDisplay.textContent,'2.04 lb/week (1.5%)');
+  context.renderCalendar(new Map([['2026-12-19',156.5]]));
+  assert.equal(nodes.lossRateDisplay.textContent,'2.35 lb/week (1.5%)');
+  assert.match(nodes.lossPerWeekDisplay.textContent,/Competition .*156.50 lb/);
+  assert.match(nodes.weightTimeline.innerHTML,/154.15 \(review\)/);
+  context.showDailyWeight(135.6);
+  assert.match(nodes.dailyComparison.textContent,/2.03 lb/);
+  context.showDailyWeight(136.8);
+  assert.match(nodes.dailyComparison.textContent,/2.05 lb/);
+  assert.equal(nodes.homeWeight.textContent,'136.8 lbs');
+  assert.equal(nodes.lossRateDisplay.textContent,'2.35 lb/week (1.5%)');
+  context.renderCalendar(new Map([['2026-12-19',136.5]]));
+  assert.equal(nodes.lossRateDisplay.textContent,'2.05 lb/week (1.5%)');
+  assert.doesNotMatch(nodes.weightTimeline.innerHTML,/156.50/);
+  context.renderCalendar(new Map([['2026-12-19',135.6]]));
+  assert.match(nodes.planBasis.textContent,/Assessment .*135.80 lb/);
+  assert.match(nodes.weightTimeline.innerHTML,/<td>135.60<\/td>/);
+});
+
+test('both daily save buttons refresh the displayed weight after the transaction',async()=>{
+  const nodes={}, saved=[];
+  const context={e:id=>nodes[id]??={},userProfile:{},window:{},db:{},auth:{currentUser:{uid:'sample'}},
+    doc:()=>({}),alert:()=>{},displayWeightChart:()=>{},loadActualWeights:()=>{},
+    runTransaction:async(db,fn)=>fn({set:()=>{},update:(ref,data)=>saved.push(data.todayWeight)})};
+  vm.runInNewContext([between('function pounds(','let calendarVersion'),between('async function saveDailyWeight(', "e('savePlanSettings').onclick"),between("e('quickLogBtn').onclick = async", '// DEFICIT SLIDER')].join('\n'),context);
+  for(const [input,button,value] of [['logWeightInput','logWeightBtn',135.6],['quickLogWeightInput','quickLogBtn',138.2]]){
+    context.e(input).value=String(value);
+    await nodes[button].onclick();
+    assert.equal(nodes.currentWeightDisplay.textContent,value+' lbs');
+    assert.equal(nodes.homeWeight.textContent,value+' lbs');
+    assert.equal(saved.at(-1),value);
+  }
+});
