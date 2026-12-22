@@ -332,6 +332,7 @@
           <button type="button" id="stopBarcodeCamera" hidden>Stop camera</button>
           <video id="barcodeCamera" playsinline muted hidden style="width:100%;max-width:480px;border-radius:12px"></video>
           <p id="barcodeCameraStatus" role="status" aria-live="polite"></p>
+          <label>Scan a barcode photo<input id="barcodePhoto" type="file" accept="image/*"></label>
           <label>Enter barcode manually<input id="barcodeInput" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="UPC or EAN barcode"></label>
           <button type="button" id="lookupBarcode">Look up barcode</button>
         </div>
@@ -2717,28 +2718,137 @@
   };
 
   const scannerApi='https://cutiq-food-api.kennymaynard-07.workers.dev';
-  let cameraSession=0,scannerStream=null,scannerRunning=false,scannerFavorites=new Set();
+  let cameraSession=0,scannerStream=null,scannerFavorites=new Set();
   function scannerUser(){if(!auth.currentUser||coachMode)throw Error('Sign in as an athlete to use the food log.');return auth.currentUser.uid;}
   function scannerId(food){return String(food.id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,100);}
   function scannerQuantity(input){const grams=Number(input.value);if(!Number.isFinite(grams)||grams<=0||grams>10000)throw Error('Enter a serving quantity between 0 and 10,000 g.');return grams;}
   function scannerNutrients(food,grams){return Object.fromEntries(['energyKcal','protein','carbs','fat'].map(k=>{const value=food.nutrients?.[k];return [k,typeof value==='number'&&Number.isFinite(value)&&value>=0?Math.round(value*grams/100*10)/10:null];}));}
   async function scannerFetch(path){const response=await fetch(scannerApi+path,{signal:AbortSignal.timeout(15000)});const data=await response.json();if(!response.ok)throw Error(data.error||'Food lookup unavailable.');return data;}
-  function stopBarcodeCamera(){++cameraSession;scannerRunning=false;scannerStream?.getTracks().forEach(track=>track.stop());scannerStream=null;const video=e('barcodeCamera');if(video){video.srcObject=null;video.hidden=true;e('stopBarcodeCamera').hidden=true;e('startBarcodeCamera').hidden=false;}}
-  async function lookupScannerBarcode(code){
-    code=String(code||'').trim();if(!/^\d{8,14}$/.test(code))throw Error('Enter an 8–14 digit UPC/EAN barcode.');
-    e('scannerStatus').textContent='Looking up barcode…';const data=await scannerFetch('/barcode?code='+encodeURIComponent(code));await showScannerFoods([data.food]);e('scannerStatus').textContent='Product from Open Food Facts. Check the package label for accuracy.';
+  let scanTimer;
+  function stopBarcodeCamera(){
+    ++cameraSession;
+    clearTimeout(scanTimer);
+    scannerStream?.getTracks().forEach(track=>track.stop());
+    scannerStream=null;
+    const video=e('barcodeCamera');
+    video.srcObject=null;video.hidden=true;
+    e('stopBarcodeCamera').hidden=true;e('startBarcodeCamera').hidden=false;
+    e('barcodeCameraStatus').textContent='';
   }
-  e('lookupBarcode').onclick=()=>lookupScannerBarcode(e('barcodeInput').value).catch(err=>e('scannerStatus').textContent=err.message);
-  e('startBarcodeCamera').onclick=async()=>{
-    stopBarcodeCamera();const session=cameraSession,status=e('barcodeCameraStatus');
+  async function lookupScannerBarcode(code){
+    code=String(code||'').trim();
+    if(!/^\d{8,14}$/.test(code))throw Error('Enter an 8–14 digit UPC/EAN barcode.');
+    const session=cameraSession,uid=scannerUser();
+    e('scannerStatus').textContent='Looking up barcode…';
+    const data=await scannerFetch('/barcode?code='+encodeURIComponent(code));
+    if(session!==cameraSession||auth.currentUser?.uid!==uid)return;
+    await showScannerFoods([data.food]);
+    e('scannerStatus').textContent='Product from Open Food Facts. Check the package label for accuracy.';
+  }
+  function submitBarcode(code,detected){
+    stopBarcodeCamera();
+    const session=cameraSession;
+    e('barcodeInput').value=code;
+    if(detected)e('barcodeCameraStatus').textContent='Barcode detected · '+code;
+    lookupScannerBarcode(code).catch(err=>{
+      if(session===cameraSession)e('scannerStatus').textContent=err.message;
+    });
+  }
+  e('lookupBarcode').onclick=()=>submitBarcode(e('barcodeInput').value,false);
+
+  // Load the bundled UPC/EAN reader only when needed. Frames never leave the device.
+  async function localReader(){
+    const {decode}=await import('/vendor/upc.js?v=1');
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    return (frame,rotate=false)=>{
+      const w=frame.videoWidth||frame.naturalWidth,h=frame.videoHeight||frame.naturalHeight;
+      if(!w||!h)return null;
+      const scale=Math.min(1,1440/Math.max(w,h));
+      const width=Math.round((rotate?h:w)*scale),height=Math.round((rotate?w:h)*scale);
+      if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+      ctx.setTransform(1,0,0,1,0,0);
+      if(rotate){ctx.translate(width,0);ctx.rotate(Math.PI/2);}
+      ctx.drawImage(frame,0,0,rotate?height:width,rotate?width:height);
+      return decode(ctx.getImageData(0,0,width,height));
+    };
+  }
+  async function cameraReader(){
+    let detector;
     try{
-      scannerUser();if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera access is not available in this browser. Use manual barcode entry.');
-      if(!('BarcodeDetector' in window))throw Error('This browser does not support camera barcode detection. Use manual barcode entry.');
-      const formats=await BarcodeDetector.getSupportedFormats(),supported=['ean_13','ean_8','upc_a','upc_e','itf'].filter(x=>formats.includes(x));if(!supported.length)throw Error('No supported barcode formats are available. Use manual entry.');
-      const detector=new BarcodeDetector({formats:supported});const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(session!==cameraSession){stream.getTracks().forEach(t=>t.stop());return;}scannerStream=stream;const video=e('barcodeCamera');video.srcObject=scannerStream;video.hidden=false;await video.play();if(session!==cameraSession)return;scannerRunning=true;e('startBarcodeCamera').hidden=true;e('stopBarcodeCamera').hidden=false;status.textContent='Point the camera at a product barcode.';
-      const scan=async()=>{if(!scannerRunning)return;try{const results=await detector.detect(video);const raw=results.find(x=>/^\d{8,14}$/.test(x.rawValue))?.rawValue;if(raw){e('barcodeInput').value=raw;stopBarcodeCamera();status.textContent='Barcode detected.';await lookupScannerBarcode(raw);return;}}catch(err){stopBarcodeCamera();status.textContent='Camera scan failed. Use manual barcode entry.';return;}if(scannerRunning)requestAnimationFrame(scan);};requestAnimationFrame(scan);
-    }catch(err){stopBarcodeCamera();status.textContent=err.message;}
+      const formats=await window.BarcodeDetector?.getSupportedFormats();
+      const supported=['ean_13','ean_8','upc_a','upc_e','itf'].filter(x=>formats?.includes(x));
+      if(supported.includes('ean_13')&&supported.includes('upc_a'))detector=new BarcodeDetector({formats:supported});
+    }catch{/* Native reader missing or unavailable. */}
+    let fallback,frames=0;
+    return async frame=>{
+      if(detector){
+        try{
+          const results=await detector.detect(frame);
+          return results.find(x=>/^\d{8,14}$/.test(x.rawValue))?.rawValue;
+        }catch{detector=null;}
+      }
+      fallback??=await localReader();
+      return fallback(frame,++frames%4===0);
+    };
+  }
+  e('startBarcodeCamera').onclick=async()=>{
+    stopBarcodeCamera();
+    const session=cameraSession,status=e('barcodeCameraStatus'),video=e('barcodeCamera');
+    e('scannerStatus').textContent='';
+    const fail=err=>{
+      if(session!==cameraSession)return;
+      stopBarcodeCamera();
+      status.textContent=err.name==='NotAllowedError'
+        ?'Camera permission was denied. Allow camera access in your browser settings, choose a barcode photo or type the number.'
+        :'Could not start the scanner. Try a barcode photo or enter the number below.';
+    };
+    try{
+      scannerUser();
+      if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera unavailable');
+      e('startBarcodeCamera').hidden=true;e('stopBarcodeCamera').hidden=false;
+      status.textContent='Opening camera…';
+      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+      if(session!==cameraSession){stream.getTracks().forEach(t=>t.stop());return;}
+      scannerStream=stream;
+      stream.getVideoTracks()[0]?.addEventListener('ended',()=>fail(Error('Camera stopped')),{once:true});
+      video.muted=true;video.playsInline=true;video.srcObject=stream;video.hidden=false;
+      await video.play();
+      const read=await cameraReader();
+      if(session!==cameraSession)return;
+      status.textContent='Center the entire barcode. Keep the bars upright and hold steady.';
+      const scan=async()=>{
+        if(session!==cameraSession)return;
+        try{
+          const code=video.readyState>=2?await read(video):null;
+          if(session!==cameraSession)return;
+          if(code){submitBarcode(code,true);return;}
+          scanTimer=setTimeout(scan,160);
+        }catch(err){fail(err);}
+      };
+      scan();
+    }catch(err){fail(err);}
   };
+  e('barcodePhoto').onclick=()=>stopBarcodeCamera();
+  e('barcodePhoto').onchange=async event=>{
+    const file=event.target.files?.[0];event.target.value='';
+    if(!file)return;
+    stopBarcodeCamera();
+    const session=cameraSession,status=e('barcodeCameraStatus'),url=URL.createObjectURL(file);
+    status.textContent='Reading barcode photo…';
+    try{
+      scannerUser();
+      const img=new Image();img.src=url;await img.decode();
+      const read=await localReader();
+      if(session!==cameraSession)return;
+      const code=read(img)||read(img,true);
+      if(code)submitBarcode(code,true);
+      else status.textContent='No barcode found. Try a closer, well-lit photo with the entire barcode centered.';
+    }catch{if(session===cameraSession)status.textContent='Could not read this photo. Try a different image or type the number.';}
+    finally{URL.revokeObjectURL(url);}
+  };
+  e('nutritionScanner').addEventListener('toggle',()=>{if(!e('nutritionScanner').open)stopBarcodeCamera();});
+  window.addEventListener('pagehide',stopBarcodeCamera);
   e('stopBarcodeCamera').onclick=()=>{stopBarcodeCamera();e('barcodeCameraStatus').textContent='Camera stopped.';};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBarcodeCamera();});
   e('foodNameSearchForm').onsubmit=async event=>{event.preventDefault();const button=event.currentTarget.querySelector('button');try{scannerUser();const q=e('foodNameQuery').value.trim();if(q.length<2||q.length>100)throw Error('Enter 2–100 characters.');button.disabled=true;e('scannerStatus').textContent='Searching food databases…';const data=await scannerFetch('/foods?q='+encodeURIComponent(q));await showScannerFoods(data.foods||[]);e('scannerStatus').textContent=(data.foods||[]).length+' foods found. '+(data.warnings||[]).join(' ');}catch(err){e('scannerStatus').textContent=err.message;}finally{button.disabled=false;}};

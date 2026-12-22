@@ -229,3 +229,22 @@ test('every meal slot supports a no-cook option with ingredients and estimates',
     for(const m of group)assert.ok(m.instructions&&Object.keys(m.portions).length&&m.cals>0);
   }
 });
+
+test('bundled iPhone fallback reads a UPC-A image, preserving leading zeros',async()=>{
+  const source=fs.readFileSync('public/vendor/upc.js','utf8');
+  const {decode}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+  const left=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+  const symbol=digits=>'0'.repeat(12)+'101'+Array.from(digits.slice(0,6),n=>left[n]).join('')+
+    '01010'+Array.from(digits.slice(6),n=>left[n]).join('').replace(/[01]/g,x=>x==='0'?'1':'0')+'101'+'0'.repeat(12);
+  function frame(bits){
+    const width=bits.length*3,height=60,data=new Uint8ClampedArray(width*height*4).fill(255);
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const offset=4*(y*width+x);
+      if(bits[Math.floor(x/3)]==='1')data.fill(0,offset,offset+3);
+    }
+    return {width,height,data};
+  }
+  assert.equal(decode(frame(symbol('049000028911'))),'049000028911');
+  assert.equal(decode(frame(symbol('049000028912'))),null);
+  assert.equal(decode(frame('0'.repeat(100))),null);
+});
