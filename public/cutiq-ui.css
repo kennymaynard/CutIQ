@@ -231,3 +231,45 @@ tbody tr:hover { background:var(--tint) }
   .calendar-scroll table { min-width:0; font-size:10pt }
   .calendar-scroll th { position:static }
 }
+
+/* Nutrition Center */
+#mealsPage > section > h2 { display:inline-block; margin:0 12px 6px 0 }
+#mealsPage #mealDisclaimer { background:white; color:var(--green); border:0; text-decoration:underline }
+#mealBubblePanels > div:not([hidden]) { padding:0; border:0 }
+#mealsPage #mealBubbleNav { grid-template-columns:1fr 1.5fr 1fr 1fr; gap:0!important; border-bottom:1px solid var(--line) }
+#mealsPage #mealBubbleNav button { background:white; color:var(--muted); border:0; border-radius:0; padding:8px 3px }
+#mealsPage #mealBubbleNav button[aria-pressed=true] { color:var(--green); box-shadow:inset 0 -3px var(--green); background:var(--tint) }
+#mealSaveStatus { font-size:14px; overflow-wrap:anywhere }
+.meal-head {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:12px 0}
+.meal-head h3,.day-dish h3 {margin:4px 0}
+.log-summary {padding:14px; border:1px solid var(--line); border-radius:10px; margin:14px 0 20px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.log-summary label {margin:0;font-size:14px}
+.log-summary :is(table,small,details),.recipe-results>h3,.food-fields :is(fieldset,small){grid-column:1/-1}
+.log-summary table {margin:0}
+.log-summary :is(td,th) {padding:6px;font-size:14px}
+.log-summary progress {display:block; accent-color:var(--green); height:9px; width:100%; margin:4px 0}
+.log-summary summary {cursor:pointer; color:var(--green); font-weight:600}
+.day-menu,.recipe-results,.food-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
+.day-dish,.recipe-results details {border:1px solid var(--line); border-radius:10px; padding:14px; min-width:0; overflow-wrap:anywhere; background:white}
+.day-dish p {font-size:14px; color:var(--muted);margin:10px 0}
+.day-dish small {color:var(--green);font-weight:650}
+.day-dish select {margin:0}
+#mealsPage .day-dish .weekly-actions button:first-child {background:var(--green);color:white}
+.meal-art {display:block; float:right; margin:0 0 10px 12px; width:86px; height:86px; background:white url('/meals.webp') no-repeat; background-size:400% 400%; border-radius:9px}
+.weekly-actions {clear:both}
+.recipe-results summary {cursor:pointer; font-weight:650; min-height:62px}
+.recipe-results summary small {display:block; font-weight:400}
+.recipe-results .meal-art {width:58px;height:58px}
+.recipe-results details[open] { grid-column:1/-1 }
+.food-fields fieldset {border:1px solid var(--line); border-radius:8px; display:flex; flex-wrap:wrap; gap:10px}
+.food-fields fieldset label {display:flex; gap:5px;align-items:center; margin:0}
+.food-fields input[type=checkbox] {width:18px; height:18px; margin:0}
+.food-fields small {margin-bottom:12px}
+.meal-warning {display:block;color:#963718}
+#foodLogEntries>div {border-top:1px solid var(--line);padding:10px 0}
+@media(max-width:500px){
+  .log-summary {padding:9px}
+  .log-summary :is(td,th) {font-size:13px;padding:5px 3px}
+  #mealsPage .weekly-day-grid button {font-size:12px}
+  .meal-art {width:74px;height:74px}
+}

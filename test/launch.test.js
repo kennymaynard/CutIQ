@@ -154,10 +154,11 @@ test('weekly generation uses the base estimate without a slider and keeps locked
   const locked={name:'Oats',locked:true};
   const context={window:{currentMealPlan:{Monday:{breakfast:locked}}},userProfile:{goalWeight:135},
     e:id=>{assert.equal(id,'calorieTarget');return {};},console:{log(){},error(err){throw Error(err);}},
-    getRandomMeal:()=>({name:'Sample'}),weeklyAdult:()=>true,weeklyFitDay:(meals,target)=>assert.equal(target,2000),
+    refineMealVariety:()=>{context.refined=true;},getRandomMeal:()=>({name:'Sample'}),weeklyAdult:()=>true,weeklyFitDay:(meals,target)=>assert.equal(target,2000),
     displayMealPlan(){},saveMealPlan:async()=>{context.saved=true;}};
   vm.runInNewContext([between('function pounds(','function localDay('),between('function updateCalorieTarget()', '// MEAL GENERATION'),between('async function generateWeeklyPlan()', 'let weeklySelected=')].join('\n'),context);
   await context.generateWeeklyPlan();
+  assert.equal(context.refined,true);
   assert.equal(context.saved,true);
   assert.equal(Object.keys(context.window.currentMealPlan).length,7);
   assert.equal(context.window.currentMealPlan.Monday.breakfast,locked);
@@ -189,4 +190,42 @@ test('automatic display keeps base names, respects overrides and preserves proje
   ctx.userProfile.classSchedule={allowanceMode:'off'};
   assert.equal(ctx.getWeightClass(134,'2027-01-01',true),'138 (est.)');
   assert.deepEqual(plan(ctx.userProfile).rows,original);
+});
+
+const nutrition=require('../public/nutrition.js');
+test('allergy matches, equipment and prep filters apply together',()=>{
+  const m={name:'Berry bowl',portions:{'Greek yogurt':'1 cup'},tool:'No cook',minutes:5};
+  assert.equal(nutrition.allowed(m,{time:5,tool:'No cook'}),true);
+  assert.equal(nutrition.allowed(m,{allergies:'Milk, peanuts'}),false);
+  assert.equal(nutrition.allowed(m,{time:4}),false);
+  assert.equal(nutrition.allowed({...m,tool:'Grill'},{tool:'Oven'}),false);
+  assert.equal(nutrition.conflict({name:'Cashew mix'},{allergies:'tree nuts'}),true);
+});
+test('locked meals take priority over repeat preference with limited choices',()=>{
+  const a={name:'A',cals:310},b={name:'B',cals:290},locked={...a,locked:true};
+  const week={Mon:{lunch:a},Tue:{lunch:locked},Wed:{lunch:a}};
+  assert.equal(nutrition.vary(week,['lunch'],()=>[a,b],1),1);
+  assert.equal(week.Tue.lunch,locked);
+  assert.equal(week.Mon.lunch.name,'B');
+});
+test('unknown scanner values remain unknown in daily totals',()=>{
+  const nutrients={energyKcal:100,protein:5,carbs:12,fat:4};
+  assert.deepEqual(nutrition.totals([{nutrients},{nutrients:{...nutrients,fat:null}}]),[200,10,24,null]);
+});
+test('family shopping and recipe scaling do not alter the athlete portion',()=>{
+  const lunch={locked:true,portions:{oats:'1 1/2 cups',milk:'1/2 cup'}};
+  const totals=ctx.groceryTotals({Wed:{lunch}},3);
+  assert.equal(totals.get('oats'),'4.5 cup');
+  assert.equal(totals.get('milk'),'1.5 cup');
+  assert.equal(nutrition.scale(lunch.portions.oats,2),'3 cups');
+  assert.equal(lunch.portions.oats,'1 1/2 cups');
+});
+test('every meal slot supports a no-cook option with ingredients and estimates',()=>{
+  const db={breakfasts:[],lunches:[],dinners:[],snacks:[]};
+  const ideas=vm.runInNewContext(between('const detailedRecipeIdeas=','  Nutrition.expand(mealDatabase,')+';detailedRecipeIdeas');
+  nutrition.expand(db,ideas);
+  for(const group of Object.values(db)){
+    assert.ok(group.some(x=>nutrition.allowed(x,{tool:'No cook',time:10})));
+    for(const m of group)assert.ok(m.instructions&&Object.keys(m.portions).length&&m.cals>0);
+  }
 });

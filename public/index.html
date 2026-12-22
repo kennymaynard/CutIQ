@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0">
   <title>CutIQ Wrestling</title>
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="/cutiq-ui.css?v=light1">
+  <link rel="stylesheet" href="/cutiq-ui.css?v=nutrition1">
 </head>
 <body>
 
@@ -342,7 +342,7 @@
         <h3>Nutrition facts</h3><div id="scannerResults"></div>
         <h3>Food log</h3><div id="foodLogEntries"></div>
       </details>
-      <h2>Weekly Meal Planner</h2><button type="button" id="mealDisclaimer" class="meal-bubble">Nutrition Disclaimer</button><dialog id="mealDisclaimerDialog" aria-label="Nutrition disclaimer"><div class="card" style="border-left:1px solid var(--line);margin:12px 0"><strong>Nutrition Guide Disclaimer</strong><p>CutIQ is an educational nutrition and meal-planning guide. CutIQ is intended for users age 14 and older; coach accounts are for adults. It is not a prescription, medical treatment plan, or weight-loss tool. Calorie and nutrient estimates are informational and are not individualized dietary recommendations. Athletes under 18 should establish nutrition goals with a parent or guardian and a qualified healthcare professional.</p></div><button type="button" id="mealDisclaimerClose">Close</button></dialog><div id="mealBubbleNav" aria-label="Meal planner sections"></div><div id="mealBubblePanels"></div><div id="plannerDateWrap"><label>Upcoming competition date (optional)<input type="date" id="plannerCompetitionDate"></label><small>Competition recommendations appear on the matching days in your weekly plan.</small></div><button type="button" id="mealSaveFixed" class="meal-bubble">Save Weekly Meals</button><p id="mealSaveStatus" role="status"></p><p>Recipe nutrition values are estimates, not verified prescriptions. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p><div class="card"><button id="showRecipeLibrary">Browse Recipes</button><div id="recipeLibrary" hidden></div><details class="card"><summary>Advanced Meal Planning</summary><button id="manualWeek" type="button">Start Blank Weekly Plan</button><label>Copy from<select id="copyFrom"></select></label><label>Copy to<select id="copyTo"></select></label><button id="copyDay" type="button">Copy Day</button><label>Template name<input id="templateName" maxlength="60"></label><button id="saveTemplate" type="button">Save Weekly Template</button><select id="templateSelect"></select><button id="loadTemplate" type="button">Load Template</button><button id="prepSummary" type="button">Show Meal Prep Summary</button><div id="prepOutput"></div><p id="advancedStatus" role="status"></p></details><details class="card"><summary>USDA Food & Ingredient Search</summary><p>Search USDA FoodData Central for reference nutrition values. Values may be per 100 g or another stated basis; check the source before calculating portions.</p><form id="usdaSearchForm"><label>Food or ingredient<input id="usdaQuery" required minlength="2" maxlength="100" placeholder="e.g. cooked chicken breast"></label><button type="submit">Search USDA</button></form><p id="usdaStatus" role="status"></p><div id="usdaResults"></div><details class="card"><summary>Custom USDA Recipe Builder</summary><label>Recipe name<input id="customRecipeName" maxlength="100"></label><label>Servings<input id="customServings" type="number" min="1" max="100" value="1"></label><label>Preparation minutes<input id="customMinutes" type="number" min="0" max="1440" value="15"></label><label>Instructions<textarea id="customInstructions" maxlength="2000"></textarea></label><div id="customIngredients"></div><button id="saveCustomRecipe" type="button">Save Recipe</button><button id="showCustomRecipes" type="button">My Recipes</button><div id="customRecipes"></div><p id="customStatus" role="status"></p></details></details><button id="competitionFuelingBtn">Competition Nutrition</button><div id="competitionFuelingPanel" hidden></div><div id="competitionWeek"><h3>Competition Week</h3><label>Current weight (lb)<input id="cwCurrent" type="number" readonly></label><label>Estimated descent plan minimum on competition date (lb)<input id="cwMinimum" type="number" readonly></label><label>Competition date<input id="cwDate" type="date"></label><label>Weigh-in time<input id="cwWeigh" type="time"></label><p id="cwReadiness" role="status"></p><div id="cwStages" style="display:flex;flex-wrap:wrap;gap:8px"></div><div id="cwStageContent"></div><div id="cwQuick" hidden></div><button type="button" id="cwSave">Save Competition Week Plan</button><p id="cwStatus" role="status"></p></div></div>
+      <h2>Nutrition Center</h2><button type="button" id="mealDisclaimer" class="meal-bubble">Nutrition guide</button><dialog id="mealDisclaimerDialog" aria-label="Nutrition disclaimer"><div class="card" style="border-left:1px solid var(--line);margin:12px 0"><strong>Nutrition Guide Disclaimer</strong><p>CutIQ is an educational nutrition and meal-planning guide. CutIQ is intended for users age 14 and older; coach accounts are for adults. It is not a prescription, medical treatment plan, or weight-loss tool. Calorie and nutrient estimates are informational and are not individualized dietary recommendations. Athletes under 18 should establish nutrition goals with a parent or guardian and a qualified healthcare professional.</p></div><button type="button" id="mealDisclaimerClose">Close</button></dialog><div id="mealBubbleNav" aria-label="Meal planner sections"></div><p id="mealSaveStatus" role="status"></p><div id="mealBubblePanels"></div><div id="plannerDateWrap"><label>Upcoming competition date (optional)<input type="date" id="plannerCompetitionDate"></label><small>Competition recommendations appear on the matching days in your weekly plan.</small></div><button type="button" id="mealSaveFixed" class="meal-bubble">Save Weekly Meals</button><p>Recipe nutrition and prep times are estimates. Images illustrate meal ideas. Check actual ingredients and product labels. Eat enough for growth, training and recovery; a sports dietitian can individualize portions.</p><label>Ingredients to avoid (comma-separated)<input id="mealAvoid" placeholder="e.g. milk, peanuts"></label><p style="font-size:12px">Ingredient filtering is not an allergy safety guarantee. Check labels and cross-contact.</p><button id="applyMealAvoid">Save food preferences</button><p id="mealAvoidStatus"></p><div class="card"><button id="showRecipeLibrary">Browse Recipes</button><div id="recipeLibrary" hidden></div><details class="card"><summary>Advanced Meal Planning</summary><button id="manualWeek" type="button">Start Blank Weekly Plan</button><label>Copy from<select id="copyFrom"></select></label><label>Copy to<select id="copyTo"></select></label><button id="copyDay" type="button">Copy Day</button><label>Template name<input id="templateName" maxlength="60"></label><button id="saveTemplate" type="button">Save Weekly Template</button><select id="templateSelect"></select><button id="loadTemplate" type="button">Load Template</button><button id="prepSummary" type="button">Sunday prep & weekly summary</button><div id="prepOutput"></div><p id="advancedStatus" role="status"></p></details><details class="card"><summary>USDA Food & Ingredient Search</summary><p>Search USDA FoodData Central for reference nutrition values. Values may be per 100 g or another stated basis; check the source before calculating portions.</p><form id="usdaSearchForm"><label>Food or ingredient<input id="usdaQuery" required minlength="2" maxlength="100" placeholder="e.g. cooked chicken breast"></label><button type="submit">Search USDA</button></form><p id="usdaStatus" role="status"></p><div id="usdaResults"></div><details class="card"><summary>Custom USDA Recipe Builder</summary><label>Recipe name<input id="customRecipeName" maxlength="100"></label><label>Servings<input id="customServings" type="number" min="1" max="100" value="1"></label><label>Preparation minutes<input id="customMinutes" type="number" min="0" max="1440" value="15"></label><label>Instructions<textarea id="customInstructions" maxlength="2000"></textarea></label><div id="customIngredients"></div><button id="saveCustomRecipe" type="button">Save Recipe</button><button id="showCustomRecipes" type="button">My Recipes</button><div id="customRecipes"></div><p id="customStatus" role="status"></p></details></details><button id="competitionFuelingBtn">Competition Nutrition</button><div id="competitionFuelingPanel" hidden></div><div id="competitionWeek"><h3>Competition Week</h3><label>Current weight (lb)<input id="cwCurrent" type="number" readonly></label><label>Estimated descent plan minimum on competition date (lb)<input id="cwMinimum" type="number" readonly></label><label>Competition date<input id="cwDate" type="date"></label><label>Weigh-in time<input id="cwWeigh" type="time"></label><p id="cwReadiness" role="status"></p><div id="cwStages" style="display:flex;flex-wrap:wrap;gap:8px"></div><div id="cwStageContent"></div><div id="cwQuick" hidden></div><button type="button" id="cwSave">Save Competition Week Plan</button><p id="cwStatus" role="status"></p></div></div>
 
       <div style="display: grid; grid-template-columns: 1fr; gap: 12px; margin: 16px 0;">
         <div class="card">
@@ -599,6 +599,7 @@
 
 </main>
 
+<script src="/nutrition.js?v=1"></script>
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -757,6 +758,9 @@
       userProfile=null;
       window.currentMealPlan=null;
       window.teamRoster=[];
+      logState={entries:[]};waterState={};++logRequest;
+      for(const id of ['nutritionToday','foodLogEntries','recentFoods','favoriteFoods','recipeLibrary'])e(id).replaceChildren();
+      e('recipeLibrary').hidden=true;
       for(const id of ['weightTimeline','competitionWeighIns','athleteReview','myTeamList','weeklyMeals'])e(id).replaceChildren();
       coachMode = false;
       coachRole = 'none';
@@ -1659,7 +1663,7 @@
     cartSync=cartSync.catch(()=>{}).then(()=>uid===auth.currentUser?.uid&&addIngredientsFromMealPlan(snapshot));
     return cartSync;
   }
-  function groceryTotals(plan){
+  function groceryTotals(plan,servings=1){
     const totals=new Map();
     for(const day of Object.values(plan))for(const meal of Object.values(day||{})){
       if(!meal?.locked)continue;
@@ -1670,14 +1674,14 @@
         let unit=m?m[2].trim().toLowerCase():value,n=m?Number(m[1]):1;
         unit=unit.replace(/\b(cups|slices|cloves|links|scoops|cans|tablespoons|teaspoons)\b/g,x=>x.slice(0,-1));
         if(unit==='lb'||unit==='lbs'){n*=16;unit='oz';}if(unit==='tablespoon')unit='tbsp';if(unit==='teaspoon')unit='tsp';
-        units.set(unit,(units.get(unit)||0)+n);
+        units.set(unit,(units.get(unit)||0)+n*servings);
       }
     }
     return new Map([...totals].map(([name,units])=>[name,[...units].map(([unit,n])=>Number(n.toFixed(2))+(unit?' '+unit:'')).join(' + ')]));
   }
   async function addIngredientsFromMealPlan(plan){
     const user=auth.currentUser;if(!user||!plan)return;
-    const needed=groceryTotals(plan),batch=writeBatch(db);
+    const needed=groceryTotals(plan,pref().family||1),batch=writeBatch(db);
     const old=await getDocs(collection(db,'athletes',user.uid,'groceryList'));
     if(auth.currentUser?.uid!==user.uid)return;
     const prior=new Map();
@@ -1707,6 +1711,11 @@
     if(u==='slice'&&/bread|toast/.test(name))return {size:20,label:'loaf',estimated:true};
     if(u==='cup'&&/milk|juice/.test(name))return {size:8,label:'half-gallon'};
     if(u==='cup'&&/yogurt/.test(name))return {size:4,label:'tub (approx. 4 cups)',estimated:true};
+    if(u==='cup cooked'&&/rice/.test(name))return {size:7,label:'1 lb dry rice bag',estimated:true};
+    if(u==='cup cooked'&&/pasta/.test(name))return {size:8,label:'1 lb dry pasta box',estimated:true};
+    if(u==='cup'&&/^cooked rice/.test(name))return {size:7,label:'1 lb dry rice bag',estimated:true};
+    if(u==='cup'&&/^cooked pasta/.test(name))return {size:8,label:'1 lb dry pasta box',estimated:true};
+    if(!u&&/tortilla/.test(name))return {size:8,label:'8-pack',estimated:true};
     if(['oz','g','kg','lb','lbs'].includes(u))return {size:{oz:16,g:453.592,kg:0.453592,lb:1,lbs:1}[u],label:'lb'};
     if(u==='cup'&&/rice|oats|flour|pasta/.test(name))return {size:1,label:'cup (check dry package)'};
     if(!u||/^(slice|link|can|clove|whole|medium|large|small)$/.test(u))return {size:1,label:u||'whole'};
@@ -1740,15 +1749,18 @@
       const items=snap.docs.map(d=>({id:d.id,...d.data()}));items.sort((a,b)=>groceryCategory(a.name).localeCompare(groceryCategory(b.name))||a.name.localeCompare(b.name));weeklyCartPrintItems=items;
       const root=e('groceryChecklistContainer');root.replaceChildren();const prefs=groceryPrefs(),carry=groceryCarry();
       const days=Object.values(window.currentMealPlan||{}),locked=days.reduce((n,d)=>n+Object.values(d).filter(m=>m?.locked).length,0);
-      e('cartSummary').textContent=locked+' / 28 meals locked · '+days.filter(d=>['breakfast','lunch','dinner','snack'].every(k=>d[k]?.locked)).length+' / 7 days complete';
+      e('cartSummary').textContent=locked+' / 28 meals locked · '+days.filter(d=>['breakfast','lunch','dinner','snack'].every(k=>d[k]?.locked)).length+' / 7 days complete · '+(pref().family||1)+' serving(s) per locked meal';
       e('cartProgress').textContent=items.filter(i=>i.checked).length+' / '+items.length+' purchased';
-      e('cartCost').textContent='Estimated entered cost: '+items.reduce((n,i)=>n+Math.max(0,Number(prefs[i.id]?.cost)||0),0).toFixed(2)+' USD';
+      const priced=items.filter(i=>prefs[i.id]?.cost!=null);
+      const total=priced.reduce((sum,i)=>sum+Math.max(0,Number(prefs[i.id].cost)||0),0);
+      const budget=pref().budget;
+      e('cartCost').textContent='Estimated from entered prices · $'+total.toFixed(2)+' ('+priced.length+' of '+items.length+' priced)'+(budget?' · $'+budget+' budget · $'+Math.abs(budget-total).toFixed(2)+(total>budget?' over':' remaining before unpriced items'):'');
       const make=(tag,t,parent)=>{const x=document.createElement(tag);x.textContent=t;parent.append(x);return x;};
       const btn=(t,parent,fn)=>{const x=make('button',t,parent);x.type='button';x.onclick=fn;return x;};
       const department=(name,summary)=>{const d=make('details','',root);d.dataset.department=name;d.open=groceryOpen.has(name);d.style.cssText='background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px';make('summary',summary,d).style.cssText='color:var(--green);cursor:pointer;font-weight:600';d.ontoggle=()=>{if(d.open)groceryOpen.add(name);else groceryOpen.delete(name);};return d;};
       const leftovers=Object.entries(carry).filter(([id,v])=>v.week<mealWeekId());
       if(leftovers.length){const d=department('Leftover Inventory','Leftover Inventory · '+leftovers.length+' to review');make('p','Confirm only food still available and safe to eat. Estimated leftovers are not automatically treated as usable.',d);for(const [id,v] of leftovers){const row=make('div','',d);make('p',v.name+' — estimated '+v.amount+' '+v.unit,row);const input=make('input','',row);input.type='number';input.min='0';input.step='any';input.value=v.amount;const item=items.find(i=>i.id===id),m=item&&groceryMeasure(item);if(m&&m.unit===v.unit)btn('Confirm available',row,()=>{const p=groceryPrefs();(p[id]??={}).have=Math.max(0,Number(input.value)||0);saveGroceryPrefs(p);const c=groceryCarry();delete c[id];localStorage.setItem(groceryCarryKey(),JSON.stringify(c));loadGroceryList();});else make('small','No matching ingredient/unit in this week yet.',row);btn('Discard',row,()=>{const c=groceryCarry();delete c[id];localStorage.setItem(groceryCarryKey(),JSON.stringify(c));loadGroceryList();});}}
-      for(const cat of [...new Set(items.map(i=>groceryCategory(i.name)))]){const group=items.filter(i=>groceryCategory(i.name)===cat),d=department(cat,cat+' · '+group.filter(i=>i.checked).length+' / '+group.length+' purchased');for(const item of group){if(groceryHide&&item.checked)continue;const row=make('div','',d);row.style.cssText='padding:12px 0;border-bottom:1px solid var(--line)';const label=make('label','',row),check=make('input','',label);check.type='checkbox';check.checked=!!item.checked;make('strong',' '+item.name,label);check.onchange=async()=>{await updateDoc(doc(db,'athletes',user.uid,'groceryList',item.id),{checked:check.checked});groceryRecordCarry({...item,checked:check.checked});loadGroceryList();};make('p','Buy: '+groceryBuyQuantity(item),row).style.color='var(--green)';const detail=make('details','',row);make('summary','Quantity, pantry & price',detail);make('p','Weekly need: '+(item.portion||'Not specified'),detail);const x=groceryPurchase(item);if(x){make('p','Estimated leftover after purchase: '+Number(Math.max(0,x.have+(x.p?x.count*x.p.size:x.need)-x.m.n).toFixed(2))+' '+x.m.unit,detail);}for(const [key,title] of [['have','Already have ('+(x?.m.unit||'whole')+')'],['cost','Total purchase cost (USD)']]){if(key==='have'&&!x)continue;const l=make('label',title,detail),input=make('input','',l);input.type='number';input.min='0';input.step='any';input.value=prefs[item.id]?.[key]??'';input.onchange=()=>{const p=groceryPrefs();(p[item.id]??={})[key]=Math.max(0,Number(input.value)||0);saveGroceryPrefs(p);groceryRecordCarry(item);loadGroceryList();};}const prep=make('label','Meal prep ',detail),pc=make('input','',prep);pc.type='checkbox';pc.checked=!!item.mealPrep;pc.onchange=()=>updateDoc(doc(db,'athletes',user.uid,'groceryList',item.id),{mealPrep:pc.checked});if(!item.fromMealPlan)btn('Remove',detail,async()=>{await deleteDoc(doc(db,'athletes',user.uid,'groceryList',item.id));loadGroceryList();});}}
+      for(const cat of [...new Set(items.map(i=>groceryCategory(i.name)))]){const group=items.filter(i=>groceryCategory(i.name)===cat),d=department(cat,cat+' · '+group.filter(i=>i.checked).length+' / '+group.length+' purchased');for(const item of group){if(groceryHide&&item.checked)continue;const row=make('div','',d);row.style.cssText='padding:12px 0;border-bottom:1px solid var(--line)';const label=make('label','',row),check=make('input','',label);check.type='checkbox';check.checked=!!item.checked;make('strong',' '+item.name,label);check.onchange=async()=>{await updateDoc(doc(db,'athletes',user.uid,'groceryList',item.id),{checked:check.checked});groceryRecordCarry({...item,checked:check.checked});loadGroceryList();};make('p','Buy: '+groceryBuyQuantity(item),row).style.color='var(--green)';const detail=make('details','',row);make('summary','Quantity, pantry & price',detail);make('p','Weekly need: '+(item.portion||'Not specified'),detail);const x=groceryPurchase(item);if(x){make('p','Estimated leftover after purchase: '+Number(Math.max(0,x.have+(x.p?x.count*x.p.size:x.need)-x.m.n).toFixed(2))+' '+x.m.unit,detail);}for(const [key,title] of [['have','Already have ('+(x?.m.unit||'whole')+')'],['cost','Total purchase cost (USD)']]){if(key==='have'&&!x)continue;const l=make('label',title,detail),input=make('input','',l);input.type='number';input.min='0';input.step='any';input.value=prefs[item.id]?.[key]??'';input.onchange=()=>{const p=groceryPrefs();if(input.value==='')delete (p[item.id]??={})[key];else (p[item.id]??={})[key]=Math.max(0,Number(input.value)||0);saveGroceryPrefs(p);groceryRecordCarry(item);loadGroceryList();};}const prep=make('label','Meal prep ',detail),pc=make('input','',prep);pc.type='checkbox';pc.checked=!!item.mealPrep;pc.onchange=()=>updateDoc(doc(db,'athletes',user.uid,'groceryList',item.id),{mealPrep:pc.checked});if(!item.fromMealPlan)btn('Remove',detail,async()=>{await deleteDoc(doc(db,'athletes',user.uid,'groceryList',item.id));loadGroceryList();});}}
       if(!items.length)make('p','Lock meals in the Weekly Planner to build your cart.',root);
     }catch(err){console.error(err);e('cartProgress').textContent='Unable to load shopping cart: '+err.message;}
   }
@@ -1806,6 +1818,7 @@
     btn.onclick = () => {
       const page = btn.dataset.page;
       currentPage = page;
+      if(page!=='meals')stopBarcodeCamera();
 
       document.querySelectorAll('[id$="Page"]').forEach(p => p.hidden = true);
       document.querySelectorAll('.nav button').forEach(b => b.dataset.active = 'false');
@@ -1813,6 +1826,7 @@
       e(page + 'Page').hidden = false;
       btn.dataset.active = 'true';
       if(page==='home')renderHome();
+      if(page==='meals'&&!coachMode)goMeal('Today');
       if(page==='settings')loadSettings();
       if(page==='profile'&&!coachMode)renderAcademicRecords().catch(err=>e('academicStatus').textContent=err.message);
 
@@ -2111,18 +2125,28 @@
   };
 
   function mealWeekId(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
-  function eligibleMeals(category){
+  function ingredientMatch(m){
     const avoid=[...(Array.isArray(userProfile?.dislikes)?userProfile.dislikes:String(userProfile?.dislikes||'').split(',')),...e('mealAvoid').value.split(',')].map(x=>String(x).trim().toLowerCase()).filter(Boolean);
-    return (mealDatabase[category]||[]).filter(m=>!avoid.some(x=>(m.name+' '+m.ingredients+' '+Object.keys(m.portions||{}).join(' ')).toLowerCase().includes(x)));
+    return !Nutrition.conflict(m,pref())&&!avoid.some(x=>Nutrition.hay(m).includes(x));
   }
+  function eligibleMeals(category){return (mealDatabase[category]||[]).filter(ingredientMatch);}
   e('applyMealAvoid').onclick=async()=>{
     if(!auth.currentUser||!userProfile)return;
-    try{const avoid=e('mealAvoid').value.split(',').map(x=>x.trim()).filter(Boolean);await updateDoc(doc(db,'athletes',auth.currentUser.uid),{mealAvoid:avoid});userProfile.mealAvoid=avoid;e('mealAvoidStatus').textContent='Saved. Generate a new plan to apply preferences.';}catch(err){e('mealAvoidStatus').textContent='Unable to save preferences.';}
+    try{
+      const uid=scannerUser(),mealSettings=readFoodSettings(),avoid=e('mealAvoid').value.split(',').map(x=>x.trim()).filter(Boolean);
+      await updateDoc(doc(db,'athletes',uid),{mealAvoid:avoid,mealSettings});
+      if(auth.currentUser?.uid!==uid)return;
+      userProfile.mealAvoid=avoid;userProfile.mealSettings=mealSettings;
+      e('recipeLibrary').hidden=true;renderNutrition();
+      if(window.currentMealPlan){displayMealPlan(window.currentMealPlan,window.currentMealDailyTarget);await queueCartSync();}
+      e('mealAvoidStatus').textContent='Saved. Generate a week to apply preferences to unlocked meals.';
+    }catch(err){e('mealAvoidStatus').textContent='Check settings or cart sync. '+err.message;}
   };
   const detailedRecipeIdeas=[{"name":"Blueberry overnight oats","portions":{"oats":"0.5 cup","milk":"0.5 cup","Greek yogurt":"0.5 cup","blueberries":"0.5 cup"},"instructions":"Mix and refrigerate overnight."},{"name":"Strawberry cheesecake oats","portions":{"oats":"0.5 cup","milk":"0.5 cup","Greek yogurt":"0.5 cup","strawberries":"0.5 cup","cream cheese":"1 tbsp"},"instructions":"Mix and refrigerate overnight."},{"name":"Greek yogurt pancakes","portions":{"Greek yogurt":"0.5 cup","egg":"1","flour":"0.5 cup","milk":"0.25 cup"},"instructions":"Whisk and cook small pancakes on a skillet until set."},{"name":"Banana protein pancakes","portions":{"banana":"1","eggs":"2","oats":"0.5 cup","Greek yogurt":"0.5 cup"},"instructions":"Blend banana, eggs and oats; cook pancakes and serve with yogurt."},{"name":"Turkey sausage breakfast bowl","portions":{"turkey sausage":"3 oz","eggs":"2","potatoes":"1 cup","olive oil":"1 tsp"},"instructions":"Dice and roast potatoes; cook sausage to 165°F and scramble eggs."},{"name":"Apple cinnamon oatmeal","portions":{"oats":"0.5 cup","milk":"1 cup","apple":"1","cinnamon":"0.5 tsp"},"instructions":"Simmer oats in milk; stir in diced apple and cinnamon."},{"name":"Egg and cheese English muffin","portions":{"English muffin":"1","eggs":"2","cheddar":"1 oz"},"instructions":"Toast muffin, cook eggs until set and assemble with cheese."},{"name":"Breakfast quesadilla","portions":{"tortilla":"1","eggs":"2","cheddar":"1 oz","bell pepper":"0.5 cup"},"instructions":"Scramble eggs and peppers; fold into tortilla with cheese and toast."},{"name":"Breakfast burrito","portions":{"tortilla":"1","eggs":"2","black beans":"0.5 cup","salsa":"2 tbsp"},"instructions":"Scramble eggs, warm beans and roll in tortilla with salsa."},{"name":"Peanut butter banana toast","portions":{"bread":"2 slices","peanut butter":"2 tbsp","banana":"1"},"instructions":"Toast bread, spread peanut butter and top with banana."},{"name":"Buffalo chicken wrap","portions":{"cooked chicken":"4 oz","tortilla":"1","lettuce":"0.5 cup","buffalo sauce":"1 tbsp","Greek yogurt":"2 tbsp"},"instructions":"Toss chicken with sauce and yogurt; wrap with lettuce."},{"name":"Chicken Caesar wrap","portions":{"cooked chicken":"4 oz","tortilla":"1","romaine":"1 cup","Caesar dressing":"1 tbsp","parmesan":"1 tbsp"},"instructions":"Toss filling and roll in tortilla."},{"name":"Avocado chicken salad","portions":{"cooked chicken":"4 oz","avocado":"0.5","Greek yogurt":"2 tbsp","bread":"2 slices"},"instructions":"Mash avocado and yogurt, mix with chicken and serve on bread."},{"name":"Turkey ranch wrap","portions":{"cooked turkey":"4 oz","tortilla":"1","lettuce":"1 cup","ranch dressing":"1 tbsp"},"instructions":"Layer and roll."},{"name":"Greek chicken pita","portions":{"cooked chicken":"4 oz","pita":"1","cucumber":"0.5 cup","tzatziki":"2 tbsp"},"instructions":"Warm pita and fill with chicken, cucumber and tzatziki."},{"name":"Chicken fajita bowl","portions":{"cooked chicken":"4 oz","cooked rice":"1 cup","bell pepper":"1 cup","olive oil":"1 tsp"},"instructions":"Sauté peppers in oil and serve with warmed chicken and rice."},{"name":"BBQ chicken rice bowl","portions":{"cooked chicken":"4 oz","cooked rice":"1 cup","BBQ sauce":"2 tbsp","corn":"0.5 cup"},"instructions":"Warm chicken with sauce and serve over rice and corn."},{"name":"Turkey taco bowl","portions":{"ground turkey":"4 oz","cooked rice":"1 cup","black beans":"0.5 cup","salsa":"2 tbsp"},"instructions":"Cook turkey to 165°F; serve with warmed rice, beans and salsa."},{"name":"Honey mustard chicken wrap","portions":{"cooked chicken":"4 oz","tortilla":"1","lettuce":"1 cup","honey mustard":"1 tbsp"},"instructions":"Layer ingredients and roll."},{"name":"Salmon rice bowl","portions":{"salmon":"4 oz","cooked rice":"1 cup","cucumber":"0.5 cup","soy sauce":"1 tbsp"},"instructions":"Bake salmon to 145°F; serve over rice with cucumber and sauce."},{"name":"Bang Bang chicken","portions":{"chicken breast":"4 oz","cooked rice":"1 cup","Greek yogurt":"2 tbsp","sweet chili sauce":"1 tbsp"},"instructions":"Cook chicken to 165°F; mix sauce and yogurt, toss and serve over rice."},{"name":"Honey garlic chicken","portions":{"chicken breast":"4 oz","cooked rice":"1 cup","honey":"1 tbsp","garlic":"2 cloves","broccoli":"1 cup"},"instructions":"Cook chicken to 165°F; add garlic and honey, serve with rice and steamed broccoli."},{"name":"Chicken egg roll bowl","portions":{"ground chicken":"4 oz","cabbage":"2 cups","cooked rice":"1 cup","soy sauce":"1 tbsp","sesame oil":"1 tsp"},"instructions":"Cook chicken to 165°F, sauté cabbage with sauce and oil, serve over rice."},{"name":"Chicken parmesan pasta","portions":{"chicken breast":"4 oz","cooked pasta":"1.5 cups","marinara":"0.5 cup","mozzarella":"1 oz"},"instructions":"Cook chicken to 165°F, add sauce and cheese, serve over pasta."},{"name":"Creamy Cajun chicken","portions":{"chicken breast":"4 oz","cooked rice":"1 cup","Greek yogurt":"0.25 cup","Cajun seasoning":"1 tsp"},"instructions":"Cook seasoned chicken to 165°F; remove from heat, stir in yogurt and serve with rice."},{"name":"Garlic steak bites and potatoes","portions":{"steak":"4 oz","potatoes":"1 cup","olive oil":"2 tsp","garlic":"2 cloves"},"instructions":"Roast potatoes; sear steak to 145°F with three-minute rest, add garlic."},{"name":"Mexican street corn chicken","portions":{"chicken breast":"4 oz","corn":"1 cup","cooked rice":"1 cup","Greek yogurt":"2 tbsp","lime":"1"},"instructions":"Cook chicken to 165°F; mix warm corn with yogurt and lime; serve with rice."},{"name":"Teriyaki chicken","portions":{"chicken breast":"4 oz","cooked rice":"1 cup","broccoli":"1 cup","teriyaki sauce":"2 tbsp"},"instructions":"Cook chicken to 165°F, toss with sauce and serve with rice and broccoli."},{"name":"Orange chicken","portions":{"chicken breast":"4 oz","cooked rice":"1 cup","orange juice":"0.25 cup","soy sauce":"1 tbsp","cornstarch":"1 tsp"},"instructions":"Cook chicken to 165°F; simmer juice, sauce and cornstarch until thick; combine."},{"name":"Mediterranean chicken","portions":{"chicken breast":"4 oz","cooked rice":"1 cup","cucumber":"0.5 cup","tomato":"0.5 cup","olive oil":"1 tsp","lemon":"1"},"instructions":"Cook chicken to 165°F with lemon; serve with rice and vegetables."},{"name":"Chicken fried rice","portions":{"cooked chicken":"4 oz","cooked rice":"1 cup","egg":"1","peas and carrots":"0.5 cup","soy sauce":"1 tbsp"},"instructions":"Scramble egg, add vegetables, rice and chicken; heat leftovers to 165°F."},{"name":"Turkey meatballs","portions":{"ground turkey":"4 oz","breadcrumbs":"2 tbsp","cooked pasta":"1.5 cups","marinara":"0.5 cup"},"instructions":"Form turkey and breadcrumbs into meatballs; bake to 165°F and serve with pasta and sauce."},{"name":"Chicken Alfredo pasta","portions":{"chicken breast":"4 oz","cooked pasta":"1.5 cups","milk":"0.5 cup","parmesan":"2 tbsp","flour":"1 tsp"},"instructions":"Cook chicken to 165°F; whisk milk and flour over heat until thick, add cheese and pasta."},{"name":"Lemon pepper salmon","portions":{"salmon":"4 oz","potatoes":"1 cup","green beans":"1 cup","lemon":"1","olive oil":"1 tsp"},"instructions":"Roast potatoes and beans; bake seasoned salmon to 145°F."},{"name":"Pineapple chicken","portions":{"chicken breast":"4 oz","pineapple":"0.5 cup","cooked rice":"1 cup","soy sauce":"1 tbsp"},"instructions":"Cook chicken to 165°F, add pineapple and sauce, serve over rice."},{"name":"Chicken enchilada bowl","portions":{"cooked chicken":"4 oz","cooked rice":"1 cup","enchilada sauce":"0.25 cup","black beans":"0.5 cup","cheddar":"1 oz"},"instructions":"Combine and heat until steaming."},{"name":"Chicken crust pizza","portions":{"ground chicken":"4 oz","egg":"1","mozzarella":"2 oz","marinara":"0.25 cup","pita":"1"},"instructions":"Mix chicken and egg, flatten on lined tray and bake to 165°F; top with sauce and cheese, serve with pita."},{"name":"Cheeseburger bowl","portions":{"ground beef":"4 oz","potatoes":"1 cup","cheddar":"1 oz","lettuce":"1 cup","pickles":"2 tbsp"},"instructions":"Roast potatoes; cook beef to 160°F and assemble."},{"name":"Chicken bacon ranch pasta","portions":{"cooked chicken":"4 oz","cooked pasta":"1.5 cups","cooked bacon":"2 slices","Greek yogurt":"0.25 cup","ranch seasoning":"1 tsp"},"instructions":"Warm pasta and chicken; stir in yogurt, seasoning and bacon."},{"name":"Chicken lo mein","portions":{"chicken breast":"4 oz","cooked noodles":"1.5 cups","mixed vegetables":"1 cup","soy sauce":"1 tbsp","sesame oil":"1 tsp"},"instructions":"Cook chicken to 165°F; stir-fry vegetables and toss with noodles and sauce."},{"name":"Frozen yogurt bark","portions":{"Greek yogurt":"1 cup","berries":"0.5 cup","granola":"0.25 cup"},"instructions":"Spread yogurt on parchment, add toppings and freeze until firm."},{"name":"Apple and peanut butter","portions":{"apple":"1","peanut butter":"2 tbsp"},"instructions":"Slice apple and serve with peanut butter."},{"name":"Chocolate peanut butter oat bites","portions":{"oats":"0.5 cup","peanut butter":"2 tbsp","honey":"1 tbsp","cocoa":"1 tsp"},"instructions":"Mix, roll into bites and chill."},{"name":"Cottage cheese fruit bowl","portions":{"cottage cheese":"1 cup","peaches":"0.5 cup"},"instructions":"Combine and serve chilled."},{"name":"Strawberry yogurt bites","portions":{"Greek yogurt":"1 cup","strawberries":"0.5 cup"},"instructions":"Mix chopped berries with yogurt, spoon onto parchment and freeze."},{"name":"Homemade granola bars","portions":{"oats":"0.5 cup","peanut butter":"2 tbsp","honey":"1 tbsp","raisins":"2 tbsp"},"instructions":"Mix, press into a small lined dish and chill before slicing."},{"name":"Banana oatmeal muffins","portions":{"banana":"1","oats":"0.5 cup","egg":"1","baking powder":"0.5 tsp"},"instructions":"Blend, divide into muffin cups and bake at 350°F until set."},{"name":"Chocolate yogurt pudding","portions":{"Greek yogurt":"1 cup","cocoa":"1 tbsp","honey":"1 tbsp"},"instructions":"Whisk until smooth."},{"name":"Fruit smoothie","portions":{"banana":"1","berries":"0.5 cup","milk":"1 cup","Greek yogurt":"0.5 cup"},"instructions":"Blend until smooth."},{"name":"Turkey and cheese roll-ups","portions":{"cooked turkey":"3 oz","cheddar":"1 oz","crackers":"1 oz"},"instructions":"Roll turkey around cheese and serve with crackers."},{"name":"Honey banana toast","portions":{"bread":"2 slices","banana":"1","honey":"1 tbsp"},"instructions":"Toast bread and top with banana and honey."},{"name":"Strawberry banana smoothie","portions":{"strawberries":"1 cup","banana":"1","milk":"1 cup"},"instructions":"Blend until smooth."},{"name":"Peanut butter and jelly sandwich","portions":{"bread":"2 slices","peanut butter":"2 tbsp","jelly":"1 tbsp"},"instructions":"Spread and assemble."},{"name":"Honey oatmeal bites","portions":{"oats":"0.5 cup","honey":"1 tbsp","peanut butter":"2 tbsp"},"instructions":"Mix, roll and chill."},{"name":"Fruit and yogurt parfait","portions":{"Greek yogurt":"1 cup","berries":"0.5 cup","granola":"0.5 cup"},"instructions":"Layer ingredients."},{"name":"Chocolate milk and banana","portions":{"chocolate milk":"1 cup","banana":"1"},"instructions":"Serve together."},{"name":"Chicken and rice recovery bowl","portions":{"cooked chicken":"4 oz","cooked rice":"1 cup","broccoli":"1 cup","olive oil":"1 tsp"},"instructions":"Warm chicken and rice; add steamed broccoli and oil."},{"name":"Turkey and cheese bagel","portions":{"bagel":"1","cooked turkey":"3 oz","cheddar":"1 oz"},"instructions":"Toast bagel and assemble."},{"name":"Banana pancakes","portions":{"banana":"1","egg":"1","flour":"0.5 cup","milk":"0.5 cup"},"instructions":"Mash banana, whisk with remaining ingredients and cook until set."},{"name":"Fruit and pretzels","portions":{"apple":"1","pretzels":"1 oz"},"instructions":"Pack together."},{"name":"BBQ grilled chicken plate","portions":{"chicken breast":"4 oz","BBQ sauce":"2 tbsp","potatoes":"1 cup","corn":"0.5 cup"},"instructions":"Grill chicken to 165°F, brush with sauce and serve with cooked potatoes and corn."},{"name":"Pulled BBQ chicken sandwich","portions":{"cooked chicken":"4 oz","BBQ sauce":"2 tbsp","whole wheat bun":"1","cabbage":"0.5 cup"},"instructions":"Shred and heat chicken with sauce; serve on bun with cabbage."},{"name":"BBQ turkey burger","portions":{"ground turkey":"4 oz","whole wheat bun":"1","BBQ sauce":"1 tbsp","lettuce":"0.5 cup"},"instructions":"Shape patty and grill to 165°F; assemble burger."},{"name":"Grilled BBQ pork tenderloin","portions":{"pork tenderloin":"4 oz","BBQ sauce":"2 tbsp","potatoes":"1 cup","green beans":"1 cup"},"instructions":"Grill pork to 145°F and rest three minutes; serve with cooked sides."},{"name":"BBQ chicken flatbread","portions":{"pita":"1","cooked chicken":"4 oz","BBQ sauce":"2 tbsp","mozzarella":"1 oz","onion":"0.25 cup"},"instructions":"Top pita and bake at 400°F until hot and cheese melts."},{"name":"BBQ salmon bowl","portions":{"salmon":"4 oz","BBQ sauce":"1 tbsp","cooked rice":"1 cup","corn":"0.5 cup"},"instructions":"Bake salmon to 145°F with sauce and serve with rice and corn."},{"name":"BBQ pulled chicken sandwich","portions":{"cooked chicken":"4 oz","BBQ sauce":"2 tbsp","whole wheat bun":"1","coleslaw mix":"1 cup"},"instructions":"Warm shredded chicken with sauce; serve on bun with slaw."},{"name":"Buffalo chicken macaroni and cheese","portions":{"cooked chicken":"4 oz","macaroni":"2 oz","cheddar":"1 oz","milk":"0.5 cup","buffalo sauce":"1 tbsp"},"instructions":"Cook pasta; melt cheese into warm milk, stir in chicken and sauce."},{"name":"Chicken parmesan","portions":{"chicken breast":"5 oz","breadcrumbs":"0.25 cup","marinara":"0.5 cup","mozzarella":"1 oz","pasta":"2 oz"},"instructions":"Coat chicken with crumbs, bake at 425°F to 165°F; top with sauce and cheese; serve with cooked pasta."},{"name":"Turkey sloppy joes","portions":{"ground turkey":"5 oz","tomato sauce":"0.5 cup","onion":"0.25 cup","whole wheat bun":"1"},"instructions":"Cook turkey to 165°F with onion; simmer with sauce and serve on bun."},{"name":"Beef cheeseburger bowl","portions":{"ground beef":"5 oz","potato":"1","lettuce":"1 cup","tomato":"0.5 cup","cheddar":"1 oz"},"instructions":"Roast diced potato; cook beef to 160°F; assemble with vegetables and cheese."},{"name":"Chicken Alfredo","portions":{"cooked chicken":"4 oz","pasta":"2 oz","milk":"0.5 cup","parmesan":"2 tbsp","flour":"1 tbsp"},"instructions":"Cook pasta; whisk flour into milk and simmer until thick; add cheese and chicken."},{"name":"Turkey meatloaf","portions":{"ground turkey":"5 oz","oats":"0.25 cup","egg":"1","tomato sauce":"0.25 cup","potato":"1"},"instructions":"Mix turkey, oats and egg; shape, top with sauce and bake to 165°F; serve with baked potato."},{"name":"Homemade chicken nuggets","portions":{"chicken breast":"5 oz","egg":"1","breadcrumbs":"0.5 cup","olive oil":"1 tsp","carrots":"1 cup"},"instructions":"Dip chicken pieces in egg and crumbs; bake at 425°F to 165°F; serve with carrots."},{"name":"Buffalo chicken pizza","portions":{"pizza crust":"1","cooked chicken":"4 oz","buffalo sauce":"2 tbsp","mozzarella":"2 oz"},"instructions":"Top crust and bake according to crust directions until cheese melts."},{"name":"Turkey pepperoni pizza","portions":{"pizza crust":"1","turkey pepperoni":"1 oz","marinara":"0.25 cup","mozzarella":"2 oz"},"instructions":"Top crust with sauce, cheese and pepperoni; bake according to crust directions."},{"name":"Chicken bacon ranch flatbread","portions":{"flatbread":"1","cooked chicken":"4 oz","cooked bacon":"1 slice","ranch dressing":"1 tbsp","mozzarella":"1 oz"},"instructions":"Top flatbread and bake at 400°F until hot and cheese melts."},{"name":"Margherita pizza","portions":{"pizza crust":"1","tomato":"1","mozzarella":"2 oz","basil":"0.25 cup","olive oil":"1 tsp"},"instructions":"Top crust with tomato and cheese; bake according to crust directions; add basil."},{"name":"Steak and cheese pizza","portions":{"flatbread":"1","cooked steak":"4 oz","bell pepper":"0.5 cup","mozzarella":"2 oz"},"instructions":"Top flatbread with steak, pepper and cheese; bake at 400°F until hot."},{"name":"English muffin pizzas","portions":{"English muffin":"2","marinara":"0.25 cup","mozzarella":"2 oz","bell pepper":"0.25 cup"},"instructions":"Split muffins, top and bake at 400°F until cheese melts."},{"name":"Mediterranean chicken flatbread","portions":{"flatbread":"1","cooked chicken":"4 oz","feta":"1 oz","cucumber":"0.5 cup","Greek yogurt":"2 tbsp"},"instructions":"Warm flatbread and chicken; top with feta, cucumber and yogurt."},{"name":"Protein French toast","portions":{"whole wheat bread":"2 slices","eggs":"2","milk":"0.25 cup","Greek yogurt":"0.5 cup","berries":"0.5 cup"},"instructions":"Dip bread in beaten eggs and milk; cook both sides until set; top with yogurt and berries."},{"name":"Steak and egg bowl","portions":{"cooked steak":"4 oz","eggs":"2","potatoes":"1 cup","spinach":"1 cup"},"instructions":"Roast potatoes, scramble eggs and serve with warmed steak and spinach."},{"name":"Breakfast pizza","portions":{"flatbread":"1","eggs":"2","cheddar":"1 oz","bell pepper":"0.5 cup"},"instructions":"Scramble eggs and peppers; top flatbread with eggs and cheese and bake until melted."},{"name":"Beef and broccoli","portions":{"beef strips":"5 oz","broccoli":"1 cup","rice":"0.5 cup","soy sauce":"1 tbsp","ginger":"1 tsp"},"instructions":"Cook rice; stir-fry beef and broccoli with ginger and soy sauce until beef is safely cooked."},{"name":"Korean BBQ beef bowl","portions":{"ground beef":"5 oz","rice":"0.5 cup","carrots":"0.5 cup","soy sauce":"1 tbsp","sesame oil":"1 tsp"},"instructions":"Cook rice and beef to 160°F; season beef and serve with carrots."},{"name":"Hibachi steak and rice","portions":{"steak":"5 oz","rice":"0.5 cup","zucchini":"1 cup","soy sauce":"1 tbsp","olive oil":"1 tsp"},"instructions":"Cook rice; sear steak to 145°F and rest 3 minutes; sauté zucchini and serve."},{"name":"Steak burrito","portions":{"cooked steak":"4 oz","tortilla":"1","rice":"0.5 cup","black beans":"0.5 cup","salsa":"2 tbsp"},"instructions":"Cook rice, warm steak and beans; roll in tortilla with salsa."},{"name":"Chicken enchiladas","portions":{"cooked chicken":"4 oz","corn tortillas":"3","enchilada sauce":"0.5 cup","cheddar":"1 oz"},"instructions":"Fill tortillas with chicken, cover with sauce and cheese; bake at 375°F until hot."},{"name":"Street corn chicken bowl","portions":{"cooked chicken":"4 oz","corn":"0.5 cup","rice":"0.5 cup","Greek yogurt":"2 tbsp","lime":"1"},"instructions":"Cook rice and corn; mix yogurt and lime juice; assemble with chicken."},{"name":"Beef quesadilla","portions":{"ground beef":"4 oz","tortilla":"1","cheddar":"1 oz","bell pepper":"0.5 cup"},"instructions":"Cook beef to 160°F with pepper; fold into tortilla with cheese and toast."},{"name":"Chicken tortilla soup","portions":{"cooked chicken":"4 oz","chicken broth":"2 cups","black beans":"0.5 cup","tomatoes":"0.5 cup","tortilla":"1"},"instructions":"Simmer chicken, broth, beans and tomatoes; toast tortilla strips for topping."},{"name":"Homemade crunch wrap","portions":{"ground turkey":"4 oz","large tortilla":"1","tostada shell":"1","lettuce":"0.5 cup","cheddar":"1 oz","salsa":"2 tbsp"},"instructions":"Cook turkey to 165°F; layer fillings on tortilla, fold around tostada and toast."},{"name":"Tuna pasta salad","portions":{"canned tuna":"4 oz","pasta":"2 oz","Greek yogurt":"0.25 cup","celery":"0.5 cup"},"instructions":"Cook and cool pasta; mix with drained tuna, yogurt and celery; refrigerate."},{"name":"Garlic butter shrimp and rice","portions":{"shrimp":"5 oz","rice":"0.5 cup","butter":"1 tsp","garlic":"1 clove","broccoli":"1 cup"},"instructions":"Cook rice; sauté shrimp with butter and garlic until opaque and 145°F; steam broccoli."},{"name":"Honey glazed salmon","portions":{"salmon":"5 oz","honey":"1 tbsp","soy sauce":"1 tbsp","rice":"0.5 cup","green beans":"1 cup"},"instructions":"Brush salmon with honey and soy; bake to 145°F; serve with cooked rice and beans."},{"name":"Blackened fish tacos","portions":{"white fish":"5 oz","corn tortillas":"3","cabbage":"1 cup","lime":"1","paprika":"1 tsp"},"instructions":"Season fish and pan-cook to 145°F; serve in tortillas with cabbage and lime."},{"name":"Grilled shrimp bowl","portions":{"shrimp":"5 oz","rice":"0.5 cup","cucumber":"0.5 cup","avocado":"0.5"},"instructions":"Cook rice; grill shrimp until opaque and 145°F; assemble with vegetables."},{"name":"Lemon pepper tilapia","portions":{"tilapia":"5 oz","lemon":"1","black pepper":"0.5 tsp","potato":"1","green beans":"1 cup"},"instructions":"Roast potato; season fish and bake to 145°F; serve with steamed beans."},{"name":"Mississippi-style pot roast","portions":{"beef chuck roast":"2 lb","pepperoncini":"0.5 cup","beef broth":"1 cup","potatoes":"4"},"instructions":"Makes 4 servings. Slow-cook beef, broth and peppers until fork tender; add potatoes until tender."},{"name":"Slow cooker salsa chicken","portions":{"chicken breast":"1 lb","salsa":"1 cup","black beans":"1 cup","rice":"1 cup"},"instructions":"Makes 4 servings. Slow-cook thawed chicken and salsa to 165°F; shred, add beans and serve with cooked rice."},{"name":"Chicken and dumplings","portions":{"chicken broth":"2 cups","cooked chicken":"4 oz","mixed vegetables":"1 cup","flour":"0.5 cup","milk":"0.25 cup","baking powder":"1 tsp"},"instructions":"Simmer broth, chicken and vegetables; mix flour, milk and baking powder, drop spoonfuls into simmering soup and cook through."},{"name":"Air fryer steak bites","portions":{"steak":"5 oz","olive oil":"1 tsp","garlic powder":"0.5 tsp","potatoes":"1 cup"},"instructions":"Air-fry diced potatoes until tender; season steak cubes and air-fry to 145°F, rest 3 minutes."},{"name":"Air fryer chicken tenders","portions":{"chicken breast":"5 oz","egg":"1","breadcrumbs":"0.5 cup","olive oil":"1 tsp"},"instructions":"Dip chicken strips in egg and crumbs; air-fry at 400°F to 165°F."},{"name":"Air fryer salmon","portions":{"salmon":"5 oz","olive oil":"1 tsp","lemon":"1","asparagus":"1 cup"},"instructions":"Season salmon and air-fry at 390°F to 145°F; cook asparagus until tender."},{"name":"Garlic parmesan chicken bites","portions":{"chicken breast":"5 oz","parmesan":"2 tbsp","garlic":"1 clove","olive oil":"1 tsp","rice":"0.5 cup"},"instructions":"Cook chicken pieces to 165°F with garlic and oil; toss with parmesan and serve with cooked rice."},{"name":"Grilled chicken burrito bowl","portions":{"chicken breast":"5 oz","rice":"0.5 cup","black beans":"0.5 cup","corn":"0.5 cup","salsa":"2 tbsp"},"instructions":"Grill chicken to 165°F; cook rice, warm beans and corn, assemble with salsa."},{"name":"Pickle-brined grilled chicken nuggets","portions":{"chicken breast":"5 oz","pickle juice":"0.25 cup","olive oil":"1 tsp","paprika":"0.5 tsp"},"instructions":"Marinate chicken in refrigerator for 30 minutes; discard marinade and grill to 165°F."},{"name":"Teriyaki chicken takeout bowl","portions":{"chicken breast":"5 oz","rice":"0.5 cup","broccoli":"1 cup","teriyaki sauce":"2 tbsp"},"instructions":"Cook rice and broccoli; grill chicken to 165°F and toss with sauce."},{"name":"Turkey power bowl","portions":{"ground turkey":"5 oz","rice":"0.5 cup","black beans":"0.5 cup","lettuce":"1 cup","salsa":"2 tbsp"},"instructions":"Cook turkey to 165°F; assemble with cooked rice, beans, lettuce and salsa."},{"name":"Deli turkey protein sandwich","portions":{"turkey breast":"4 oz","whole wheat bread":"2 slices","lettuce":"1 cup","tomato":"0.5 cup","mustard":"1 tbsp"},"instructions":"Layer ingredients on bread; refrigerate until serving."},{"name":"Buffalo chicken tenders","portions":{"chicken breast":"5 oz","breadcrumbs":"0.25 cup","egg":"1","buffalo sauce":"2 tbsp"},"instructions":"Coat chicken in egg and crumbs; bake to 165°F and toss with sauce."},{"name":"Egg and turkey breakfast sandwich","portions":{"English muffin":"1","egg":"1","turkey sausage":"2 oz","cheddar":"1 oz"},"instructions":"Cook sausage to 165°F and egg until set; assemble on toasted muffin."},{"name":"Bagel banana and yogurt","portions":{"bagel":"1","banana":"1","Greek yogurt":"0.5 cup"},"instructions":"Toast bagel and serve with banana and yogurt."},{"name":"Applesauce pretzel snack","portions":{"applesauce":"0.5 cup","pretzels":"1 oz","water":"1 cup"},"instructions":"Pack applesauce and pretzels with water."},{"name":"Chocolate milk and turkey wrap","portions":{"chocolate milk":"1 cup","tortilla":"1","turkey breast":"3 oz","lettuce":"0.5 cup"},"instructions":"Roll turkey and lettuce in tortilla; serve with milk."}];
   const recipeIdeas={"Breakfast":"Blueberry overnight oats|Strawberry cheesecake oats|Greek yogurt pancakes|Banana protein pancakes|Turkey sausage breakfast bowl|Apple cinnamon oatmeal|Egg and cheese English muffin|Breakfast quesadilla|Breakfast burrito|Peanut butter banana toast","Lunch":"Buffalo chicken wrap|Chicken Caesar wrap|Avocado chicken salad|Turkey ranch wrap|Greek chicken pita|Chicken fajita bowl|BBQ chicken rice bowl|Turkey taco bowl|Honey mustard chicken wrap|Salmon rice bowl","Dinner":"Bang Bang chicken|Honey garlic chicken|Chicken egg roll bowl|Chicken parmesan pasta|Creamy Cajun chicken|Garlic steak bites and potatoes|Mexican street corn chicken|Teriyaki chicken|Orange chicken|Mediterranean chicken|Chicken fried rice|Turkey meatballs|Chicken Alfredo pasta|Lemon pepper salmon|Pineapple chicken|Chicken enchilada bowl|Chicken crust pizza|Cheeseburger bowl|Chicken bacon ranch pasta|Chicken lo mein","Snacks":"Frozen yogurt bark|Apple and peanut butter|Chocolate peanut butter oat bites|Cottage cheese fruit bowl|Strawberry yogurt bites|Homemade granola bars|Banana oatmeal muffins|Chocolate yogurt pudding|Fruit smoothie|Turkey and cheese roll-ups","Competition fueling":"Honey banana toast|Strawberry banana smoothie|Peanut butter and jelly sandwich|Honey oatmeal bites|Fruit and yogurt parfait|Chocolate milk and banana|Chicken and rice recovery bowl|Turkey and cheese bagel|Banana pancakes|Fruit and pretzels","Barbecue":"BBQ grilled chicken plate|Pulled BBQ chicken sandwich|BBQ turkey burger|Grilled BBQ pork tenderloin|BBQ chicken flatbread|BBQ salmon bowl"};
   detailedRecipeIdeas.push(...[{"name":"Buffalo chicken pizza","portions":{"pita":"1","cooked chicken":"4 oz","mozzarella":"1 oz","buffalo sauce":"1 tbsp"},"instructions":"Top pita and bake at 400°F until hot and cheese melts."},{"name":"Turkey pepperoni tortilla pizza","portions":{"tortilla":"1","turkey pepperoni":"1 oz","mozzarella":"2 oz","marinara":"0.25 cup"},"instructions":"Top tortilla and bake at 400°F until crisp."},{"name":"Tuna melt flatbread","portions":{"pita":"1","canned tuna":"4 oz","cheddar":"1 oz","Greek yogurt":"2 tbsp"},"instructions":"Mix tuna and yogurt, top pita with mixture and cheese, bake until hot."},{"name":"Tuna chickpea salad","portions":{"canned tuna":"4 oz","chickpeas":"0.5 cup","cucumber":"0.5 cup","olive oil":"1 tsp","lemon":"1"},"instructions":"Drain tuna and chickpeas, toss with remaining ingredients."},{"name":"Steak fajita bowl","portions":{"steak":"4 oz","cooked rice":"1 cup","bell pepper":"1 cup","olive oil":"1 tsp"},"instructions":"Sauté peppers, cook steak to 145°F and rest three minutes; slice and serve over rice."},{"name":"Lemon chicken pasta","portions":{"chicken breast":"4 oz","cooked pasta":"1.5 cups","spinach":"1 cup","lemon":"1","olive oil":"1 tsp"},"instructions":"Cook chicken to 165°F, toss with pasta, spinach, lemon and oil."},{"name":"Margherita flatbread","portions":{"pita":"1","mozzarella":"2 oz","tomato":"1","basil":"2 tbsp","olive oil":"1 tsp"},"instructions":"Top pita and bake at 400°F until cheese melts."},{"name":"Tuna avocado sandwich","portions":{"canned tuna":"4 oz","avocado":"0.5","bread":"2 slices","lemon":"1"},"instructions":"Mash avocado with lemon, mix with drained tuna and assemble."},{"name":"Steak and sweet potato","portions":{"steak":"4 oz","sweet potato":"1","green beans":"1 cup","olive oil":"1 tsp"},"instructions":"Roast vegetables; cook steak to 145°F and rest three minutes."},{"name":"BBQ chicken pizza","portions":{"pizza dough":"1 portion","cooked chicken":"4 oz","BBQ sauce":"2 tbsp","mozzarella":"2 oz","onion":"0.25 cup"},"instructions":"Top dough and bake according to dough package until cooked through."}]);
   recipeIdeas['Pizza, tuna, chicken and steak']="Buffalo chicken pizza|Turkey pepperoni tortilla pizza|Tuna melt flatbread|Tuna chickpea salad|Steak fajita bowl|Lemon chicken pasta|Margherita flatbread|Tuna avocado sandwich|Steak and sweet potato|BBQ chicken pizza";
+  Nutrition.expand(mealDatabase,detailedRecipeIdeas);
   const cwStages=[
  ['★★★ 3 Days Out','Maintain regular meals, snacks and hydration. Fuel training and recovery.',['Overnight oats with yogurt and fruit','Chicken rice bowl with vegetables','Salmon, potatoes and vegetables','Fruit and yogurt']],
  ['★★ 2 Days Out','Choose familiar balanced meals and drink normally.',['Eggs, toast and fruit','Turkey wrap with fruit','Chicken pasta and vegetables','Crackers and cheese']],
@@ -2160,7 +2184,12 @@
   function recipeActions(recipe,parent,canPlan){
     const tag=document.createElement('small');tag.textContent='Suggested use: '+recipeTags(recipe).join(' · ');parent.append(tag);const status=document.createElement('p');const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.type='button';parent.appendChild(b);b.onclick=async()=>{b.disabled=true;try{await fn();status.textContent='Saved.';}catch(err){status.textContent=err.message;}finally{b.disabled=false;}};};
     button('Add to Weekly Shopping Cart',()=>addRecipeToCart(recipe));
-    if(canPlan){const day=document.createElement('select'),slot=document.createElement('select');for(const v of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'])day.add(new Option(v,v));for(const v of ['breakfast','lunch','dinner','snack'])slot.add(new Option(v,v));parent.append(day,slot);button('Add to Meal Planner',async()=>{if(!window.currentMealPlan?.[day.value])throw Error('Generate or load a weekly plan first.');if(window.currentMealPlan[day.value][slot.value]?.locked)throw Error('Unlock this meal first.');window.currentMealPlan[day.value][slot.value]=recipe;displayMealPlan(window.currentMealPlan,window.currentMealDailyTarget);await saveMealPlan();});}
+    if(canPlan){const day=document.createElement('select'),slot=document.createElement('select');for(const v of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'])day.add(new Option(v,v));for(const v of ['breakfast','lunch','dinner','snack'])slot.add(new Option(v,v));day.value=todayName();slot.value=weeklySlots.find(k=>mealDatabase[categoryFor(k)].some(m=>m.name===recipe.name))||'breakfast';day.setAttribute('aria-label','Plan day');slot.setAttribute('aria-label','Meal slot');parent.append(day,slot);button('Add to Meal Planner',async()=>{if(!window.currentMealPlan){
+        if(e('noMealPlan').style.display!=='block')throw Error('Wait for your saved plan to load.');
+        window.currentMealPlan=Object.fromEntries(advancedDays.map(d=>[d,Object.fromEntries(advancedSlots.map(t=>[t,emptyMeal()]))]));
+      }
+      if(!ingredientMatch(recipe))throw Error('Check food preferences first.');
+      if(window.currentMealPlan[day.value][slot.value]?.locked)throw Error('Unlock this meal first.');window.currentMealPlan[day.value][slot.value]=recipe;displayMealPlan(window.currentMealPlan,window.currentMealDailyTarget);if(!await saveMealPlan())throw Error('Unable to save this meal. Retry in Weekly Planner.');});}
     else {const note=document.createElement('p');note.textContent='Meal planner nutrition totals require verified nutrition data for this recipe.';parent.appendChild(note);}
     parent.appendChild(status);
   }
@@ -2171,12 +2200,21 @@
     const filter=(label,options)=>{const l=add('label',label),sel=add('select','',l);for(const v of options)sel.add(new Option(v,v));return sel;};
     const protein=filter('Protein source',['All','Chicken','Beef / steak','Turkey','Seafood','Pork','Egg','Plant-based ingredients']);
     const method=filter('Preparation',['All','Air fryer','Slow cooker','Grill','Bake','Stovetop','No cook']);
-    const results=add('div','');
-    const matches=(recipe)=>{const hay=(recipe.name+' '+Object.keys(recipe.portions||{}).join(' ')).toLowerCase(),ins=(recipe.instructions||'').toLowerCase();const p={'Chicken':/chicken/,'Beef / steak':/beef|steak/,'Turkey':/turkey/,'Seafood':/tuna|salmon|shrimp|fish|tilapia/,'Pork':/pork|bacon|ham/,'Egg':/egg/,'Plant-based ingredients':/beans|lentils|tofu|chickpeas/};const m={'Air fryer':/air.fry/,'Slow cooker':/slow.cook/,'Grill':/grill/,'Bake':/bake|roast/,'Stovetop':/simmer|skillet|stir.fry|sauté|pan.cook/,'No cook':/refrigerate|assemble|layer|pack/};return hay.includes(search.value.trim().toLowerCase())&&(protein.value==='All'||p[protein.value].test(hay))&&(method.value==='All'||m[method.value].test(ins));};
-    function card(recipe,known){const details=add('details','',results);add('summary',recipe.name,details);const base=add('label','Recipe quantity multiplier',details),factor=add('input','',base);factor.type='number';factor.min='0.5';factor.max='12';factor.step='0.5';factor.value='1';const info=add('p','',details),actions=add('div','',details);if(recipe.instructions)add('p',recipe.instructions,details);function refresh(){const f=Number(factor.value);actions.replaceChildren();if(!Number.isFinite(f)||f<0.5||f>12){info.textContent='Enter a multiplier between 0.5 and 12.';return;}const scaled={...recipe,portions:Object.fromEntries(Object.entries(recipe.portions||{}).map(([k,v])=>{const m=String(v).match(/^(\\d+(?:\\.\\d+)?)\\s*(.*)$/);return [k,m?String(Math.round(Number(m[1])*f*1000)/1000)+(m[2]?' '+m[2]:''):String(v)];}))};if(known)for(const k of ['cals','protein','carbs','fat'])scaled[k]=Math.round(recipe[k]*f*10)/10;info.textContent=Object.entries(scaled.portions).map(([k,v])=>v+' '+k).join('; ')+(known?' | Estimated: '+scaled.cals+' kcal, '+scaled.protein+' g protein, '+scaled.carbs+' g carbs, '+scaled.fat+' g fat':' | Nutrition not verified');recipeActions(scaled,actions,known);}factor.onchange=refresh;refresh();
+    search.setAttribute('aria-label','Search recipes');
+    const use=filter('Occasion',['All','Saved favorites',...Nutrition.occasions]);
+    const macro=filter('Nutrition',['All','Protein over 25 g','Carbs over 50 g','Under 400 kcal']);
+    const results=add('div','');results.className='recipe-results';
+    const matches=(recipe)=>{if(!ingredientMatch(recipe))return false;
+      if(use.value==='Saved favorites'?!liked().includes(recipe.name):use.value!=='All'&&!Nutrition.meta(recipe).tags.includes(use.value))return false;
+      if(macro.selectedIndex&&![true,recipe.protein>25,recipe.carbs>50,recipe.cals<400][macro.selectedIndex])return false;
+      const hay=(recipe.name+' '+Object.keys(recipe.portions||{}).join(' ')).toLowerCase(),ins=(recipe.instructions||'').toLowerCase();const p={'Chicken':/chicken/,'Beef / steak':/beef|steak/,'Turkey':/turkey/,'Seafood':/tuna|salmon|shrimp|fish|tilapia/,'Pork':/pork|bacon|ham/,'Egg':/egg/,'Plant-based ingredients':/beans|lentils|tofu|chickpeas/};const m={'Air fryer':/air.fry/,'Slow cooker':/slow.cook/,'Grill':/grill/,'Bake':/bake|roast/,'Stovetop':/simmer|skillet|stir.fry|sauté|pan.cook/,'No cook':/refrigerate|assemble|layer|pack/};return hay.includes(search.value.trim().toLowerCase())&&(protein.value==='All'||p[protein.value].test(hay))&&(method.value==='All'||(method.value==='No cook'?Nutrition.meta(recipe).method==='No cook':m[method.value].test(ins)||Nutrition.meta(recipe).method===method.value));};
+    function card(recipe,known){const details=add('details','',results);const title=add('summary',recipe.name,details);mealArt(title,recipe);
+      const meta=Nutrition.meta(recipe);add('small','~'+meta.minutes+' min · '+meta.method+(known?' · '+recipe.cals+' kcal':''),title);
+      favorite(details,recipe);const base=add('label','Recipe quantity multiplier',details),factor=add('input','',base);factor.type='number';factor.min='0.5';factor.max='12';factor.step='0.5';factor.value='1';const info=add('p','',details),actions=add('div','',details);add('p',directions(recipe),details);function refresh(){const f=Number(factor.value);actions.replaceChildren();if(!Number.isFinite(f)||f<0.5||f>12){info.textContent='Enter a multiplier between 0.5 and 12.';return;}const scaled={...recipe,portions:Object.fromEntries(Object.entries(recipe.portions||{}).map(([k,v])=>{return [k,Nutrition.scale(v,f)];}))};if(known)for(const k of ['cals','protein','carbs','fat'])scaled[k]=Math.round(recipe[k]*f*10)/10;info.textContent=Object.entries(scaled.portions).map(([k,v])=>v+' '+k).join('; ')+(known?' | Estimated: '+scaled.cals+' kcal, '+scaled.protein+' g protein, '+scaled.carbs+' g carbs, '+scaled.fat+' g fat':' | Nutrition not verified');recipeActions(scaled,actions,known);}factor.onchange=refresh;refresh();
     }
-    function render(){results.replaceChildren();const seen=new Set();for(const category of Object.keys(mealDatabase)){const meals=eligibleMeals(category).filter(matches);if(!meals.length)continue;add('h3',category,results);for(const meal of meals){seen.add(meal.name.toLowerCase());card(meal,true);}}add('h3','Detailed recipes — nutrition not yet verified',results);for(const recipe of detailedRecipeIdeas){if(seen.has(recipe.name.toLowerCase())||!matches(recipe))continue;seen.add(recipe.name.toLowerCase());card(recipe,false);} }
-    search.oninput=render;protein.onchange=render;method.onchange=render;render();
+    function render(){results.replaceChildren();const seen=new Set();for(const category of Object.keys(mealDatabase)){const meals=eligibleMeals(category).filter(matches);if(!meals.length)continue;add('h3',({breakfasts:'Breakfast',lunches:'Lunch',dinners:'Dinner',snacks:'Snacks'})[category]||category,results);for(const meal of meals){seen.add(meal.name.toLowerCase());card(meal,true);}}let more=false;for(const recipe of detailedRecipeIdeas){if(seen.has(recipe.name.toLowerCase())||!matches(recipe))continue;seen.add(recipe.name.toLowerCase());if(!more)add('h3','More recipes · nutrition unavailable',results);more=true;card(recipe,false);}
+      if(!seen.size)add('p','No matches. Change the filters or search.',results); }
+    use.onchange=macro.onchange=render;search.oninput=render;protein.onchange=render;method.onchange=render;render();
   };
   e('competitionFuelingBtn').onclick=()=>{const root=e('competitionFuelingPanel');root.hidden=!root.hidden;root.replaceChildren();if(root.hidden)return;for(const [title,guide,examples] of competitionFueling){const card=document.createElement('div');card.className='card';for(const [tag,value] of [['h3',title],['p',guide],['p',examples]]){const el=document.createElement(tag);el.textContent=value;card.appendChild(el);}root.appendChild(card);}};
 
@@ -2214,15 +2252,16 @@
 
       days.forEach(day => {
         plan[day] = {
-          breakfast: getRandomMeal('breakfasts',day),
-          lunch: getRandomMeal('lunches',day),
-          dinner: getRandomMeal('dinners',day),
-          snack: getRandomMeal('snacks',day)
+          breakfast: window.currentMealPlan?.[day]?.breakfast?.locked?window.currentMealPlan[day].breakfast:getRandomMeal('breakfasts',day),
+          lunch: window.currentMealPlan?.[day]?.lunch?.locked?window.currentMealPlan[day].lunch:getRandomMeal('lunches',day),
+          dinner: window.currentMealPlan?.[day]?.dinner?.locked?window.currentMealPlan[day].dinner:getRandomMeal('dinners',day),
+          snack: window.currentMealPlan?.[day]?.snack?.locked?window.currentMealPlan[day].snack:getRandomMeal('snacks',day)
         };
       });
 
       for(const day of days)for(const k of ['breakfast','lunch','dinner','snack'])if(window.currentMealPlan?.[day]?.[k]?.locked)plan[day][k]=window.currentMealPlan[day][k];
       if(weeklyAdult())for(const day of days)weeklyFitDay(plan[day],dailyTarget,day);
+      refineMealVariety(plan);
       console.log('Plan created:', plan);
 
       // Store in component state
@@ -2237,11 +2276,19 @@
     }
   }
 
-  let weeklySelected='Monday';
+  let weeklySelected=todayName();
   const weeklySlots=['breakfast','lunch','dinner','snack'];
   function plannerStage(day){const date=e('plannerCompetitionDate').value;if(!date)return '';const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];const i=days.indexOf(day);if(i<0)return '';const start=Date.parse(mealWeekId()+'T00:00:00Z'),delta=Math.round((Date.parse(date+'T00:00:00Z')-start)/86400000)-i;return ({3:'3 Days Out',2:'2 Days Out',1:'1 Day Out',0:'Competition Day',[-1]:'Recovery Day'})[delta]||'';}
   function recipeTags(m){const name=m.name.toLowerCase(),tags=['Everyday Training','3 Days Out','2 Days Out','Recovery Day'];if(/rice|toast|banana|oat|pasta|potato|yogurt|sandwich|chicken/.test(name))tags.push('1 Day Out');if(/banana|toast|rice|oat|yogurt|pretzel|sandwich/.test(name))tags.push('Competition Day');return tags;}
-  function plannerPool(category,day){const pool=eligibleMeals(category),stage=plannerStage(day);if(!stage)return pool;const preferred=pool.filter(m=>recipeTags(m).includes(stage));return preferred.length?preferred:pool;}
+  function plannerPool(category,day){
+    const pool=eligibleMeals(category).filter(m=>Nutrition.allowed(m,pref())),stage=plannerStage(day);
+    const preferred=stage?pool.filter(m=>recipeTags(m).includes(stage)):[];
+    return Nutrition.prioritize(preferred.length?preferred:pool,pref(),day,liked());
+  }
+  function refineMealVariety(plan){
+    const missed=Nutrition.vary(plan,weeklySlots,(k,d)=>plannerPool(categoryFor(k),d),pref().repeat);
+    e('varietyStatus').textContent=missed?'Some meals repeat more often because choices are limited.':'';
+  };
   function plannerDateKey(){return 'cutiq-competition-date-'+auth.currentUser?.uid;}
   e('plannerCompetitionDate').onchange=()=>{if(auth.currentUser)localStorage.setItem(plannerDateKey(),e('plannerCompetitionDate').value);if(window.currentMealPlan)displayMealPlan(window.currentMealPlan,window.currentMealDailyTarget);};
   function weeklyFitDay(meals,target,day){
@@ -2250,11 +2297,11 @@
     const pools=slots.map(k=>plannerPool(k==='lunch'?'lunches':k+'s',day));
     if(!slots.length||pools.some(p=>!p.length))return;
     let best=null,score=Infinity;
-    for(let i=0;i<600;i++){const candidate={...meals};slots.forEach((k,j)=>candidate[k]=pools[j][Math.floor(Math.random()*pools[j].length)]);const total=weeklySlots.reduce((n,k)=>n+(Number(candidate[k]?.cals)||0),0);const diff=Math.abs(total-target);if(diff<score){score=diff;best=candidate;}}
+    for(let i=0;i<600;i++){const candidate={...meals};slots.forEach((k,j)=>candidate[k]=pools[j][Math.floor(Math.random()*pools[j].length)]);const total=weeklySlots.reduce((n,k)=>n+(Number(candidate[k]?.cals)||0),0);const diff=Math.abs(total-target);if(diff<score){score=diff;best=candidate;}if(diff<=target*0.05)break;}
     if(best)for(const k of slots)meals[k]={...best[k],locked:false};
   }
   function displayMealPlan(plan,dailyTarget){
-    const root=e('weeklyMeals');root.replaceChildren();if(!plan)return;
+    renderNutrition();renderHome();const root=e('weeklyMeals');root.replaceChildren();if(!plan)return;
     const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].filter(d=>plan[d]);
     if(!days.includes(weeklySelected))weeklySelected=days[0];if(!weeklySelected)return;
     const add=(tag,t,parent=root,cls)=>{const n=document.createElement(tag);n.textContent=t;if(cls)n.className=cls;parent.append(n);return n;};
@@ -2270,13 +2317,16 @@
     button(locked?'Unlock Day':'Lock Day',()=>setMealLocks(weeklySlots,!locked),actions);
     function replace(d,k){if(plan[d][k]?.locked)return;const choices=plannerPool(k==='lunch'?'lunches':k+'s',d).filter(m=>m.name!==plan[d][k]?.name);if(choices.length)plan[d][k]={...choices[Math.floor(Math.random()*choices.length)],locked:false};}
     button('Regenerate Day',()=>{weeklySlots.forEach(k=>replace(day,k));if(weeklyAdult())weeklyFitDay(meals,updateCalorieTarget(),day);refresh();},actions);
-    button('Regenerate Week',()=>{if(confirm('Replace all unlocked meals this week?')){days.forEach(d=>{weeklySlots.forEach(k=>replace(d,k));if(weeklyAdult())weeklyFitDay(plan[d],updateCalorieTarget(),d);});refresh();}},actions);
+    button('Regenerate Week',()=>{if(confirm('Replace all unlocked meals this week?')){days.forEach(d=>{weeklySlots.forEach(k=>replace(d,k));if(weeklyAdult())weeklyFitDay(plan[d],updateCalorieTarget(),d);});refineMealVariety(plan);refresh();}},actions);
     button('Lock Entire Week',()=>{for(const d of days)for(const k of weeklySlots)if(plan[d][k])plan[d][k]={...plan[d][k],locked:true};refresh();},actions);button('Unlock Entire Week',()=>{for(const d of days)for(const k of weeklySlots)if(plan[d][k])plan[d][k]={...plan[d][k],locked:false};refresh();},actions);button('Print Week',printMealPlan,actions);
-    for(const k of weeklySlots){const m=meals[k];if(!m)continue;const card=add('article','',root,'weekly-meal-card');add('small',k.toUpperCase()+(m.locked?' · LOCKED':''),card);add('h3',m.name,card);add('small','Suggested use: '+recipeTags(m).join(' · '),card);add('p',[m.cals+' kcal',m.protein+' g protein',m.carbs+' g carbs',m.fat+' g fat'].join(' · '),card);add('small',m.usdaSources?.length&&m.usdaSources.every(x=>x.fdcId)?'USDA-sourced estimate':'Estimated nutrition',card);const bar=add('div','',card,'weekly-actions');
-    button('View Recipe',()=>{const dialog=document.createElement('dialog');dialog.className='weekly-recipe-dialog';add('h3',m.name,dialog);for(const [name,qty] of Object.entries(m.portions||{}))add('p',name+': '+qty,dialog);add('p',m.instructions||'Follow package cooking directions and use safe cooking temperatures.',dialog);if(m.minutes)add('p',m.minutes+' minutes',dialog);button('Close',()=>dialog.close(),dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();},bar);
+    for(const k of weeklySlots){const m=meals[k];if(!m)continue;const card=add('article','',root,'weekly-meal-card');add('small',k.toUpperCase()+(m.locked?' · LOCKED':''),card);add('h3',m.name,card);mealArt(card,m);if(m.name!=='Choose a meal'){
+      const meta=Nutrition.meta(m);add('small','~'+meta.minutes+' min · '+meta.method+' · '+meta.tags.slice(0,2).join(' · '),card);
+      if(Nutrition.conflict(m,pref()))add('strong','Check ingredients against allergies.',card,'meal-warning');
+    }add('p',[m.cals+' kcal',m.protein+' g protein',m.carbs+' g carbs',m.fat+' g fat'].join(' · '),card);add('small',m.usdaSources?.length&&m.usdaSources.every(x=>x.fdcId)?'USDA-sourced estimate':'Estimated nutrition',card);const bar=add('div','',card,'weekly-actions');
+    if(m.name!=='Choose a meal'){button('View Recipe',()=>showMeal(m),bar);favorite(bar,m);}
     const swap=button('Regenerate',()=>{replace(day,k);refresh();},bar);swap.disabled=!!m.locked;
     button(m.locked?'Unlock':'Lock Meal',()=>setMealLocks([k],!m.locked),bar);
-    const select=add('select','',card);select.add(new Option('Choose another recipe…',''));const choices=eligibleMeals(k==='lunch'?'lunches':k+'s');choices.forEach((x,i)=>select.add(new Option(x.name,String(i))));select.disabled=!!m.locked;select.onchange=()=>{if(select.value!==''){meals[k]={...choices[Number(select.value)],locked:false};refresh();}};
+    const select=add('select','',card);select.add(new Option('Choose another recipe…',''));const choices=eligibleMeals(categoryFor(k)).filter(x=>Nutrition.allowed(x,pref()));choices.forEach((x,i)=>select.add(new Option(x.name,String(i))));select.disabled=!!m.locked;select.onchange=()=>{if(select.value!==''){meals[k]={...choices[Number(select.value)],locked:false};refresh();}};
     }
     e('mealPlanContainer').style.display='block';e('noMealPlan').style.display='none';
   }
@@ -2322,14 +2372,14 @@
     e('noMealPlan').style.display='none';
     e('mealSaveStatus').textContent='Loading saved weekly meals…';
     try {
-      e('plannerCompetitionDate').value=localStorage.getItem(plannerDateKey())||'';
+      restoreFoodSettings();e('plannerCompetitionDate').value=localStorage.getItem(plannerDateKey())||'';
       e('mealAvoid').value=(Array.isArray(userProfile?.mealAvoid)?userProfile.mealAvoid:[]).join(', ');
       const weekId=mealWeekId();
       let snap=await getDoc(doc(db,'athletes',user.uid,'mealPlans',weekId));
       if(!snap.exists())snap=await getDoc(doc(db,'athletes',user.uid,'mealPlans',new Date().toISOString().split('T')[0]));
       if(auth.currentUser?.uid!==user.uid)return;
       if(!snap.exists()){
-        e('noMealPlan').style.display='block';
+        renderNutrition();e('noMealPlan').style.display='block';
         e('mealSaveStatus').textContent='No saved plan for this week.';
         return;
       }
@@ -2376,16 +2426,16 @@
     printWindow.print();
   }
 
-  function showMealFilters() {
-    const filters = prompt('Filter meals by:\n1 = Low Calorie (<400)\n2 = High Protein (>25g)\n3 = High Carb (>50g)\n4 = Clear filters\n\nEnter number:', '0');
+  function showMealFilters(){goMeal('Recipes');e('recipeLibrary').querySelector('input')?.focus();}
 
-    if (!filters || filters === '0' || filters === '4') {
-      alert('Filters cleared');
-      return;
-    }
 
-    alert('Meal filter: ' + (filters === '1' ? 'Low Calorie' : filters === '2' ? 'High Protein' : 'High Carb') + '\nThis feature coming soon!');
-  }
+
+
+
+
+
+
+
 
   // Setup meal planner buttons
   if (e('generatePlanBtn')) {
@@ -2667,25 +2717,25 @@
   };
 
   const scannerApi='https://cutiq-food-api.kennymaynard-07.workers.dev';
-  let scannerStream=null,scannerRunning=false,scannerFavorites=new Set();
+  let cameraSession=0,scannerStream=null,scannerRunning=false,scannerFavorites=new Set();
   function scannerUser(){if(!auth.currentUser||coachMode)throw Error('Sign in as an athlete to use the food log.');return auth.currentUser.uid;}
   function scannerId(food){return String(food.id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,100);}
   function scannerQuantity(input){const grams=Number(input.value);if(!Number.isFinite(grams)||grams<=0||grams>10000)throw Error('Enter a serving quantity between 0 and 10,000 g.');return grams;}
   function scannerNutrients(food,grams){return Object.fromEntries(['energyKcal','protein','carbs','fat'].map(k=>{const value=food.nutrients?.[k];return [k,typeof value==='number'&&Number.isFinite(value)&&value>=0?Math.round(value*grams/100*10)/10:null];}));}
   async function scannerFetch(path){const response=await fetch(scannerApi+path,{signal:AbortSignal.timeout(15000)});const data=await response.json();if(!response.ok)throw Error(data.error||'Food lookup unavailable.');return data;}
-  function stopBarcodeCamera(){scannerRunning=false;scannerStream?.getTracks().forEach(track=>track.stop());scannerStream=null;const video=e('barcodeCamera');if(video){video.srcObject=null;video.hidden=true;e('stopBarcodeCamera').hidden=true;e('startBarcodeCamera').hidden=false;}}
+  function stopBarcodeCamera(){++cameraSession;scannerRunning=false;scannerStream?.getTracks().forEach(track=>track.stop());scannerStream=null;const video=e('barcodeCamera');if(video){video.srcObject=null;video.hidden=true;e('stopBarcodeCamera').hidden=true;e('startBarcodeCamera').hidden=false;}}
   async function lookupScannerBarcode(code){
     code=String(code||'').trim();if(!/^\d{8,14}$/.test(code))throw Error('Enter an 8–14 digit UPC/EAN barcode.');
     e('scannerStatus').textContent='Looking up barcode…';const data=await scannerFetch('/barcode?code='+encodeURIComponent(code));await showScannerFoods([data.food]);e('scannerStatus').textContent='Product from Open Food Facts. Check the package label for accuracy.';
   }
   e('lookupBarcode').onclick=()=>lookupScannerBarcode(e('barcodeInput').value).catch(err=>e('scannerStatus').textContent=err.message);
   e('startBarcodeCamera').onclick=async()=>{
-    const status=e('barcodeCameraStatus');
+    stopBarcodeCamera();const session=cameraSession,status=e('barcodeCameraStatus');
     try{
       scannerUser();if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera access is not available in this browser. Use manual barcode entry.');
       if(!('BarcodeDetector' in window))throw Error('This browser does not support camera barcode detection. Use manual barcode entry.');
       const formats=await BarcodeDetector.getSupportedFormats(),supported=['ean_13','ean_8','upc_a','upc_e','itf'].filter(x=>formats.includes(x));if(!supported.length)throw Error('No supported barcode formats are available. Use manual entry.');
-      const detector=new BarcodeDetector({formats:supported});scannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const video=e('barcodeCamera');video.srcObject=scannerStream;video.hidden=false;await video.play();scannerRunning=true;e('startBarcodeCamera').hidden=true;e('stopBarcodeCamera').hidden=false;status.textContent='Point the camera at a product barcode.';
+      const detector=new BarcodeDetector({formats:supported});const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(session!==cameraSession){stream.getTracks().forEach(t=>t.stop());return;}scannerStream=stream;const video=e('barcodeCamera');video.srcObject=scannerStream;video.hidden=false;await video.play();if(session!==cameraSession)return;scannerRunning=true;e('startBarcodeCamera').hidden=true;e('stopBarcodeCamera').hidden=false;status.textContent='Point the camera at a product barcode.';
       const scan=async()=>{if(!scannerRunning)return;try{const results=await detector.detect(video);const raw=results.find(x=>/^\d{8,14}$/.test(x.rawValue))?.rawValue;if(raw){e('barcodeInput').value=raw;stopBarcodeCamera();status.textContent='Barcode detected.';await lookupScannerBarcode(raw);return;}}catch(err){stopBarcodeCamera();status.textContent='Camera scan failed. Use manual barcode entry.';return;}if(scannerRunning)requestAnimationFrame(scan);};requestAnimationFrame(scan);
     }catch(err){stopBarcodeCamera();status.textContent=err.message;}
   };
@@ -2702,7 +2752,7 @@
       const serving=document.createElement('label');serving.textContent='Serving quantity (grams)';const input=document.createElement('input');input.type='number';input.min='0.1';input.max='10000';input.step='any';input.value=String(food.servingGrams>0?food.servingGrams:100);serving.append(input);card.append(serving);
       const servingNote=document.createElement('p');servingNote.textContent=food.servingLabel?'Source serving: '+food.servingLabel+(food.servingGrams?'':' (gram equivalent unavailable; defaulting to 100 g).'):'Serving size not provided; defaulting to 100 g.';card.append(servingNote);
       const facts=document.createElement('p');const renderFacts=()=>{try{const n=scannerNutrients(food,scannerQuantity(input)),display=(v,unit)=>v==null?'Not provided':v+' '+unit;facts.textContent='Energy: '+display(n.energyKcal,'kcal')+' · Protein: '+display(n.protein,'g')+' · Carbohydrates: '+display(n.carbs,'g')+' · Fat: '+display(n.fat,'g');}catch{facts.textContent='Enter a valid serving quantity.';}};input.oninput=renderFacts;renderFacts();card.append(facts);
-      const date=document.createElement('input');date.type='date';date.value=new Date().toLocaleDateString('en-CA');date.setAttribute('aria-label','Food log date');const logSlot=document.createElement('select');logSlot.setAttribute('aria-label','Meal for food log');for(const slot of ['breakfast','lunch','dinner','snack'])logSlot.add(new Option(slot,slot));card.append(date,logSlot);
+      const date=document.createElement('input');date.type='date';date.value=localDay();date.setAttribute('aria-label','Food log date');const logSlot=document.createElement('select');logSlot.setAttribute('aria-label','Meal for food log');for(const slot of ['breakfast','lunch','dinner','snack'])logSlot.add(new Option(slot,slot));card.append(date,logSlot);
       const feedback=document.createElement('p');feedback.setAttribute('role','status');
       const action=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=async()=>{b.disabled=true;try{const uid=scannerUser(),grams=scannerQuantity(input);await fn(uid,grams);await saveRecentFood(food);await refreshScannerCollections();feedback.textContent='Saved.';}catch(err){feedback.textContent=err.message;}finally{b.disabled=false;}};card.append(b);return b;};
       action('Log food',async(uid,grams)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date.value))throw Error('Choose a date.');const id=crypto.randomUUID();await setDoc(doc(db,'athletes',uid,'foodLog',id),{id,food,grams,nutrients:scannerNutrients(food,grams),date:date.value,meal:logSlot.value,createdAt:new Date().toISOString()});});
@@ -2714,11 +2764,12 @@
     }
   }
   async function refreshScannerCollections(){
-    const uid=scannerUser(),[recent,favorites,logs]=await Promise.all(['recentFoods','favoriteFoods','foodLog'].map(kind=>getDocs(collection(db,'athletes',uid,kind))));if(auth.currentUser?.uid!==uid)return;
+    const request=++logRequest,uid=scannerUser(),[recent,favorites,logs]=await Promise.all(['recentFoods','favoriteFoods','foodLog'].map(kind=>getDocs(collection(db,'athletes',uid,kind))));if(auth.currentUser?.uid!==uid||request!==logRequest)return;
+    logState={uid,entries:logs.docs.map(x=>({...x.data(),id:x.id}))};renderNutrition();
     scannerFavorites=new Set(favorites.docs.map(item=>item.id));
     const renderList=(root,items,empty)=>{root.replaceChildren();if(!items.length){root.textContent=empty;return;}for(const item of items){const button=document.createElement('button');button.type='button';button.textContent=String(item.food?.description||'Food')+' · '+String(item.food?.source||'Unknown source');button.onclick=()=>showScannerFoods([item.food]);root.append(button);}};
     renderList(e('recentFoods'),recent.docs.map(x=>x.data()).sort((a,b)=>String(b.usedAt).localeCompare(String(a.usedAt))).slice(0,12),'No recent foods yet.');renderList(e('favoriteFoods'),favorites.docs.map(x=>x.data()).slice(0,50),'No favorite foods yet.');
-    const root=e('foodLogEntries');root.replaceChildren();const entries=logs.docs.sort((a,b)=>String(b.data().date).localeCompare(String(a.data().date))||String(b.data().createdAt).localeCompare(String(a.data().createdAt))).slice(0,30);if(!entries.length)root.textContent='No logged foods yet.';for(const entry of entries){const data=entry.data(),row=document.createElement('div'),text=document.createElement('span'),remove=document.createElement('button');text.textContent=data.date+' · '+data.meal+' · '+data.food.description+' · '+data.grams+' g · '+data.food.source+' ';remove.type='button';remove.textContent='Remove';remove.onclick=async()=>{try{if(auth.currentUser?.uid!==uid)throw Error('Account changed.');await deleteDoc(entry.ref);await refreshScannerCollections();}catch(err){e('scannerStatus').textContent=err.message;}};row.append(text,remove);root.append(row);}
+    const root=e('foodLogEntries');root.replaceChildren();const entries=logs.docs.sort((a,b)=>String(b.data().date).localeCompare(String(a.data().date))||String(b.data().createdAt).localeCompare(String(a.data().createdAt))).slice(0,30);if(!entries.length)root.textContent='No logged foods yet.';for(const entry of entries){const data=entry.data(),row=document.createElement('div'),text=document.createElement('span'),remove=document.createElement('button');text.textContent=data.date+' · '+data.meal+' · '+data.food.description+' · '+(data.servings?data.servings+' planned portion · ':data.grams+' g · ')+data.food.source+' ';remove.type='button';remove.textContent='Remove';remove.onclick=async()=>{try{if(auth.currentUser?.uid!==uid)throw Error('Account changed.');await deleteDoc(entry.ref);await refreshScannerCollections();}catch(err){e('scannerStatus').textContent=err.message;}};row.append(text,remove);root.append(row);}
   }
 
   const advancedDays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -2735,7 +2786,219 @@
   advancedAction('saveTemplate',()=>{const name=e('templateName').value.trim();if(!name||!window.currentMealPlan)throw Error('Enter a name and create a plan first.');const all=templates().filter(t=>t.name!==name);all.push({name,plan:window.currentMealPlan});localStorage.setItem(templateKey(),JSON.stringify(all.slice(-20)));refreshTemplates();});
   advancedAction('loadTemplate',async()=>{const t=templates()[Number(e('templateSelect').value)];if(!t)throw Error('Choose a saved template.');if(!confirm('Replace current plan with this template?'))return;await applyAdvancedPlan(t.plan);});
   e('templateSelect').onfocus=refreshTemplates;
-  advancedAction('prepSummary',()=>{const p=window.currentMealPlan;if(!p)throw Error('Create a plan first.');const out=e('prepOutput');out.replaceChildren();for(const d of advancedDays){const h=document.createElement('h4');h.textContent=d;out.append(h);for(const t of advancedSlots){const m=p[d]?.[t];if(!m)continue;const row=document.createElement('p');row.textContent=t+': '+m.name+' — '+Object.entries(m.portions||{}).map(([k,v])=>v+' '+k).join(', ')+(m.instructions?' | '+m.instructions:'');out.append(row);}}const note=document.createElement('p');note.textContent='Refrigerate perishables promptly; freeze portions intended for later in the week.';out.append(note);});
+  advancedAction('prepSummary',()=>{const p=window.currentMealPlan;if(!p)throw Error('Create a plan first.');const out=e('prepOutput');out.replaceChildren();
+    create(out,'h3','Sunday prep · '+(pref().family||1)+' serving(s) per locked meal');
+    create(out,'p','Check your pantry, group ingredients for locked meals and set aside portable snacks. Prepare later meals closer to serving or freeze portions.');
+    const list=create(out,'ul');
+    for(const [name,amount] of groceryTotals(p,pref().family||1))create(list,'li',amount+' '+name);
+    if(!list.children.length)create(out,'p','Lock meals to total your shopping quantities.');
+    for(const d of advancedDays){const h=document.createElement('h4');h.textContent=d;out.append(h);for(const t of advancedSlots){const m=p[d]?.[t];if(!m)continue;const row=document.createElement('p');row.textContent=t+': '+m.name+' — '+Object.entries(m.portions||{}).map(([k,v])=>v+' '+k).join(', ')+(m.instructions?' | '+m.instructions:'');out.append(row);}}const note=document.createElement('p');note.textContent='Refrigerate perishables promptly; freeze portions intended for later in the week.';out.append(note);});
+  function todayName(){return new Date().toLocaleDateString('en-US',{weekday:'long'});}
+  const pref=()=>userProfile?.mealSettings||{};
+  const categoryFor=k=>k==='lunch'?'lunches':k+'s';
+  const goMeal=view=>document.querySelector('#mealBubbleNav [data-section="'+view+'"]').click();
+  const create=(parent,tag,text='',cls='')=>{
+    const node=document.createElement(tag);node.textContent=text;node.className=cls;parent.append(node);return node;
+  };
+  function mealButton(parent,text,fn){
+    const b=create(parent,'button',text,'meal-bubble');b.type='button';b.onclick=fn;return b;
+  }
+  function setupFoodSettings(){
+    const form=document.createElement('div');form.className='food-fields';
+    e('applyMealAvoid').before(form);
+    for(const [key,label,max] of [['likes','Favorite ingredients'],['allergies','Allergies (comma separated)'],['time','Max prep minutes',600],['budget','Weekly shopping budget ($)',10000],['family','Servings per locked meal for shopping',12],['repeat','Preferred max repeats per week',7],['water','Personal daily water reference (oz)',999]]){
+      const input=create(create(form,'label',label),'input');input.id='food-'+key;
+      if(max){input.type='number';input.min=1;input.max=max;input.step='1';}else input.maxLength=250;
+      if(key==='family')input.placeholder='1';
+    }
+    const tools=create(create(form,'label','Cooking equipment'),'select');tools.id='food-tool';
+    tools.add(new Option('Any',''));
+    for(const t of ['No cook','Stovetop','Oven','Grill','Blender','Air fryer','Toaster','Smoker','Slow cooker'])tools.add(new Option(t,t));
+    const practice=create(form,'fieldset');create(practice,'legend','Practice days');
+    for(const day of advancedDays){
+      const label=create(practice,'label',day.slice(0,3)),box=create(label,'input');box.type='checkbox';box.value=day;
+    }
+    create(form,'small','Time and equipment are estimates. Budget, practice days and favorites influence suggestions. Review all ingredients and labels for allergens. Existing meals stay in place until you change them.');
+  }
+  function restoreFoodSettings(){
+    for(const input of document.querySelectorAll('.food-fields input,.food-fields select')){
+      if(input.type==='checkbox')input.checked=!!pref().practice?.includes(input.value);
+      else input.value=pref()[input.id.slice(5)]??'';
+    }
+  }
+  function readFoodSettings(){
+    const p={practice:[]};
+    for(const input of document.querySelectorAll('.food-fields input,.food-fields select')){
+      if(!input.reportValidity())throw Error('Check your preference values.');
+      if(input.type==='checkbox'){if(input.checked)p.practice.push(input.value);}
+      else p[input.id.slice(5)]=input.type==='number'?Number(input.value):input.value.trim();
+    }
+    return p;
+  }
+  const favoriteKey=()=> 'cutiq-liked-'+scannerUser();
+  function liked(){try{return JSON.parse(localStorage.getItem(favoriteKey())||'[]');}catch{return [];}}
+  function favorite(parent,m){
+    const b=mealButton(parent,'',()=>{
+      const set=new Set(liked());if(!set.delete(m.name))set.add(m.name);
+      localStorage.setItem(favoriteKey(),JSON.stringify([...set]));
+      document.querySelectorAll('[data-liked]').forEach(x=>{if(x.dataset.liked===m.name)paint(x,set.has(m.name));});
+    });
+    function paint(x,on){x.textContent=on?'♥ Saved':'♡ Save';x.setAttribute('aria-pressed',String(on));}
+    b.dataset.liked=m.name;paint(b,liked().includes(m.name));
+  }
+  function mealArt(parent,m){
+    const i=[/oatmeal|overnight oats/,/eggs & toast|bacon & eggs/,/pancake/,/granola|parfait|yogurt bowl/,/wrap|burrito/,/chicken.*rice|rice.*chicken/,/steak|prime rib|tenderloin/,/salmon/,/tacos|fajita/,/alfredo|pasta primavera/,/chicken salad/,/pizza|flatbread/,/apple.*butter/,/mixed nuts/,/strawberry.*smoothie/,/burger$/].findIndex(r=>r.test(m.name.toLowerCase()));
+    if(i<0)return;
+    const art=create(parent,'span','','meal-art');art.setAttribute('aria-hidden','true');
+    art.style.backgroundPosition=(i%4*100/3)+'% '+(Math.floor(i/4)*100/3)+'%';parent.prepend(art);
+  }
+  function directions(m){
+    if(m.instructions)return m.instructions;
+    const name=m.name.toLowerCase();
+    for(const [match,text] of [
+      [/smoked chicken/,'Smoke chicken to 165°F. Dice and sauté potatoes, onion and garlic until tender, then serve together.'],
+      [/chicken sausage/,'Grate potatoes and brown in oil. Cook chicken sausage to 165°F and serve alongside.'],
+      [/honey garlic chicken/,'Cook thighs to 165°F. Glaze with honey and garlic and serve with buttered toast.'],
+      [/beef & broccoli/,'Cook rice. Brown ground beef to 160°F, then stir in steamed broccoli and soy sauce.'],
+      [/primavera/,'Boil pasta. Sauté diced chicken to 165°F, add chopped vegetables and garlic, and toss with drained pasta.'],
+      [/meatball sub/,'Shape turkey into meatballs. Simmer in sauce until centers reach 165°F. Fill the roll and top with cheese.'],
+      [/prime rib|tenderloin/,'Smoke beef to 145°F and rest at least three minutes. Split the hot baked potato and top with remaining ingredients, using cooked bacon.'],
+      [/herb roasted/,'Season chicken with herbs and roast until it reaches 165°F. Serve with roasted vegetables.'],
+      [/pad thai/,'Prepare noodles as directed. Sauté pepper and shrimp until shrimp are opaque. Scramble the egg until set, toss with noodles and top with peanuts.'],
+      [/meatloaf/,'Mix ground beef, egg and breadcrumbs. Shape into a loaf, brush with ketchup and bake to 160°F. Serve with cooked sweet potato.'],
+      [/scallops/,'Cook pasta. Sear scallops in garlic butter until pearly and opaque. Toss with pasta and cheese.'],
+      [/protein bar/,'Mix oats, whey and chopped almonds with melted chocolate. Press into a lined dish and chill until firm.'],
+      [/oatmeal/,'Simmer oats in milk according to package directions. Top with berries and honey.'],
+      [/pancakes/,'Whisk eggs, flour and protein powder with a splash of water. Cook small pancakes on both sides until set. Serve with syrup.'],
+      [/smoothie|shake/,'Blend until smooth and serve immediately.'],
+      [/toast|eggs/,'Toast the bread. Cook eggs until firm if included. Add remaining toppings and serve with any sides.'],
+      [/wrap/,'Use cooked turkey. Layer fillings down the center, fold in the ends and roll tightly.'],
+      [/tuna salad/,'Drain tuna, combine with diced celery and mayo, and spoon over greens.'],
+      [/tacos/,'Brown turkey to 165°F, then fill shells and top with chopped vegetables and cheese.'],
+      [/fajitas/,'Slice chicken and vegetables. Sauté until the chicken reaches 165°F and serve in warm tortillas.'],
+      [/chicken.*rice/,'Cook rice and steam vegetables. Cook chicken to 165°F, slice and serve over rice.'],
+      [/salmon|tilapia/,'Cook fish to 145°F. Prepare vegetables and any grains separately and serve alongside.'],
+      [/steak/,'Cook the potatoes and vegetables until tender. Sear steak to 145°F and rest for three minutes before slicing.'],
+      [/yogurt|nuts|crackers|jerky|cottage cheese|apple/,'Portion the ingredients and serve together.']
+    ])if(match.test(name))return text;
+    return 'Follow package cooking directions and use safe cooking temperatures.';
+  }
+  function showMeal(m){
+    const dialog=create(document.body,'dialog','','weekly-recipe-dialog');
+    mealArt(dialog,m);create(dialog,'h3',m.name);
+    const label=create(dialog,'label','Recipe portions'),qty=create(label,'input');
+    qty.type='number';qty.min=1;qty.max=12;qty.value=1;
+    const list=create(dialog,'ul');
+    qty.oninput=()=>{
+      list.replaceChildren();if(!qty.value||!qty.checkValidity())return;
+      for(const [name,value] of Object.entries(m.portions||{}))create(list,'li',Nutrition.scale(value,+qty.value)+' '+name);
+    };
+    qty.oninput();create(dialog,'p',directions(m));create(dialog,'small','Scaling this recipe leaves your food log and shopping settings unchanged.');
+    mealButton(dialog,'Close',()=>dialog.close());dialog.onclose=()=>dialog.remove();dialog.showModal();
+  }
+  let logState={entries:[]},waterState={},logRequest=0;
+  async function loadWater(){
+    const uid=scannerUser(),date=localDay();
+    try{
+      const snap=await getDoc(doc(db,'athletes',uid,'waterLog',date));
+      if(auth.currentUser?.uid===uid)waterState={uid,date,oz:snap.exists()?snap.data().oz:0};
+    }catch{waterState={};}
+    renderNutrition();
+  }
+  async function logMeal(m,slot,button){
+    const uid=scannerUser(),date=localDay(),id='plan-'+date+'-'+slot;
+    button.disabled=true;
+    try{
+      const ref=doc(db,'athletes',uid,'foodLog',id);
+      await runTransaction(db,async tx=>{
+        if((await tx.get(ref)).exists())return;
+        tx.set(ref,{id,date,meal:slot,food:{description:m.name,source:'Meal plan estimate'},servings:1,
+          nutrients:{energyKcal:m.cals,protein:m.protein,carbs:m.carbs,fat:m.fat},createdAt:new Date().toISOString()});
+      });
+      if(auth.currentUser?.uid===uid)await refreshScannerCollections();
+    }catch(err){button.disabled=false;e('mealSaveStatus').textContent='Check Food Log before retrying. '+err.message;}
+  }
+  function renderNutrition(){
+    const root=e('nutritionToday');root.replaceChildren();
+    const uid=auth.currentUser?.uid;if(!uid||coachMode||!userProfile)return;
+    const date=localDay(),day=todayName(),meals=window.currentMealPlan?.[day]||{};
+    const ready=uid===logState.uid,entries=ready?logState.entries.filter(x=>x.date===date):[];
+    const top=create(root,'div','','meal-head');
+    create(top,'h3',new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}));
+    mealButton(top,'Scan barcode',()=>{goMeal('Food Log');e('nutritionScanner').open=true;e('startBarcodeCamera').click();});
+    const stage=[plannerStage(day),pref().practice?.includes(day)?'Practice day':''].filter(Boolean);
+    if(stage.length)create(root,'strong',stage.join(' · '));
+    const summary=create(root,'div','','log-summary');
+    const planned=weeklySlots.map(k=>meals[k]).filter(m=>m&&m.name!=='Choose a meal');
+    const sums=Nutrition.totals(entries);
+    const done=entries.filter(x=>x.id==='plan-'+date+'-'+x.meal).length;
+    const meter=(label,value,max)=>{
+      const row=create(summary,'label',label);
+      if(max>0&&value!=null){const bar=create(row,'progress');bar.max=max;bar.value=value;}
+    };
+    meter(ready?done+' of 4 meal slots logged from plan':'Food log unavailable',ready?done:null,4);
+    const oz=waterState.uid===uid&&waterState.date===date?waterState.oz:null;
+    meter('Water · '+(oz??'—')+(pref().water?' / '+pref().water:'')+' oz',oz,pref().water);
+    const table=create(summary,'table'),head=create(table,'tr');
+    for(const t of ['Today','Logged','Planned'])create(head,'th',t);
+    ['Calories','Protein','Carbs','Fat'].forEach((label,i)=>{
+      const k=['cals','protein','carbs','fat'][i],unit=i?' g':' kcal';
+      const total=planned.length?Math.round(planned.reduce((n,m)=>n+m[k],0)):null;
+      const row=create(table,'tr');create(row,'td',label);
+      const cell=create(row,'td',ready&&sums[i]!=null?sums[i]+unit:'—');
+      if(ready&&total>0&&sums[i]!=null){const bar=create(cell,'progress');bar.max=total;bar.value=sums[i];bar.setAttribute('aria-label',label+' logged compared with plan');}
+      create(row,'td',Number.isFinite(total)?total+unit:'—');
+    });
+    create(summary,'small','Logged includes scanned foods. Bars compare estimates with plans, not intake limits. A dash means data is missing.');
+    const water=create(summary,'details');create(water,'summary','Update water total');
+    const amount=create(create(water,'label','Today’s total (oz)'),'input');amount.type='number';amount.min=0;amount.step='0.5';amount.required=true;amount.value=oz??'';
+    mealButton(water,'Save daily total',async()=>{
+      if(!amount.reportValidity()||uid!==scannerUser()||date!==localDay())return;
+      try{await setDoc(doc(db,'athletes',uid,'waterLog',date),{oz:+amount.value,timestamp:new Date()});await loadWater();}
+      catch(err){create(water,'p',err.message);}
+    });
+    if(!planned.length){
+      create(root,'h3','Plan your meals');create(root,'p','Choose your preferences, generate a week or start with a blank plan.');
+      mealButton(root,'Open weekly planner',()=>goMeal('Weekly Planner'));mealButton(root,'Browse recipes',()=>goMeal('Recipes'));return;
+    }
+    const grid=create(root,'div','','day-menu');
+    for(const k of weeklySlots){
+      const m=meals[k];if(!m||m.name==='Choose a meal'){
+        const empty=create(grid,'article','','day-dish');create(empty,'h3',k[0].toUpperCase()+k.slice(1));
+        mealButton(empty,'Choose a recipe',()=>goMeal('Recipes'));continue;
+      }
+      const card=create(grid,'article','','day-dish'),meta=Nutrition.meta(m);
+      mealArt(card,m);create(card,'small',k.toUpperCase()+' · ~'+meta.minutes+' min'+(m.locked?' · Locked':''));
+      create(card,'h3',m.name);create(card,'p',m.cals+' kcal · '+m.protein+' g protein · '+m.carbs+' g carbs · '+m.fat+' g fat');
+      if(Nutrition.conflict(m,pref()))create(card,'strong','Check ingredients against your allergies.','meal-warning');
+      const bar=create(card,'div','','weekly-actions');
+      const logged=entries.find(x=>x.id==='plan-'+date+'-'+k);
+      if(logged)create(card,'small','Logged · '+logged.food.description);
+      const log=mealButton(bar,logged?'View log':'Log meal',()=>logged?goMeal('Food Log'):logMeal(m,k,log));
+      log.disabled=!ready;mealButton(bar,'Recipe',()=>showMeal(m));favorite(bar,m);
+      if(!m.locked&&!logged){
+        const select=create(card,'select');select.setAttribute('aria-label','Swap '+k);
+        select.add(new Option('Swap '+k+'…',''));
+        const choices=eligibleMeals(categoryFor(k)).filter(x=>x.name!==m.name&&Nutrition.allowed(x,pref()));
+        choices.forEach((x,i)=>select.add(new Option(x.name,String(i))));
+        select.onchange=async()=>{
+          if(!select.value||uid!==scannerUser()||date!==localDay()||meals[k]!==m||m.locked)return;
+          meals[k]={...choices[+select.value],locked:false};
+          displayMealPlan(window.currentMealPlan,window.currentMealDailyTarget);await saveMealPlan();
+        };
+      }
+    }
+  }
+
+  setupFoodSettings();
+  create(e('plannerDateWrap'),'p','','').id='varietyStatus';
+  document.addEventListener('nutrition-view',event=>{
+    if(event.detail!=='Food Log')stopBarcodeCamera();
+    if(event.detail==='Today'&&auth.currentUser&&!coachMode){
+      renderNutrition();loadWater();refreshScannerCollections().catch(err=>e('mealSaveStatus').textContent=err.message);
+    }
+    if(event.detail==='Recipes'&&!e('recipeLibrary').hidden)e('recipeLibrary').querySelector('input')?.dispatchEvent(new Event('input'));
+  });
 
   let customDraft=[],customOwner=null;
   const customKey=()=> 'cutiq-recipes-'+auth.currentUser?.uid;
@@ -3030,6 +3293,50 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
 </script><script>
 (()=>{const d=id=>document.getElementById(id);let remaining=120000,deadline=0,timer=null,screen=null;function draw(){const n=Math.ceil(remaining/1000),label=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');d('clockDisplay').textContent=label;if(screen&&!screen.closed){screen.document.getElementById('spectatorClock').textContent=label;screen.document.getElementById('spectatorPeriod').textContent='Period '+d('clockPeriod').value;screen.document.getElementById('spectatorScore').textContent=(d('dualHome').value||'Home')+' vs '+(d('dualAway').value||'Away')+' — '+d('dualTotal').textContent;}}function pause(){if(timer){remaining=Math.max(0,deadline-Date.now());clearInterval(timer);timer=null;}draw();}d('clockStart').onclick=()=>{if(timer||remaining<=0)return;deadline=Date.now()+remaining;timer=setInterval(()=>{remaining=Math.max(0,deadline-Date.now());draw();if(!remaining)pause();},100);};d('clockPause').onclick=pause;d('clockReset').onclick=()=>{pause();remaining=Math.min(600,Math.max(1,Number(d('clockDuration').value)||120))*1000;draw();};d('clockPeriod').onchange=()=>{pause();draw();};d('clockSpectator').onclick=()=>{screen=window.open('','cutiqScoreboard');if(!screen)return;screen.document.body.replaceChildren();screen.document.body.style.cssText='background:#fff;color:#12553e;text-align:center;font: bold 5vw system-ui';for(const id of ['spectatorPeriod','spectatorClock','spectatorScore']){const el=screen.document.createElement('div');el.id=id;screen.document.body.append(el);}screen.document.getElementById('spectatorClock').style.fontSize='20vw';draw();};new MutationObserver(draw).observe(d('dualTotal'),{childList:true,subtree:true});for(const id of ['dualHome','dualAway'])d(id).addEventListener('input',draw);draw();})();
 </script><script>
-(()=>{const d=id=>document.getElementById(id),nav=d('mealBubbleNav'),root=d('mealBubblePanels');const entries=[];function panel(title,nodes,activate){const b=document.createElement('button'),p=document.createElement('div');b.type='button';b.className='meal-bubble';b.textContent=title;b.dataset.section=title;b.setAttribute('aria-pressed','false');p.hidden=true;nav.append(b);root.append(p);for(const n of nodes)if(n)p.append(n);entries.push({b,p});b.onclick=()=>{for(const x of entries){x.p.hidden=x.p!==p;x.b.setAttribute('aria-pressed',String(x.p===p));}if(activate)activate();};return b;}function range(first,last){const a=[];for(let n=first;n;n=n.nextSibling){a.push(n);if(n===last)return a;}return [];}const recipe=d('showRecipeLibrary'),fuel=d('competitionFuelingBtn'),card=recipe.parentElement;const advanced=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#manualWeek'));const usda=[...card.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('#usdaSearchForm'));const custom=usda.querySelector('details');function unwrap(detail){const nodes=[...detail.children].filter(n=>n.tagName!=='SUMMARY');detail.remove();return nodes;}panel('Weekly Planner',[d('plannerDateWrap'),...range(d('calorieTarget').parentElement.parentElement,d('printPlanBtn').parentElement),d('mealPlanContainer'),d('noMealPlan')]);panel('Recipe Library',[recipe,d('recipeLibrary')],()=>{if(d('recipeLibrary').hidden)recipe.click();});recipe.style.display='none';panel('Preferences',range(d('mealAvoid').closest('label'),d('mealAvoidStatus')));const extra=document.createElement('details');const extraTitle=document.createElement('summary');extraTitle.textContent='Advanced planner tools';extra.append(extraTitle,...unwrap(advanced));entries[0].p.append(extra);panel('Food Search',unwrap(usda).filter(n=>n!==custom));panel('My Recipes',unwrap(custom));const legacy=document.createElement('div');legacy.hidden=true;legacy.append(fuel,d('competitionFuelingPanel'),d('competitionWeek'));root.append(legacy);fuel.style.display='none';const energy=d('energyPage');const quick=d('cwQuick');const match=d('firstMatchTime');quick.append(match.closest('label').parentElement,d('energyCardsContainer'));const quickTitle=document.createElement('h3');quickTitle.textContent='Quick Energy & Match Timing';quick.prepend(quickTitle);const fueling=document.createElement('details');const fuelTitle=document.createElement('summary');fuelTitle.textContent='Competition fueling & match timing';fueling.append(fuelTitle,quick);quick.hidden=false;entries[0].p.append(fueling);card.remove();d('mealDisclaimer').onclick=()=>d('mealDisclaimerDialog').showModal();d('mealDisclaimerClose').onclick=()=>d('mealDisclaimerDialog').close();d('mealSaveFixed').onclick=()=>d('savePlanBtn').click();entries[0].b.click();d('generatePlanBtn').addEventListener('click',()=>entries[0].b.click());})();
+(() => {
+  const d=id=>document.getElementById(id), nav=d('mealBubbleNav'),root=d('mealBubblePanels');
+  const tabs=[];
+  function tab(name){
+    const b=document.createElement('button'),p=document.createElement('div');
+    b.type='button';b.textContent=name;b.dataset.section=name;b.className='meal-bubble';
+    nav.append(b);root.append(p);tabs.push({b,p});
+    b.onclick=()=>{
+      for(const item of tabs){item.p.hidden=item.p!==p;item.b.setAttribute('aria-pressed',String(item.p===p));}
+      if(name==='Recipes'&&d('recipeLibrary').hidden)d('showRecipeLibrary').click();
+      document.dispatchEvent(new CustomEvent('nutrition-view',{detail:name}));
+    };
+    return p;
+  }
+  function group(parent,title,...nodes){
+    const box=document.createElement('details'),head=document.createElement('summary');
+    box.className='card';head.textContent=title;box.append(head,...nodes);parent.append(box);return box;
+  }
+  function range(first,last){
+    const nodes=[];
+    for(let n=first;n;n=n.nextSibling){nodes.push(n);if(n===last)return nodes;}
+    throw Error('Missing planner controls');
+  }
+  const today=tab('Today'),week=tab('Weekly Planner'),recipes=tab('Recipes'),log=tab('Food Log');
+  today.id='nutritionToday';
+  const recipe=d('showRecipeLibrary'),card=recipe.parentElement;
+  const usda=d('usdaSearchForm').closest('details'),custom=d('customRecipeName').closest('details');
+  log.append(d('nutritionScanner'),usda);
+  recipes.append(custom,recipe,d('recipeLibrary'));recipe.style.display='none';
+  const prefs=group(week,'Food preferences & schedule',...range(d('mealAvoid').closest('label'),d('mealAvoidStatus')));
+  prefs.id='foodSettings';
+  week.append(d('plannerDateWrap'),...range(d('calorieTarget').parentElement.parentElement,d('printPlanBtn').parentElement),
+    d('mealPlanContainer'),d('noMealPlan'),d('manualWeek').closest('details'));
+  const quick=d('cwQuick');
+  quick.append(d('firstMatchTime').closest('label').parentElement,d('energyCardsContainer'));quick.hidden=false;
+  group(week,'Competition fueling & match timing',quick);
+  const legacy=document.createElement('div');legacy.hidden=true;
+  legacy.append(d('competitionFuelingBtn'),d('competitionFuelingPanel'),d('competitionWeek'));root.append(legacy);
+  card.remove();
+  d('mealDisclaimer').onclick=()=>d('mealDisclaimerDialog').showModal();
+  d('mealDisclaimerClose').onclick=()=>d('mealDisclaimerDialog').close();
+  d('mealSaveFixed').hidden=true;
+  tabs[0].b.click();
+})();
+
 </script><script src="/cutiq-ui.js" defer></script></body>
 </html>
