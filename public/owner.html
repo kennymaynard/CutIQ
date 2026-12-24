@@ -22,6 +22,21 @@ nav button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 -3px var
 .actions:has(textarea){flex:1 1 320px}#login{max-width:420px;margin:32px auto}
 #status{font-weight:600}#limited{color:var(--danger)}
 @media(max-width:600px){nav button{width:33.33%;padding:8px 3px}#metrics{grid-template-columns:1fr 1fr}#metrics div{padding:10px}}
+#services{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+#services summary{cursor:pointer;font-weight:700;color:var(--deep)}
+.serviceLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.serviceLinks a{color:var(--deep);text-decoration:underline}
+#directory{display:none}
+@media print{
+  @page{size:auto;margin:14mm}
+  main>:not(#workspace),#workspace>:not(#directory){display:none!important}
+  body,main,#workspace{background:white!important;margin:0!important;padding:0!important;color:#152d26}
+  #directory{display:block}#directory h1{margin:0;font-size:18pt}
+  #directory table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:9pt}
+  #directory tr{break-inside:avoid}#directory th:first-child{width:36%}
+  #directory td,#directory th{text-align:left;padding:7px 4px;vertical-align:top;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #a9c2bb}
+  #directory small{display:block;font-size:8pt;color:#37544b}
+}
 </style>
 </head>
 <body>
@@ -43,6 +58,27 @@ nav button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 -3px var
     <h1>Owner dashboard</h1>
     <p id="summary"></p><p id="limited"></p>
     <div id="metrics"></div>
+    <details id="services">
+      <summary>Domain, email and service settings</summary>
+      <p>Open the provider consoles in a new tab. Each requires its own sign-in.</p>
+      <div class="serviceLinks">
+        <a href="https://www.cloudflare.com/domains/">Find a domain</a>
+        <a href="https://dash.cloudflare.com/">Cloudflare DNS and email</a>
+        <a href="https://console.firebase.google.com/project/cutiq-a8494/hosting">Connect website domain</a>
+        <a href="https://console.firebase.google.com/project/cutiq-a8494/authentication/emails">Firebase email and SMTP</a>
+        <a href="https://console.firebase.google.com/project/cutiq-a8494/authentication/users">Account verification</a>
+        <a href="https://console.firebase.google.com/project/cutiq-a8494/storage">Video storage</a>
+        <a href="https://aistudio.google.com/usage">Gemini usage</a>
+        <a href="https://console.cloud.google.com/billing?project=cutiq-a8494">Google Cloud billing</a>
+        <a href="https://github.com/kennymaynard/CutIQ/tree/recovery-latest-cutiq">CutIQ source</a>
+      </div>
+      <p>For outgoing mail, verify your sending domain in Cloudflare Email Service first. Use smtp.mx.cloudflare.net, port 465, SSL and username api_token in Firebase. Enter the sending token only in Firebase’s SMTP password field.</p>
+      <p>For incoming support mail, verify the receiving inbox separately. Forwarding alone does not provide a mailbox for replies.</p>
+    </details>
+    <div class="tools"><button id="exportProfiles" type="button">Print all profiles / Save PDF</button>
+      <small id="exportScope"></small>
+    </div>
+    <section id="directory" aria-label="Private account directory"></section>
     <nav id="tabs" aria-label="Owner sections"></nav>
     <div class="tools"><input id="search" type="search" aria-label="Search dashboard" placeholder="Search by email or account ID"><select id="filter" aria-label="Filter records"></select></div>
     <p id="hint"></p>

@@ -21,7 +21,7 @@ const views={
   Beta:['All accounts','Requested','Invited','Approved','Declined','Revoked'],
   Errors:['All diagnostics','Runtime','Promise']
 };
-let data,accounts,view='Accounts',limit=30,generation=0,expiry;
+let validUntil=0,data,accounts,view='Accounts',limit=30,generation=0,expiry;
 const date=ms=>ms?new Date(ms).toLocaleString():'—';
 function add(parent,tag,text,cls=''){
   const node=document.createElement(tag);node.textContent=text;node.className=cls;parent.append(node);return node;
@@ -31,7 +31,7 @@ function button(parent,label,fn){
 }
 function clear(){
   data=null;accounts=null;el('workspace').hidden=el('refresh').hidden=true;
-  for(const name of ['rows','metrics','tabs','summary','limited'])el(name).replaceChildren();
+  for(const name of ['directory','rows','metrics','tabs','summary','limited'])el(name).replaceChildren();
   el('search').value='';
 }
 function error(err){
@@ -49,6 +49,9 @@ async function load(){
     el('workspace').hidden=el('refresh').hidden=false;
     el('status').textContent='';el('summary').textContent='Updated '+date(Date.now());
     el('limited').textContent=data.truncated.length?'Partial results. First 1,000 records only for '+data.truncated.join(', ')+'. Counts may be incomplete.':'';
+    el('directory').replaceChildren();
+    el('exportProfiles').disabled=!!data.truncated.length||!data.accounts.length;
+    el('exportScope').textContent=data.truncated.length?'Export unavailable while data is incomplete.':'Includes every account regardless of filters. Excludes grades, health records, videos and support messages.';
     const metrics=el('metrics');metrics.replaceChildren();
     for(const [label,value] of [
       ['Registered',accounts.size],['Athletes',data.accounts.filter(a=>a.athlete).length],
@@ -140,6 +143,37 @@ function render(){
   if(!matches.length)add(rows,'p','No matching records.');
   el('more').hidden=matches.length<=limit;
 }
+for(const link of document.querySelectorAll('.serviceLinks a')){
+  link.target='_blank';link.rel='noopener noreferrer';
+}
+function prepareDirectory(){
+  if(!data||data.truncated.length||!data.accounts.length||Date.now()>=validUntil)return;
+  if(!confirm('Print all '+data.accounts.length+' account summaries, including email addresses? Save this private PDF only on a trusted device.'))return;
+  const directory=el('directory');
+  directory.replaceChildren();
+  add(directory,'h1','CutIQ · Account directory');
+  add(directory,'p','Private · '+data.accounts.length+' accounts · '+el('summary').textContent);
+  const table=add(directory,'table',''),head=table.createTHead().insertRow();
+  for(const label of ['Account','Profile','Access','Joined','Last sign-in'])add(head,'th',label);
+  const body=table.createTBody();
+  const day=ms=>ms?new Date(ms).toLocaleDateString():'—';
+  for(const user of [...data.accounts].sort((a,b)=>(a.email||a.uid).localeCompare(b.email||b.uid))){
+    const row=body.insertRow();
+    const id=row.insertCell();
+    add(id,'strong',user.email||'No email on file');
+    add(id,'small',user.uid);
+    const roles=[user.owner&&'Owner',user.athlete&&'Athlete',user.coach&&({assistantCoach:'Assistant coach',volunteerCoach:'Volunteer coach',headCoach:'Head coach'}[user.role]||'Coach')];
+    row.insertCell().textContent=roles.filter(Boolean).join(', ')||'Unassigned';
+    const state=row.insertCell();
+    state.textContent=user.disabled?'Disabled':'Enabled';
+    if(user.email)add(state,'small',user.verified?'Verified':'Unverified');
+    row.insertCell().textContent=day(user.created);
+    row.insertCell().textContent=day(user.last);
+  }
+  window.print();
+}
+el('exportProfiles').onclick=prepareDirectory;
+window.addEventListener('afterprint',()=>el('directory').replaceChildren());
 el('more').onclick=()=>{limit+=30;render();};
 el('search').oninput=el('filter').onchange=()=>{limit=30;render();};
 el('refresh').onclick=load;
@@ -242,7 +276,8 @@ onAuthStateChanged(auth,async user=>{
   try{
     const token=await user.getIdTokenResult(true);
     if(id!==generation)return;
-    const remaining=Date.parse(token.authTime)+3600000-Date.now();
+    validUntil=Date.parse(token.authTime)+3600000;
+    const remaining=validUntil-Date.now();
     const expire=()=>{generation++;clear();el('status').textContent='Session expired. Sign out and sign in again.';};
     if(!(remaining>0)){expire();return;}
     expiry=setTimeout(expire,remaining);
