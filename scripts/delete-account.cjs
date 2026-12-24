@@ -2,7 +2,7 @@
 'use strict';
 const PROJECT='cutiq-a8494';
 const roots=['athletes','users','profiles','matchVideos','competitionWeighIns',
-  'accountSupport','accountConsents','coachAccess','videoShares','athleteShares','teamAnnouncements'];
+  'accountBeta','betaDiagnostics','accountSupport','accountConsents','coachAccess','videoShares','athleteShares','teamAnnouncements'];
 function validate(uid) {
   if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid||''))throw Error('Expected one Firebase UID.');
 }

@@ -601,6 +601,10 @@
         <p id="securityResult" role="status"></p>
       </details>
       <details class="card">
+        <summary>Beta testing</summary>
+        <div id="betaControls"></div>
+      </details>
+      <details class="card">
         <summary>Help and feedback</summary>
         <p>Send a private report to the CutIQ operator. Leave out passwords, medical details, athlete names and video links. One report can be open at a time.</p>
         <form id="supportForm">
@@ -609,6 +613,7 @@
           <button>Submit report</button>
         </form>
         <p role="status" id="reportStatus"></p>
+        <button id="closeReport" hidden>Close and delete answered report</button>
       </details>
       <details class="card">
         <summary>Account deletion</summary>
@@ -724,7 +729,7 @@
       signingUp=true;e('signUpBtn').disabled=true;
       const {user}=await createUserWithEmailAndPassword(auth,email,password);
       const batch=writeBatch(db);
-      batch.set(doc(db,'accountConsents',user.uid),{acceptedAt:serverTimestamp(),version:'2026-12-22',guardian:age<18,role:accountType});
+      batch.set(doc(db,'accountConsents',user.uid),{acceptedAt:serverTimestamp(),version:'2026-12-24',guardian:age<18,role:accountType});
       batch.set(doc(db,accountType==='coach'?'coaches':'athletes',user.uid),{
         email,accountType,dob:signupDOB,createdAt:serverTimestamp(),
         ...(accountType==='coach'?{managedAthletes:[]}:{completedOnboarding:false})
@@ -783,6 +788,7 @@
   // AUTH STATE LISTENER
   onAuthStateChanged(auth, async (user) => {
     if(signingUp)return;
+    if(user&&diagnosticEnabled(user.uid))loadBeta(user);
     if (!user) {
       e("signupPassword").value=e("signupPasswordConfirm").value="";
       const previouslySignedIn=!!userProfile||coachMode||!e('onboardingModal').hidden;
@@ -1044,6 +1050,7 @@
   function loadSettings() {
     if (!auth.currentUser) return;
 
+    loadBeta(auth.currentUser);
     loadAccountActions(auth.currentUser);
     e('settingsEmail').textContent = auth.currentUser.email || '-';
 
@@ -1065,6 +1072,66 @@
     e('signOutBtn').onclick = e('logoutBtn').onclick;
   }
 
+  let diagnosticUser='',reportedAt=0;
+  const diagnosticKey=uid=>'cutiq-diag-'+uid;
+  function diagnosticEnabled(uid){
+    try{return localStorage.getItem(diagnosticKey(uid))==='yes';}catch{return false;}
+  }
+  function reportFailure(kind){
+    const user=auth.currentUser;
+    if(!user||diagnosticUser!==user.uid||!diagnosticEnabled(user.uid)||Date.now()-reportedAt<60000)return;
+    reportedAt=Date.now();
+    const current=document.querySelector('.nav button[data-active="true"]')?.dataset.page;
+    const area=['home','profile','settings','coach','weight','grocery','meals'].includes(current)?current:'other';
+    setDoc(accountDoc('betaDiagnostics',user),{area,kind,at:serverTimestamp()}).catch(()=>{});
+  }
+  window.addEventListener('error',()=>reportFailure('runtime'));
+  window.addEventListener('unhandledrejection',()=>reportFailure('promise'));
+  async function loadBeta(user){
+    const root=e('betaControls');root.replaceChildren();diagnosticUser='';
+    const note=document.createElement('p');root.append(note);
+    function action(title,next){
+      const b=document.createElement('button');b.type='button';b.textContent=title;root.append(b);
+      b.onclick=async()=>{
+        if(user.uid!==auth.currentUser?.uid)return;
+        root.querySelectorAll('button').forEach(x=>x.disabled=true);
+        try{
+          const ref=accountDoc('accountBeta',user);
+          if(next==='leave'){
+            diagnosticUser='';
+            const batch=writeBatch(db);
+            batch.delete(ref);batch.delete(accountDoc('betaDiagnostics',user));
+            await batch.commit();
+            try{localStorage.removeItem(diagnosticKey(user.uid));}catch{}
+          }else await setDoc(ref,{status:next,updatedAt:serverTimestamp()});
+          if(user.uid===auth.currentUser?.uid)await loadBeta(user);
+        }catch{note.textContent='Membership could not be updated. Reopen Settings and retry.';}
+      };
+    }
+    try{
+      const snap=await getDoc(accountDoc('accountBeta',user));
+      if(user.uid!==auth.currentUser?.uid||!note.isConnected)return;
+      const state=snap.data()?.status;
+      note.textContent=({requested:'Awaiting owner approval.',approved:'You’re a beta tester. Send feedback under Help and feedback.',invited:'You’re invited to the CutIQ beta.',revoked:'Beta access ended.',declined:'Invitation or request declined.'})[state]||'Join the testing group to help improve CutIQ.';
+      if(state==='approved'||state==='requested')action(state==='approved'?'Leave beta':'Withdraw request','leave');
+      if(state==='approved'){
+        diagnosticUser=user.uid;
+        const label=document.createElement('label'),checkbox=document.createElement('input');
+        checkbox.type='checkbox';checkbox.checked=diagnosticEnabled(user.uid);
+        label.append(checkbox,' Share the latest unexpected error from this browser with the owner. Includes account ID, section, error category and time only.');
+        label.style.display='block';root.append(label);
+        checkbox.onchange=async()=>{
+          if(auth.currentUser?.uid!==user.uid)return;
+          try{
+            if(checkbox.checked)localStorage.setItem(diagnosticKey(user.uid),'yes');
+            else{localStorage.removeItem(diagnosticKey(user.uid));await deleteDoc(accountDoc('betaDiagnostics',user));}
+          }catch{checkbox.checked=diagnosticEnabled(user.uid);note.textContent='Could not finish updating diagnostics. Check browser storage and retry.';}
+        };
+      }else if(!user.emailVerified)note.textContent+=' Verify your email and sign in again to participate.';
+      else if(state==='invited'){action('Accept invitation','approved');action('Decline invitation','declined');}
+      else if(!state)action('Request beta access','requested');
+    }catch{note.textContent='Beta status is unavailable. Reopen Settings to retry.';}
+  }
   function accountDoc(name,user){return doc(db,name,user.uid);}
   function showDeletion(status){
     e('withdrawDeletion').hidden=status!=='pending';
@@ -1074,6 +1141,7 @@
   async function loadAccountActions(user){
     e('verificationState').textContent=user.emailVerified?'Email verified.':'Open the verification email, then sign in again.';
     e('resendVerification').hidden=user.emailVerified;
+    e('closeReport').hidden=true;
     e('requestDeletion').hidden=e('withdrawDeletion').hidden=e('supportForm').hidden=true;
     e('confirmDeletionPassword').value='';
     e('deletionStatus').textContent=e('reportStatus').textContent='Checking status…';
@@ -1084,6 +1152,7 @@
         if(user.uid!==auth.currentUser?.uid)return;
         if(deletion)showDeletion(snap.exists()?snap.data().status:null);
         else{
+          e('closeReport').hidden=!snap.data()?.reply;
           e('supportForm').hidden=snap.exists();
           e('reportStatus').textContent=snap.exists()?'Report received. '+String(snap.data().reply||'Pending review.'):'';
         }
@@ -1114,12 +1183,17 @@
   });
   accountAction('clearDevice','securityResult',async user=>{
     if(!confirm('Permanently remove your saved items from this browser?'))return;
-    const keys=['templates','carry','liked','competition','competition-date','recipes'].map(x=>'cutiq-'+x+'-'+user.uid);
+    const keys=['diag','templates','carry','liked','competition','competition-date','recipes'].map(x=>'cutiq-'+x+'-'+user.uid);
     for(const key of Object.keys(localStorage)){
       if(keys.includes(key)||key.startsWith('cutiq-cart-'+user.uid+'-')||key.startsWith('cutiq-dual:'+user.uid+':'))localStorage.removeItem(key);
     }
     if(localStorage.getItem('cutiq.email')===user.email)localStorage.removeItem('cutiq.email');
     location.reload();
+  });
+  accountAction('closeReport','reportStatus',async user=>{
+    if(!confirm('Delete this report and reply?'))return;
+    await deleteDoc(accountDoc('accountSupport',user));
+    if(auth.currentUser?.uid===user.uid)await loadAccountActions(user);
   });
   accountAction('supportForm','reportStatus',async user=>{
     const message=e('supportText').value.trim();

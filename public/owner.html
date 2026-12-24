@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Owner dashboard · CutIQ</title>
+<link rel="stylesheet" href="/cutiq-ui.css">
+<style>
+header,.tools,.row,nav,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+header a{margin-right:auto;text-decoration:none;font-size:24px;font-weight:750;letter-spacing:-1px}
+h1{font-size:clamp(24px,4vw,36px);margin:26px 0 8px}
+#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));border:1px solid var(--line);gap:1px;background:var(--line);border-radius:10px;overflow:hidden;margin:20px 0}
+#metrics div{padding:16px;background:white}#metrics strong{display:block;font-size:28px;color:var(--deep)}
+nav{border-bottom:1px solid var(--line);gap:0}nav button{border:0;border-radius:0;margin:0;font-size:14px}
+nav button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 -3px var(--green)}
+.tools{margin:14px 0}.tools input{flex:2 1 200px}.tools select{flex:1 1 150px}
+.row{padding:16px 0;border-bottom:1px solid var(--line)}
+.row>div:first-child{flex:1 1 310px;min-width:0}.row strong,.row small{display:block}.row p{white-space:pre-wrap}
+.actions{gap:6px}.actions button{font-size:14px;margin:0}.actions textarea{flex-basis:100%}
+.actions:has(textarea){flex:1 1 320px}#login{max-width:420px;margin:32px auto}
+#status{font-weight:600}#limited{color:var(--danger)}
+@media(max-width:600px){nav button{width:33.33%;padding:8px 3px}#metrics{grid-template-columns:1fr 1fr}#metrics div{padding:10px}}
+</style>
+</head>
+<body>
+<main>
+  <header><a href="/">CutIQ</a><button id="refresh" hidden>Refresh</button><button id="exit" hidden>Sign out</button></header>
+  <p role="status" id="status">Checking access…</p>
+  <form class="card" id="login" hidden>
+    <h1>Owner sign-in</h1>
+    <p>Use the verified account assigned to this dashboard.</p>
+    <label>Email<input id="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <button id="signInBtn">Sign in</button>
+  </form>
+  <div id="workspace" hidden>
+    <h1>Owner dashboard</h1>
+    <p id="summary"></p><p id="limited"></p>
+    <div id="metrics"></div>
+    <nav id="tabs" aria-label="Owner sections"></nav>
+    <div class="tools"><input id="search" type="search" aria-label="Search dashboard" placeholder="Search by email or account ID"><select id="filter" aria-label="Filter records"></select></div>
+    <p id="hint"></p>
+    <div id="rows"></div>
+    <button id="more" hidden>Show more</button>
+  </div>
+</main>
+<script type="module" src="/owner.js"></script>
+</body></html>

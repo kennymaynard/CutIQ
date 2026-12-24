@@ -1,0 +1,7 @@
+{
+  "functions": [{
+    "source": "owner-api",
+    "codebase": "cutiqowner",
+    "ignore": ["node_modules", ".git", "*.log", ".env*", "*.test.cjs"]
+  }]
+}

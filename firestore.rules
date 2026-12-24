@@ -235,10 +235,30 @@ service cloud.firestore {
     match /accountConsents/{uid} {
       allow get: if own(uid);
       allow create: if own(uid) && request.resource.data.keys().hasOnly(['acceptedAt','version','guardian','role'])
-        && request.resource.data.version == '2026-12-22' && request.resource.data.acceptedAt == request.time
+        && request.resource.data.version in ['2026-12-22','2026-12-24'] && request.resource.data.acceptedAt == request.time
         && request.resource.data.role in ['coach','athlete'] && request.resource.data.guardian is bool;
     }
+    match /accountBeta/{uid} {
+      allow get: if own(uid);
+      allow create: if own(uid) && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status == 'requested' && request.resource.data.updatedAt == request.time;
+      allow update: if own(uid) && request.auth.token.email_verified == true
+        && resource.data.status == 'invited'
+        && request.resource.data.keys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['approved','declined'] && request.resource.data.updatedAt == request.time;
+      allow delete: if own(uid) && resource.data.status in ['requested','approved'];
+    }
+    match /betaDiagnostics/{uid} {
+      allow get, delete: if own(uid);
+      allow create, update: if own(uid)
+        && get(/databases/$(database)/documents/accountBeta/$(uid)).data.status == 'approved'
+        && request.resource.data.keys().hasOnly(['area','kind','at'])
+        && request.resource.data.area in ['meals','home','settings','weight','coach','profile','grocery','other']
+        && request.resource.data.kind in ['runtime','promise'] && request.resource.data.at == request.time;
+    }
     match /accountSupport/{uid} {
+      allow delete: if own(uid) && resource.data.reply is string && resource.data.reply.size() > 0;
       allow get: if own(uid);
       allow create: if own(uid) && request.resource.data.keys().hasOnly(['category','message','submittedAt'])
         && request.resource.data.category in ['Bug','Privacy','Account','Feedback']

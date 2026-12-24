@@ -12,7 +12,7 @@ async function check(name,run){
   try{await run();console.log('OK',name);}
   catch(err){process.exitCode=1;console.error('FAILED',name,err.message);}
 }
-const assets=['index.html','privacy.html','terms.html','cutiq-ui.js','cutiq-ui.css','nutrition.js','vendor/upc.js','meals.webp'];
+const assets=['index.html','owner.html','owner.js','privacy.html','terms.html','cutiq-ui.js','cutiq-ui.css','nutrition.js','vendor/upc.js','meals.webp'];
 async function verify(){
   for(const file of assets)await check(file,async()=>{
     const body=Buffer.from(await (await get(host+'/'+(file==='index.html'?'':file))).arrayBuffer());

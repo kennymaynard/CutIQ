@@ -254,7 +254,7 @@ test('reports and signup receipts are private, bounded and immutable by the clie
   const owner=account('reporter','r@example.test'),other=account('outsider','o@example.test');
   for(const [name,value] of [
     ['accountSupport',{category:'Bug',message:'Example',submittedAt:serverTimestamp()}],
-    ['accountConsents',{role:'athlete',guardian:true,version:'2026-12-22',acceptedAt:serverTimestamp()}]
+    ['accountConsents',{role:'athlete',guardian:true,version:'2026-12-24',acceptedAt:serverTimestamp()}]
   ]){
     const path=name+'/reporter';
     await assertFails(setDoc(doc(owner,path),{...value,extra:true}));
@@ -298,4 +298,28 @@ test('operator cleanup requires a request and removes orphaned shares and nested
     assert.ok((await keep.get()).exists);
     for(const path of [...paths,request.path])assert.equal((await db.doc(path).get()).exists,false,path);
   }finally{await deleteApp(app);}
+});
+
+test('beta requests are isolated and tester diagnostics require approval and bounded fields',async()=>{
+  const {serverTimestamp}=require('firebase/firestore');
+  const tester=account('beta','test@example.test'),other=account('outside','other@example.test');
+  const ref=doc(tester,'accountBeta/beta'),diag=doc(tester,'betaDiagnostics/beta');
+  const report={kind:'runtime',area:'home',at:serverTimestamp()};
+  await assertFails(setDoc(ref,{status:'approved',updatedAt:serverTimestamp()}));
+  await assertSucceeds(setDoc(ref,{status:'requested',updatedAt:serverTimestamp()}));
+  await assertFails(getDoc(doc(other,'accountBeta/beta')));
+  await assertFails(setDoc(diag,report));
+  await assertFails(updateDoc(ref,{status:'approved',updatedAt:serverTimestamp()}));
+  await environment.withSecurityRulesDisabled(ctx=>updateDoc(doc(ctx.firestore(),'accountBeta/beta'),{status:'invited'}));
+  await assertSucceeds(setDoc(ref,{status:'approved',updatedAt:serverTimestamp()}));
+  await assertSucceeds(setDoc(diag,report));
+  await assertFails(setDoc(diag,{...report,message:'unexpected'}));
+  await assertFails(getDoc(doc(other,'betaDiagnostics/beta')));
+  await assertSucceeds(deleteDoc(diag));await assertSucceeds(deleteDoc(ref));
+  const ticket=doc(tester,'accountSupport/beta');
+  await setDoc(ticket,{category:'Bug',message:'Issue',submittedAt:serverTimestamp()});
+  await assertFails(deleteDoc(ticket));
+  await environment.withSecurityRulesDisabled(ctx=>updateDoc(doc(ctx.firestore(),'accountSupport/beta'),{reply:'Resolved'}));
+  await assertFails(deleteDoc(doc(other,'accountSupport/beta')));
+  await assertSucceeds(deleteDoc(ticket));
 });
