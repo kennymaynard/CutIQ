@@ -164,14 +164,57 @@ el('reset').onclick=async()=>{
     if(id===generation)el('status').textContent=err.code==='auth/user-not-found'?'If the account exists, check your inbox and spam for a password reset link.':'Could not request a reset. Check your connection and retry later.';
   }finally{el('reset').disabled=false;}
 };
+let resendTimer;
+function verificationError(err){
+  const code=err?.code||'unknown';
+  const reason={
+    'auth/too-many-requests':'Firebase temporarily blocked requests. Wait before trying again.',
+    'auth/quota-exceeded':'Firebase reached its email quota. Check project usage before retrying.',
+    'auth/network-request-failed':'Check your connection before retrying.',
+    'auth/user-token-expired':'Sign out and sign in again.',
+    'auth/requires-recent-login':'Sign out and sign in again.',
+    'auth/invalid-email':'Check the email shown above and sign in with the correct account.'
+  }[code]||'Check Firebase Authentication settings and retry.';
+  return reason+' ('+code+')';
+}
 el('verify').onclick=async()=>{
   const user=auth.currentUser,id=generation;
-  if(!user||user.emailVerified)return;
-  el('verify').disabled=true;
+  if(!user||user.emailVerified||el('verify').disabled)return;
+  el('verify').disabled=el('checkEmail').disabled=true;
+  el('status').textContent='Requesting a verification email…';
   try{
     await sendEmailVerification(user);
-    if(id===generation)el('status').textContent='Follow the link in your email, then sign out and sign in again.';
-  }catch{if(id===generation){el('verify').disabled=false;el('status').textContent='Could not send verification. Wait and try again.';}}
+    if(id!==generation)return;
+    el('status').textContent='Firebase accepted the request for '+user.email+'. Check your inbox and spam. Open the newest link, then check verification status here.';
+    el('verify').textContent='Resend available in 60 seconds';
+    resendTimer=setTimeout(()=>{
+      if(id!==generation)return;
+      el('verify').disabled=false;
+      el('verify').textContent='Resend verification email';
+    },60000);
+  }catch(err){
+    if(id!==generation)return;
+    el('verify').disabled=false;
+    el('status').textContent='Could not confirm the email request. '+verificationError(err);
+  }finally{if(id===generation)el('checkEmail').disabled=false;}
+};
+el('checkEmail').onclick=async()=>{
+  const user=auth.currentUser,id=generation;
+  if(!user)return;
+  el('checkEmail').disabled=true;
+  el('status').textContent='Checking verification…';
+  try{
+    await user.reload();
+    if(id!==generation)return;
+    if(!user.emailVerified){
+      el('status').textContent='This address is still unverified. Open the latest link for '+user.email+' and check again.';
+      return;
+    }
+    await user.getIdToken(true);
+    if(id===generation)location.reload();
+  }catch(err){
+    if(id===generation)el('status').textContent='Could not refresh verification. '+verificationError(err);
+  }finally{if(id===generation)el('checkEmail').disabled=false;}
 };
 el('login').onsubmit=async event=>{
   event.preventDefault();el('signInBtn').disabled=true;
@@ -186,11 +229,14 @@ onAuthStateChanged(auth,async user=>{
   el('status').textContent='';
   el('identity').hidden=!user;
   el('identity').textContent=user?'Signed in as '+user.email:'';
-  el('verify').hidden=true;el('verify').disabled=false;
+  clearTimeout(resendTimer);
+  el('verify').textContent='Send verification email';
+  el('verify').hidden=el('checkEmail').hidden=true;
+  el('verify').disabled=el('checkEmail').disabled=false;
   if(!user)return;
   if(user.emailVerified===false){
-    el('status').textContent='Verify this email address, then sign out and sign in again.';
-    el('verify').hidden=false;return;
+    el('status').textContent='Request a verification email below or check your status if you already opened the link.';
+    el('verify').hidden=el('checkEmail').hidden=false;return;
   }
   el('status').textContent='Checking owner access…';
   try{
