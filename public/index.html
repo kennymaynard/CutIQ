@@ -687,6 +687,15 @@
     e('signInView').hidden = false;
   };
 
+  function mailFailure(err){
+    switch(err?.code){
+      case 'auth/too-many-requests':return 'Firebase temporarily limited requests. Wait before retrying.';
+      case 'auth/quota-exceeded':return 'The email quota was reached. Please contact support.';
+      case 'auth/network-request-failed':return 'Check your connection before retrying.';
+      case 'auth/user-token-expired':return 'Sign in again before retrying.';
+      default:return 'Could not confirm the email request. Please try again later.';
+    }
+  }
   function accountAge(dob){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(dob||''))return -1;
     const [y,m,d]=dob.split('-').map(Number), now=new Date(), birth=new Date(y,m-1,d);
@@ -740,9 +749,12 @@
         if(err.code==='permission-denied')await user.delete().catch(()=>{});
         await signOut(auth);throw err;
       }
-      if(new URLSearchParams(location.search).has('coachInvite')){
-        try{await sendEmailVerification(user);}
-        catch{alert('Account created. Resend verification from Settings, then reopen your invitation.');}
+      // Verification follows the committed profile for both ordinary and invited accounts.
+      // A mail failure must never roll back an account that was already created.
+      try{await sendEmailVerification(user);}
+      catch(err){
+        alert('Account created. '+mailFailure(err)+' Resend verification from Settings → Sign-in and device.'
+          +(new URLSearchParams(location.search).has('coachInvite')?' Reopen your invitation after verification.':''));
       }
       location.reload();
     } catch(err){
@@ -759,8 +771,8 @@
     const status=e('authStatus');
     if(!email || !e('authEmail').checkValidity()){status.textContent='Enter a valid email address first.';return;}
     e('forgotPasswordBtn').disabled=true;
-    try {await sendPasswordResetEmail(auth,email);status.textContent='If an account exists, a password reset email will be sent. Check your inbox and spam.';}
-    catch(err){status.textContent=err.code==='auth/user-not-found'?'If an account exists, a password reset email will be sent.':'Unable to request reset right now. Please try again later.';}
+    try {await sendPasswordResetEmail(auth,email);status.textContent='If an account exists, check your inbox and spam for a password reset link.';}
+    catch(err){status.textContent=err.code==='auth/user-not-found'?'If an account exists, check your inbox and spam for a password reset link.':'Unable to request reset right now. Please try again later.';}
     finally{e('forgotPasswordBtn').disabled=false;}
   };
   e('authPassword').addEventListener('keydown',evt=>{if(evt.key==='Enter'&&!e('signInBtn').disabled)e('signInBtn').click();});
@@ -1052,6 +1064,7 @@
 
     loadBeta(auth.currentUser);
     loadAccountActions(auth.currentUser);
+    e('securityResult').textContent='';
     e('settingsEmail').textContent = auth.currentUser.email || '-';
 
     if (userProfile) {
@@ -1139,7 +1152,7 @@
     e('deletionStatus').textContent=status==='pending'?'Request received. Your account is still active.':status?'Processing has started.':'';
   }
   async function loadAccountActions(user){
-    e('verificationState').textContent=user.emailVerified?'Email verified.':'Open the verification email, then sign in again.';
+    e('verificationState').textContent=user.emailVerified?'Email verified.':'Email unverified. Check your inbox and spam, then open the newest verification link and sign in again.';
     e('resendVerification').hidden=user.emailVerified;
     e('closeReport').hidden=true;
     e('requestDeletion').hidden=e('withdrawDeletion').hidden=e('supportForm').hidden=true;
@@ -1175,11 +1188,21 @@
       }finally{button.disabled=false;}
     };
   }
+  async function requestAccountEmail(user,kind,send){
+    const status=e('securityResult');
+    status.textContent='Requesting '+kind+' email…';
+    try{
+      await send();
+      if(auth.currentUser?.uid===user.uid)status.textContent='Firebase accepted the '+kind+' request for '+user.email+' at '+new Date().toISOString()+'. Check your inbox and spam. Delivery is unconfirmed.';
+    }catch(err){
+      if(auth.currentUser?.uid===user.uid)status.textContent=mailFailure(err);
+    }
+  }
   accountAction('resetAccountPassword','securityResult',async user=>{
-    await sendPasswordResetEmail(auth,user.email);e('securityResult').textContent='Check your inbox for the password reset link.';
+    await requestAccountEmail(user,'password reset',()=>sendPasswordResetEmail(auth,user.email));
   });
   accountAction('resendVerification','securityResult',async user=>{
-    await sendEmailVerification(user);e('securityResult').textContent='Check your inbox for the verification link.';
+    await requestAccountEmail(user,'verification',()=>sendEmailVerification(user));
   });
   accountAction('clearDevice','securityResult',async user=>{
     if(!confirm('Permanently remove your saved items from this browser?'))return;

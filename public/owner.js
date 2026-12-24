@@ -185,7 +185,7 @@ el('verify').onclick=async()=>{
   try{
     await sendEmailVerification(user);
     if(id!==generation)return;
-    el('status').textContent='Firebase accepted the request for '+user.email+'. Check your inbox and spam. Open the newest link, then check verification status here.';
+    el('status').textContent='Firebase accepted the request for '+user.email+' at '+new Date().toISOString()+'. Check your inbox and spam. Open the newest link, then check verification status here.';
     el('verify').textContent='Resend available in 60 seconds';
     resendTimer=setTimeout(()=>{
       if(id!==generation)return;

@@ -8,7 +8,7 @@
     "dev": "nodemon server.js",
     "test": "node --test test/launch.test.js && npm run test:worker && npm run test:rules",
     "test:worker": "node --test test/food-worker.test.js",
-    "test:rules": "npx --yes firebase-tools@13.35.1 emulators:exec --project demo-cutiq-team-rules --only firestore,storage \"node --test --test-concurrency=1 test/firestore-rules.test.js test/storage-rules.test.js\""
+    "test:rules": "npx --yes firebase-tools@13.35.1 emulators:exec --config firebase.test.json --project demo-cutiq-team-rules --only auth,firestore,storage \"node --test --test-concurrency=1 test/firestore-rules.test.js test/storage-rules.test.js test/auth-email.test.js\""
   },
   "repository": {
     "type": "git",
