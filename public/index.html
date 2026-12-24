@@ -17,6 +17,7 @@
   <h1><span class="wordmark">Cut<span>IQ</span></span></h1>
   <p class="tagline">Precision Nutrition. Competition Ready.</p>
 
+  <p><a href="/privacy.html" target="_blank" rel="noopener">Privacy notice</a> · <a href="/terms.html" target="_blank" rel="noopener">Terms of use</a></p>
   <div id="signInView">
     <h2>Sign in</h2>
     <label for="authEmail">Email</label><input id="authEmail" autocomplete="username" type="email" placeholder="name@example.com">
@@ -45,6 +46,8 @@
     <label>Date of birth<input id="signupDOB" type="date" required></label><input id="signupEmail" autocomplete="email" type="email" placeholder="Email" required>
     <input id="signupPassword" autocomplete="new-password" type="password" placeholder="Password (8+ chars)" required>
     <input id="signupPasswordConfirm" autocomplete="new-password" type="password" placeholder="Confirm Password" required>
+    <label><input id="agreeTerms" type="checkbox" style="width:auto"> I agree to the terms of use and have read the privacy notice.</label>
+    <div id="guardianRow" hidden><label><input id="guardianConsent" type="checkbox" style="width:auto"> As this athlete’s parent or guardian, I have reviewed the privacy notice and terms with them and authorize this account. Separate permission is needed for video sharing.</label></div>
     <button id="signUpBtn">Create Account</button>
     <p style="text-align: center; margin-top: 16px;">
       <button id="signInToggle" style="background: none; color: var(--green); padding: 0; border: none;">Sign in instead</button>
@@ -294,7 +297,7 @@
 <div id="allowanceDates" hidden><label>First day of allowance<input id="allowanceStart" type="date"></label>
 <label>Last day of allowance<input id="allowanceEnd" type="date"></label>
 </div><p>The allowance changes class limits only. For example, 132 allows up to 134.00 lb. Choose custom dates if your association uses a different schedule.</p>
-<button type="button" id="savePlanSettings">Save minimum and classes</button><p>Leave the minimum blank for a body composition estimate. Confirm the class schedule with your association. A verified association schedule takes precedence.</p><p id="assessmentDateStatus" role="status">Use the date on your official assessment record. Changing this date does not change official eligibility.</p></details><div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs
+<button type="button" id="savePlanSettings">Save minimum and classes</button><p>Leave the minimum blank for a body composition estimate. Confirm the class schedule with your association. An imported schedule may override these estimates. Confirm dates and allowances against the current official plan. <a href="https://khsaa.org/sports-sport-activities/individual-sports/wrestling/" target="_blank" rel="noopener noreferrer">Kentucky wrestling resources</a></p><p id="assessmentDateStatus" role="status">Use the date on your official assessment record. Changing this date does not change official eligibility.</p></details><div>Assessment Weight: <span id="assessmentWeightDisplay">0</span> lbs
           <button id="editAssessmentBtn" style="padding: 4px 8px; font-size: 13px; margin-left: 8px; cursor: pointer;  border-radius: 4px;">Edit</button>
           <input id="assessmentWeightInput" type="number" min="80" max="285" step="0.1" style="display: none; width: 80px; padding: 4px;">
         </div>
@@ -569,7 +572,7 @@
   <!-- SETTINGS PAGE -->
   <div id="settingsPage" hidden>
     <section>
-      <h2>Settings</h2>
+      <h2>Settings</h2><p><a href="/privacy.html" target="_blank" rel="noopener">Privacy notice</a> · <a href="/terms.html" target="_blank" rel="noopener">Terms of use</a></p>
 
       <!-- Account Info -->
       <div style="background: var(--soft); padding: 16px; border-radius: 8px; border-left: 1px solid var(--line); margin: 16px 0;">
@@ -588,22 +591,46 @@
         </div>
       </div>
 
-      <!-- Danger Zone -->
-      <div style="background: var(--soft); padding: 16px; border-radius: 8px; border-left: 4px solid var(--danger); margin: 16px 0;">
-        <h3 style="margin-top: 0; color: var(--danger);">Account actions</h3>
-        <p style="color: var(--muted); font-size: 13px; margin-bottom: 12px;">Deleting your account is permanent.</p>
-        <button id="signOutBtn" style="width: 100%; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 8px 0;">Sign Out</button>
-        <button id="deleteAccountBtn" style="width: 100%; padding: 12px;  border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 8px 0;">Delete Account</button>
-      </div>
+      <details class="card">
+        <summary>Sign-in and device</summary>
+        <p id="verificationState"></p>
+        <button id="resendVerification">Send verification email</button>
+        <button id="resetAccountPassword">Send password reset email</button>
+        <p>Clearing saved items removes this account’s local recipes, favorites, templates, pantry details, competition settings and remembered email from this browser. Export anything you need first. Your cloud records stay in place.</p>
+        <button id="clearDevice">Clear saved items</button>
+        <p id="securityResult" role="status"></p>
+      </details>
+      <details class="card">
+        <summary>Help and feedback</summary>
+        <p>Send a private report to the CutIQ operator. Leave out passwords, medical details, athlete names and video links. One report can be open at a time.</p>
+        <form id="supportForm">
+          <label>Topic<select id="supportTopic"><option>Bug</option><option>Privacy</option><option>Account</option><option>Feedback</option></select></label>
+          <label>What happened?<textarea id="supportText" maxlength="1200" required rows="4"></textarea></label>
+          <button>Submit report</button>
+        </form>
+        <p role="status" id="reportStatus"></p>
+      </details>
+      <details class="card">
+        <summary>Account deletion</summary>
+        <p>This submits a request for operator review. You can withdraw it here until processing starts. Processing disables sign-in and permanently removes your personal records, match videos and login. Team records require separate review. Clear saved items on each device first.</p>
+        <form id="requestDeletion" hidden>
+          <label>Type your account email<input id="confirmDeletionEmail" type="email" autocomplete="off" required></label>
+          <label>Current password<input id="confirmDeletionPassword" type="password" autocomplete="current-password" required></label>
+          <button id="deleteAccountBtn" style="background:var(--danger);color:white">Request account deletion</button>
+        </form>
+        <button id="withdrawDeletion" hidden>Withdraw deletion request</button>
+        <p id="deletionStatus" role="status"></p>
+      </details>
+      <button id="signOutBtn">Sign out</button>
     </section>
   </div>
 
 </main>
 
-<script src="/nutrition.js?v=1"></script>
+<script src="/nutrition.js?v=2"></script>
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  import { reauthenticateWithCredential, EmailAuthProvider, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, setPersistence, browserLocalPersistence, browserSessionPersistence, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
   import { getStorage, ref as storageRef, uploadBytesResumable, getBlob, deleteObject } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js';
   import { getFirestore, doc, setDoc, getDoc, getDocs, query, collection, orderBy, where, updateDoc, deleteDoc, runTransaction, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
@@ -661,6 +688,12 @@
     if(birth.getFullYear()!==y||birth.getMonth()!==m-1||birth.getDate()!==d||birth>now)return -1;
     return now.getFullYear()-y-((now.getMonth()+1<m||(now.getMonth()+1===m&&now.getDate()<d))?1:0);
   }
+  let signingUp=false;
+  e('signupDOB').oninput=()=>{
+    const age=accountAge(e('signupDOB').value);
+    e('guardianRow').hidden=age<14||age>=18;
+    e('guardianConsent').checked=false;
+  };
   // SIGN UP
   e('signUpBtn').onclick = async () => {
     const accountType = e('signupAccountType').value;
@@ -671,7 +704,10 @@
 
     if (!email || !e('signupEmail').checkValidity()) {e('signupStatus').textContent='Enter a valid email address';return;}
     if(age<14||age>99){e('signupStatus').textContent='Enter a valid date of birth. Accounts are for ages 14–99.';return;}
-    if (!accountType) {
+    if(accountType==='coach'&&age<18){e('signupStatus').textContent='Coach accounts require age 18 or older.';return;}
+    if(!e('agreeTerms').checked){e('signupStatus').textContent='Review and accept the terms and privacy notice.';return;}
+    if(age<18&&!e('guardianConsent').checked){e('guardianRow').hidden=false;e('signupStatus').textContent='Ask a parent or guardian to review and authorize signup.';return;}
+    if (!['athlete','coach'].includes(accountType)) {
       e('signupStatus').textContent = 'Please select an account type';
       return;
     }
@@ -685,33 +721,28 @@
     }
 
     try {
-      e('signUpBtn').disabled = true;
-      const userCred = await createUserWithEmailAndPassword(auth, email, password);
-      if (new URLSearchParams(location.search).has('coachInvite')) await sendEmailVerification(userCred.user);
-
-      // Store account type in Firestore
-      if (accountType === 'coach') {
-        await setDoc(doc(db, 'coaches', userCred.user.uid), {
-          email: email,
-          accountType: 'coach',
-          dob: signupDOB,
-          createdAt: new Date(),
-          managedAthletes: []
-        });
-      } else {
-        await setDoc(doc(db, 'athletes', userCred.user.uid), {
-          email: email,
-          accountType: 'athlete',
-          dob: signupDOB,
-          createdAt: new Date(),
-          completedOnboarding: false
-        });
+      signingUp=true;e('signUpBtn').disabled=true;
+      const {user}=await createUserWithEmailAndPassword(auth,email,password);
+      const batch=writeBatch(db);
+      batch.set(doc(db,'accountConsents',user.uid),{acceptedAt:serverTimestamp(),version:'2026-12-22',guardian:age<18,role:accountType});
+      batch.set(doc(db,accountType==='coach'?'coaches':'athletes',user.uid),{
+        email,accountType,dob:signupDOB,createdAt:serverTimestamp(),
+        ...(accountType==='coach'?{managedAthletes:[]}:{completedOnboarding:false})
+      });
+      try{await batch.commit();}
+      catch(err){
+        // Only roll back this newly created, empty login after a definitive rules rejection.
+        if(err.code==='permission-denied')await user.delete().catch(()=>{});
+        await signOut(auth);throw err;
       }
-
-      e('signupStatus').textContent = 'Account created! Proceeding...';
-      setTimeout(() => location.reload(), 1000);
-    } catch (err) {
-      e('signupStatus').textContent = err.message;
+      if(new URLSearchParams(location.search).has('coachInvite')){
+        try{await sendEmailVerification(user);}
+        catch{alert('Account created. Resend verification from Settings, then reopen your invitation.');}
+      }
+      location.reload();
+    } catch(err){
+      signingUp=false;
+      e('signupStatus').textContent=err.message;
     } finally {
       e('signUpBtn').disabled = false;
     }
@@ -739,6 +770,7 @@
       e('authStatus').textContent='Signing in...';
       await setPersistence(auth, e("rememberDevice").checked ? browserLocalPersistence : browserSessionPersistence);
       await signInWithEmailAndPassword(auth, email, password);
+      e('authPassword').value='';
       try { if(e("rememberDevice").checked) localStorage.setItem("cutiq.email",email); else localStorage.removeItem("cutiq.email"); } catch (_) {}
       e('authStatus').textContent = 'Signing in...';
     } catch (err) {
@@ -750,8 +782,9 @@
 
   // AUTH STATE LISTENER
   onAuthStateChanged(auth, async (user) => {
-    console.log('AUTH STATE CHANGED:', user ? 'LOGGED IN' : 'LOGGED OUT');
+    if(signingUp)return;
     if (!user) {
+      e("signupPassword").value=e("signupPasswordConfirm").value="";
       const previouslySignedIn=!!userProfile||coachMode||!e('onboardingModal').hidden;
       stopBarcodeCamera();
       clearVideoPlayback();
@@ -768,13 +801,11 @@
       teamOwnerId = null;
       if(previouslySignedIn){location.reload();return;}
       // Not logged in - show sign in screen
-      console.log('No user - showing auth screen');
       e('authScreen').hidden = false;
       e('mainDashboard').hidden = true;
       e('onboardingModal').hidden = true;
       e('authStatus').textContent = '';
     } else {
-      console.log('User logged in, checking profile type...');
       // Logged in - check if user is a coach or athlete
       try {
         // Set a timeout for the auth check - if it takes too long, show an error
@@ -797,9 +828,7 @@
               } catch (inviteError) { alert('Invitation not accepted: '+inviteError.message); }
             }
             // First check if they're a coach - MUST HAPPEN FIRST
-            console.log('Checking coach status...');
             const coachSnap = await getDoc(doc(db, 'coaches', user.uid));
-            console.log('Coach check:', coachSnap.exists() ? 'COACH FOUND' : 'No coach document');
             const accessSnap = await getDoc(doc(db, 'coachAccess', user.uid));
             let access = accessSnap?.exists() ? accessSnap.data() : null;
             if (access) {
@@ -809,7 +838,6 @@
             if(auth.currentUser?.uid!==user.uid)return;
             if (coachSnap.exists() || access) {
               // User is a coach - show coach dashboard (no onboarding needed)
-              console.log('Loading coach dashboard');
               coachMode = true;
               coachRole = access ? access.role : 'headCoach';
               teamOwnerId = access ? access.teamId : user.uid;
@@ -823,7 +851,7 @@
               // Show only coach-relevant tabs
               document.querySelectorAll('.nav button').forEach(btn => {
                 const page = btn.dataset.page;
-                if (page === 'coach') {
+                if (page === 'coach' || page === 'settings') {
                   btn.style.display = 'block';
                 } else {
                   btn.style.display = 'none';
@@ -836,23 +864,22 @@
               (quickSection.closest('details.cutiq-dropdown')||quickSection).hidden=true;
               for(const page of ['home','profile','weight','meals','energy','grocery','settings','coach']) e(page+'Page').hidden=page!=='coach';
               document.querySelectorAll('.nav button').forEach(btn=>btn.dataset.active=String(btn.dataset.page==='coach'));
+              window.loadDualDevice?.(user.uid,teamOwnerId);
               applyTeamRoleUI();
               loadCoachAthletes();
               return;  // Exit early - coach is set up, don't check for athlete
             }
 
             // Not a coach - check if they're an athlete
-            console.log('Not a coach, checking athlete status...');
             const athleteSnap = await getDoc(doc(db, 'athletes', user.uid));
-            console.log('Athlete check:', athleteSnap.exists() ? 'ATHLETE FOUND' : 'No athlete document');
 
             if (athleteSnap.exists()) {
               const athleteData = athleteSnap.data();
+              if(athleteData.dob&&!athleteData.completedOnboarding){e('onbDOB').value=athleteData.dob;e('onbDOB').readOnly=true;}
               if(auth.currentUser?.uid!==user.uid)return;
 
               if (athleteData.completedOnboarding) {
                 // Profile exists and completed - load dashboard
-                console.log('Loading athlete dashboard');
                 const quickSection=e('quickLogBtn').closest('section');
                 (quickSection.closest('details.cutiq-dropdown')||quickSection).hidden=false;
                 e('coachPage').hidden=true;
@@ -883,7 +910,6 @@
                 });
               } else {
                 // Athlete profile exists but incomplete - show onboarding
-                console.log('Showing athlete onboarding');
                 coachMode = false;
                 e('authScreen').hidden = true;
                 e('mainDashboard').hidden = true;
@@ -892,7 +918,6 @@
               }
             } else {
               // No profile at all - this shouldn't happen after signup, but show onboarding just in case
-              console.log('No athlete document found - showing onboarding');
               coachMode = false;
               e('authScreen').hidden = true;
               e('mainDashboard').hidden = true;
@@ -1019,6 +1044,7 @@
   function loadSettings() {
     if (!auth.currentUser) return;
 
+    loadAccountActions(auth.currentUser);
     e('settingsEmail').textContent = auth.currentUser.email || '-';
 
     if (userProfile) {
@@ -1039,49 +1065,86 @@
     e('signOutBtn').onclick = e('logoutBtn').onclick;
   }
 
-  if (e('deleteAccountBtn')) {
-    e('deleteAccountBtn').onclick = async () => {
-      const confirmed = confirm('⚠️ WARNING: This will permanently delete your account and all your data. This cannot be undone. Are you sure?');
-      if (!confirmed) return;
-
-      const confirmed2 = confirm('Really delete everything? Type your email to confirm:\n\n' + (auth.currentUser?.email || 'unknown'));
-      if (!confirmed2) return;
-
-      try {
-        const user = auth.currentUser;
-        if (!user) return;
-
-        // Delete user data first
-        if (coachMode) {
-          // Delete coach document
-          await deleteDoc(doc(db, 'coaches', user.uid));
-        } else {
-          // Delete athlete document
-          await deleteDoc(doc(db, 'athletes', user.uid));
+  function accountDoc(name,user){return doc(db,name,user.uid);}
+  function showDeletion(status){
+    e('withdrawDeletion').hidden=status!=='pending';
+    e('requestDeletion').hidden=!!status;
+    e('deletionStatus').textContent=status==='pending'?'Request received. Your account is still active.':status?'Processing has started.':'';
+  }
+  async function loadAccountActions(user){
+    e('verificationState').textContent=user.emailVerified?'Email verified.':'Open the verification email, then sign in again.';
+    e('resendVerification').hidden=user.emailVerified;
+    e('requestDeletion').hidden=e('withdrawDeletion').hidden=e('supportForm').hidden=true;
+    e('confirmDeletionPassword').value='';
+    e('deletionStatus').textContent=e('reportStatus').textContent='Checking status…';
+    await Promise.all(['accountDeletionRequests','accountSupport'].map(async name=>{
+      const deletion=name==='accountDeletionRequests';
+      try{
+        const snap=await getDoc(accountDoc(name,user));
+        if(user.uid!==auth.currentUser?.uid)return;
+        if(deletion)showDeletion(snap.exists()?snap.data().status:null);
+        else{
+          e('supportForm').hidden=snap.exists();
+          e('reportStatus').textContent=snap.exists()?'Report received. '+String(snap.data().reply||'Pending review.'):'';
         }
-
-        // Delete Firebase auth user
-        await user.delete();
-
-        alert('Account deleted. Redirecting to login...');
-        location.reload();
-      } catch (err) {
-        alert('Error deleting account: ' + err.message);
+      }catch{
+        if(user.uid===auth.currentUser?.uid)e(deletion?'deletionStatus':'reportStatus').textContent='Status unavailable. Reopen Settings to retry.';
       }
+    }));
+  }
+  function accountAction(id,result,fn){
+    const node=e(id),form=node.tagName==='FORM',button=form?node.querySelector('button'):node;
+    node[form?'onsubmit':'onclick']=async event=>{
+      event.preventDefault();
+      const user=auth.currentUser;
+      if(!user||button.disabled)return;
+      button.disabled=true;
+      try{await fn(user);}
+      catch(err){
+        if(user.uid===auth.currentUser?.uid)e(result).textContent=err.code?.startsWith('auth/')
+          ?'Check your sign-in details or sign in again and retry.':'Could not complete this action. Check your connection and reopen Settings.';
+      }finally{button.disabled=false;}
     };
   }
-
-  // Load settings when settings page is shown
-  document.querySelectorAll('.nav button').forEach(btn => {
-    if (btn.dataset.page === 'settings') {
-      const originalClick = btn.onclick;
-      btn.onclick = function() {
-        loadSettings();
-        if (originalClick) originalClick.call(this);
-      };
-    }
+  accountAction('resetAccountPassword','securityResult',async user=>{
+    await sendPasswordResetEmail(auth,user.email);e('securityResult').textContent='Check your inbox for the password reset link.';
   });
-
+  accountAction('resendVerification','securityResult',async user=>{
+    await sendEmailVerification(user);e('securityResult').textContent='Check your inbox for the verification link.';
+  });
+  accountAction('clearDevice','securityResult',async user=>{
+    if(!confirm('Permanently remove your saved items from this browser?'))return;
+    const keys=['templates','carry','liked','competition','competition-date','recipes'].map(x=>'cutiq-'+x+'-'+user.uid);
+    for(const key of Object.keys(localStorage)){
+      if(keys.includes(key)||key.startsWith('cutiq-cart-'+user.uid+'-')||key.startsWith('cutiq-dual:'+user.uid+':'))localStorage.removeItem(key);
+    }
+    if(localStorage.getItem('cutiq.email')===user.email)localStorage.removeItem('cutiq.email');
+    location.reload();
+  });
+  accountAction('supportForm','reportStatus',async user=>{
+    const message=e('supportText').value.trim();
+    if(!message){e('reportStatus').textContent='Describe the issue first.';return;}
+    await setDoc(accountDoc('accountSupport',user),{category:e('supportTopic').value,message,submittedAt:serverTimestamp()});
+    e('supportForm').reset();e('supportForm').hidden=true;
+    e('reportStatus').textContent='Report received. Check here for a reply.';
+  });
+  accountAction('requestDeletion','deletionStatus',async user=>{
+    const password=e('confirmDeletionPassword').value;
+    e('confirmDeletionPassword').value='';
+    if(e('confirmDeletionEmail').value.trim().toLowerCase()!==user.email.toLowerCase()){
+      e('deletionStatus').textContent='Enter the email shown in Account Information.';return;
+    }
+    if(!confirm('Request permanent deletion of your account and personal data?'))return;
+    await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,password));
+    await user.getIdToken(true);
+    if(auth.currentUser?.uid!==user.uid)return;
+    await setDoc(accountDoc('accountDeletionRequests',user),{status:'pending',requestedAt:serverTimestamp()});
+    e('requestDeletion').reset();showDeletion('pending');
+  });
+  accountAction('withdrawDeletion','deletionStatus',async user=>{
+    await deleteDoc(accountDoc('accountDeletionRequests',user));showDeletion(null);
+    e('deletionStatus').textContent='Request withdrawn.';
+  });
   // SWITCH TO COACH MODE
   e('switchToCoachBtn').onclick = async () => {
     if (!auth.currentUser) {
@@ -1198,6 +1261,8 @@
       const dislikes = e('editDislikes').value.split(',').map(x => x.trim()).filter(x => x);
 
       if(accountAge(dob)<14||accountAge(dob)>99){msgEl.textContent="Enter a valid date of birth (ages 14–99).";return;}
+      const guardianUpdate=accountAge(userProfile.dob)>=18&&accountAge(dob)<18;
+      if(guardianUpdate&&!confirm('Parent or guardian confirmation required. As this athlete’s parent or guardian, I have reviewed the terms and privacy notice and authorize this account.'))return;
       if (!name || !dob || !height || !pounds(goalWeight)) {
         msgEl.textContent = 'Please fill all required fields';
         msgEl.style.color = 'var(--danger)';
@@ -1209,20 +1274,12 @@
         msgEl.textContent = 'Saving...';
         msgEl.style.color = 'var(--green)';
 
-        // Update profile
-        userProfile.name = name;
-        userProfile.dob = dob;
-        userProfile.height = height;
-        userProfile.goalWeight = goalWeight;
-        userProfile.dislikes = dislikes;
-
-        await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
-          name,
-          dob,
-          height,
-          goalWeight,
-          dislikes
-        });
+        const changes={name,dob,height,goalWeight,dislikes};
+        if(guardianUpdate)changes.guardianAcknowledgedAt=serverTimestamp();
+        const uid=auth.currentUser.uid;
+        await updateDoc(doc(db,'athletes',uid),changes);
+        if(uid!==auth.currentUser?.uid)return;
+        Object.assign(userProfile,{name,dob,height,goalWeight,dislikes});
 
         msgEl.textContent = 'Profile updated.';
         msgEl.style.color = 'var(--green)';
@@ -1280,7 +1337,6 @@
     try {
       await loadMealPlan();
     } catch (err) {
-      console.log('Error loading meal plan:', err);
       // Don't fail the whole dashboard if meal plan fails
       e('mealPlanContainer').style.display = 'none';
       e('noMealPlan').style.display = 'block';
@@ -1293,17 +1349,13 @@
     try {
       await displayWeightChart();
     } catch (err) {
-      console.log('Error loading weight chart:', err);
     }
 
     // Load match time if saved
-    console.log('Loading dashboard - firstMatchTime:', userProfile.firstMatchTime);
     if (userProfile.firstMatchTime) {
-      console.log('Setting firstMatchTime value to:', userProfile.firstMatchTime);
       e('firstMatchTime').value = userProfile.firstMatchTime;
       e('matchTimeDisplay').textContent = `Match at ${userProfile.firstMatchTime} - Use timing guide below to plan your snacks`;
     } else {
-      console.log('No firstMatchTime found, clearing value');
       e('firstMatchTime').value = '';
       e('matchTimeDisplay').textContent = '';
     }
@@ -1428,7 +1480,6 @@
       e('weightChart').textContent = chart;
       e('weightChartSection').style.display = 'block';
     } catch (err) {
-      console.log('Error displaying weight chart:', err);
       e('weightChartSection').style.display = 'none';
     }
   }
@@ -1751,6 +1802,8 @@
       const root=e('groceryChecklistContainer');root.replaceChildren();const prefs=groceryPrefs(),carry=groceryCarry();
       const days=Object.values(window.currentMealPlan||{}),locked=days.reduce((n,d)=>n+Object.values(d).filter(m=>m?.locked).length,0);
       e('cartSummary').textContent=locked+' / 28 meals locked · '+days.filter(d=>['breakfast','lunch','dinner','snack'].every(k=>d[k]?.locked)).length+' / 7 days complete · '+(pref().family||1)+' serving(s) per locked meal';
+      const flagged=items.filter(i=>Nutrition.conflict(i,pref()));
+      if(flagged.length)create(root,'p','Check saved allergies before buying · '+flagged.map(i=>i.name).join(', '),'meal-warning');
       e('cartProgress').textContent=items.filter(i=>i.checked).length+' / '+items.length+' purchased';
       const priced=items.filter(i=>prefs[i.id]?.cost!=null);
       const total=priced.reduce((sum,i)=>sum+Math.max(0,Number(prefs[i.id].cost)||0),0);
@@ -1818,6 +1871,7 @@
   document.querySelectorAll('.nav button').forEach(btn => {
     btn.onclick = () => {
       const page = btn.dataset.page;
+      e('confirmDeletionPassword').value='';
       currentPage = page;
       if(page!=='meals')stopBarcodeCamera();
 
@@ -1853,9 +1907,6 @@
       const matchTimeInput = e('firstMatchTime').value;
       const displayEl = e('matchTimeDisplay');
 
-      console.log('Match time changed to:', matchTimeInput);
-      console.log('userProfile exists:', !!userProfile);
-      console.log('auth.currentUser exists:', !!auth.currentUser);
 
       if (!matchTimeInput) {
         displayEl.textContent = '';
@@ -1863,11 +1914,9 @@
         if (userProfile && auth.currentUser) {
           userProfile.firstMatchTime = '';
           try {
-            console.log('Saving empty match time to Firebase...');
             await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
               firstMatchTime: ''
             });
-            console.log('Empty match time saved successfully');
           } catch (err) {
             console.error('Error saving match time:', err);
             alert('Error saving match time: ' + err.message);
@@ -1882,11 +1931,9 @@
       if (userProfile && auth.currentUser) {
         userProfile.firstMatchTime = matchTimeInput;
         try {
-          console.log('Saving match time to Firebase:', matchTimeInput);
           await updateDoc(doc(db, 'athletes', auth.currentUser.uid), {
             firstMatchTime: matchTimeInput
           });
-          console.log('Match time saved successfully');
           alert('Match time saved!');
         } catch (err) {
           console.error('Error saving match time:', err);
@@ -2223,22 +2270,17 @@
     const meals = plannerPool(category,day);
     if(!meals.length)throw new Error("No matching recipes for "+category+". Review your food preferences.");
     const meal = meals[Math.floor(Math.random() * meals.length)];
-    console.log('getRandomMeal selected:', meal.name, 'has portions:', !!meal.portions, 'portions keys:', meal.portions ? Object.keys(meal.portions) : 'N/A');
     return meal;
   }
 
   async function generateWeeklyPlan() {
-    console.log('generateWeeklyPlan called');
     try {
       if (!userProfile) {
-        console.log('No userProfile');
         alert('Please complete your profile first');
         return;
       }
 
-      console.log('Getting calorie target');
       const target = updateCalorieTarget();
-      console.log('Target:', target);
 
       if (!target) {
         alert('Unable to calculate calorie target');
@@ -2247,7 +2289,6 @@
 
       const dailyTarget = target;
 
-      console.log('Creating meal plan with daily target:', dailyTarget);
       const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
       const plan = {};
 
@@ -2263,7 +2304,6 @@
       for(const day of days)for(const k of ['breakfast','lunch','dinner','snack'])if(window.currentMealPlan?.[day]?.[k]?.locked)plan[day][k]=window.currentMealPlan[day][k];
       if(weeklyAdult())for(const day of days)weeklyFitDay(plan[day],dailyTarget,day);
       refineMealVariety(plan);
-      console.log('Plan created:', plan);
 
       // Store in component state
       window.currentMealPlan = plan;
@@ -2683,7 +2723,6 @@
       container.appendChild(card);
     });
 
-    console.log(`Loaded ${filteredOptions.length} energy options for ${todayWeight} lbs athlete`);
   }
 
   // Call on page load
@@ -2697,6 +2736,7 @@
     if(!Number.isFinite(grams)||grams<=0||grams>10000)throw Error('Enter a valid quantity in grams.');
     const name=String(food.description||'USDA food').replace(/[<>&"'\x60]/g,' ').trim().slice(0,180);
     const recipe={name,portions:{[name]:grams+' g'}};
+    if(Nutrition.conflict(recipe,pref()))throw Error('This item matches a saved allergy. Check ingredients before adding.');
     if(!day){await addRecipeToCart(recipe);return;}
     const meal=window.currentMealPlan?.[day]?.[slot];
     if(!meal)throw Error('Generate or load a weekly plan first.');if(meal.locked)throw Error('Unlock this meal first.');
@@ -2857,6 +2897,10 @@
     const root=e('scannerResults');root.replaceChildren();if(!foods.length){root.textContent='No foods found. Try another name or enter a barcode.';return;}
     for(const food of foods){
       if(!food||!scannerId(food))continue;const card=document.createElement('details');card.className='card';const title=document.createElement('summary');title.textContent=String(food.description||'Food').slice(0,180);card.append(title);
+      if(pref().allergies){
+        const flag=Nutrition.conflict({name:food.description},pref());
+        create(card,'strong',flag?'Product name matches a saved allergy. Check the label.':'Product names do not identify every allergen. Check the package ingredients and cross-contact warnings.','meal-warning');
+      }
       const source=document.createElement('p');source.textContent='Source: '+String(food.source||'Unknown')+(food.brand?' · '+food.brand:'')+' · Values per 100 g unless adjusted.';card.append(source);
       if(/^https:\/\/(world\.openfoodfacts\.org|fdc\.nal\.usda\.gov)\//.test(food.sourceUrl||'')){const a=document.createElement('a');a.href=food.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='View source';card.append(a);}
       const serving=document.createElement('label');serving.textContent='Serving quantity (grams)';const input=document.createElement('input');input.type='number';input.min='0.1';input.max='10000';input.step='any';input.value=String(food.servingGrams>0?food.servingGrams:100);serving.append(input);card.append(serving);
@@ -3399,7 +3443,12 @@ document.getElementById('usdaSearchForm').addEventListener('submit', async funct
 })();
 </script>
 <script>
-(()=>{const d=id=>document.getElementById(id);const sets=window.cutiqClassSets={Girls:{12:[100,107,114,120,126,132,138,145,152,165,185,235],13:[100,106,112,118,124,130,136,142,148,155,170,190,235],14:[100,105,110,115,120,125,130,135,140,145,155,170,190,235]},Boys:{12:[108,116,124,131,138,145,152,160,170,190,215,285],13:[107,114,121,127,133,139,145,152,160,172,189,215,285],14:[106,113,120,126,132,138,144,150,157,165,175,190,215,285]}};const results={'Pending':0,'Decision':3,'Major decision':4,'Technical fall':5,'Fall':6,'Forfeit':6,'Default':6,'Disqualification':6,'Double forfeit':0};let rows={};let dualId=null;const fields=['dualDivision','dualCount','dualHome','dualAway','dualDate','dualStart','dualDeductHome','dualDeductAway'];const weights=()=>sets[d('dualDivision').value][d('dualCount').value];function total(){let h=0,a=0,n=0;for(const w of weights()){const r=rows[w];if(!r||r.result==='Pending')continue;n++;if(r.result==='Double forfeit')continue;if(r.winner==='Home')h+=results[r.result]||0;if(r.winner==='Away')a+=results[r.result]||0;}h-=Math.max(0,Number(d('dualDeductHome').value)||0);a-=Math.max(0,Number(d('dualDeductAway').value)||0);d('dualTotal').textContent=h+' – '+a+' | '+n+'/'+weights().length+' bouts'+(n===weights().length&&h===a?' | Tie: confirm official tiebreaker':'');return [h,a];}function render(){const ws=weights(),start=Number(d('dualStart').value),i=Math.max(0,ws.indexOf(start));d('dualStart').replaceChildren(...ws.map(w=>new Option(w+' lb',w)));d('dualStart').value=ws[i];const root=d('dualRows');root.replaceChildren();for(const w of [...ws.slice(i),...ws.slice(0,i)]){const r=rows[w]||={home:'',away:'',score:'',winner:'Home',result:'Pending'};const box=document.createElement('details');box.className='card';const title=document.createElement('summary');box.append(title);const refresh=()=>{title.textContent=w+' lb — '+r.result+(r.result!=='Pending'&&r.result!=='Double forfeit'?' ('+r.winner+')':'');total();};for(const [key,label,opts] of [['home','Your wrestler'],['away','Opponent wrestler'],['score','Bout score / fall time'],['winner','Winner',['Home','Away']],['result','Result',Object.keys(results)]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement(opts?'select':'input');if(opts)input.append(...opts.map(v=>new Option(v,v)));else input.maxLength=100;input.value=r[key];input.oninput=()=>{r[key]=input.value;refresh();};l.append(input);box.append(l);}const periods=['1','2','3','OT'];r.scoring||={};const scoreboard=document.createElement('div');scoreboard.setAttribute('aria-live','polite');box.append(scoreboard);const updateScore=()=>{let h=0,a=0;for(const p of periods){for(const side of ['home','away']){const entries=r.scoring[p]?.[side]||[];const sum=entries.reduce((n,x)=>n+({'T3':3,'E1':1,'R2':2,'N2':2,'N3':3,'N4':4,'N5':5,'P1':1,'P2':2,'SW':0}[x]||0),0);if(side==='home')h+=sum;else a+=sum;}}scoreboard.textContent='Bout score: '+h+' – '+a;};for(const p of periods){const section=document.createElement('details');section.className='card';const heading=document.createElement('summary');heading.textContent=p==='OT'?'Overtime':'Period '+p;section.append(heading);r.scoring[p]||={home:[],away:[]};for(const side of ['home','away']){const label=document.createElement('div');label.textContent=side==='home'?'Your wrestler':'Opponent wrestler';section.append(label);const line=document.createElement('p');section.append(line);const redraw=()=>{line.textContent=r.scoring[p][side].join(' | ')||'No scoring actions';updateScore();};const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:4px';for(const [code,name] of Object.entries({T3:'Takedown +3',E1:'Escape +1',R2:'Reversal +2',N2:'Near fall +2',N3:'Near fall +3',N4:'Near fall +4',N5:'Near fall +5',P1:'Penalty +1',P2:'Penalty +2',SW:'Stall warning',UNDO:'Undo'})){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{if(code==='UNDO')r.scoring[p][side].pop();else r.scoring[p][side].push(code);redraw();};controls.append(b);}section.append(controls);redraw();}box.append(section);}updateScore();root.append(box);refresh();}total();}for(const id of ['dualDivision','dualCount'])d(id).onchange=()=>{if(Object.values(rows).some(r=>r.result!=='Pending'||r.home||r.away)&&!confirm('Changing weight classes clears current bouts. Continue?')){const old=JSON.parse(d('dualScorecard').dataset.format||'["Girls","12"]');d('dualDivision').value=old[0];d('dualCount').value=old[1];return;}rows={};d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualStart').onchange=render;for(const id of ['dualDeductHome','dualDeductAway'])d(id).oninput=total;window.dualSnapshot=()=>({id:dualId||(dualId=crypto.randomUUID()),fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows:JSON.parse(JSON.stringify(rows))});window.dualRestore=data=>{dualId=data.id;for(const id of fields)if(id!=='dualStart'&&data.fields[id]!=null)d(id).value=data.fields[id];rows=data.rows||{};render();d('dualStart').value=data.fields.dualStart;d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualSave').onclick=()=>{try{localStorage.setItem('cutiq-dual-scorecard',JSON.stringify({fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows}));d('dualStatus').textContent='Saved locally. Not synced to team records.';}catch{d('dualStatus').textContent='Could not save.';}};d('dualNew').onclick=()=>{if(confirm('Clear current scorecard?')){dualId=null;rows={};d('dualAway').value='';d('dualDeductHome').value=d('dualDeductAway').value=0;render();}};d('dualPrint').onclick=()=>{const win=window.open('','_blank');if(!win)return;const doc=win.document;const h=doc.createElement('h1');h.textContent=d('dualHome').value+' vs '+d('dualAway').value;doc.body.append(h);const p=doc.createElement('p');p.textContent=d('dualDate').value+' | '+d('dualTotal').textContent;doc.body.append(p);const table=doc.createElement('table');table.style.cssText='border-collapse:collapse;width:100%';for(const values of [['Weight','Your wrestler','Opponent','Bout score','Winner','Result','Team points'],...weights().map(w=>{const r=rows[w];return [w,r.home,r.away,r.score,r.result==='Pending'||r.result==='Double forfeit'?'':r.winner,r.result,results[r.result]];})]){const tr=table.insertRow();for(const v of values){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid var(--muted);padding:6px';}}doc.body.append(table);const legend=doc.createElement('p');legend.textContent='T3 = takedown; E1 = escape; R2 = reversal; N = near fall; P = penalty points awarded; SW = stall warning.';doc.body.append(legend);for(const w of weights()){const r=rows[w];const block=doc.createElement('section');block.style.cssText='break-inside:avoid;margin:14px 0';const title=doc.createElement('h3');title.textContent=w+' lb — '+(r.home||'Your wrestler')+' vs '+(r.away||'Opponent');block.append(title);const t=doc.createElement('table');t.style.cssText='border-collapse:collapse;width:100%;table-layout:fixed';for(const vals of [['Wrestler','Period 1','Period 2','Period 3','OT'],...['home','away'].map(side=>[side==='home'?'Your wrestler':'Opponent',...['1','2','3','OT'].map(p=>(r.scoring?.[p]?.[side]||[]).join(' | '))])]){const tr=t.insertRow();for(const v of vals){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid #777;padding:8px;height:32px;overflow-wrap:anywhere';}}block.append(t);const finish=doc.createElement('p');finish.textContent='Final score: __________   Fall time: __________   Result: __________';block.append(finish);doc.body.append(block);}win.print();};try{const saved=JSON.parse(localStorage.getItem('cutiq-dual-scorecard')||'null');if(saved){for(const id of fields)if(id!=='dualStart'&&saved.fields[id]!=null)d(id).value=saved.fields[id];rows=saved.rows||{};render();d('dualStart').value=saved.fields.dualStart;}}catch{}d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();})();
+(()=>{const d=id=>document.getElementById(id);const sets=window.cutiqClassSets={Girls:{12:[100,107,114,120,126,132,138,145,152,165,185,235],13:[100,106,112,118,124,130,136,142,148,155,170,190,235],14:[100,105,110,115,120,125,130,135,140,145,155,170,190,235]},Boys:{12:[108,116,124,131,138,145,152,160,170,190,215,285],13:[107,114,121,127,133,139,145,152,160,172,189,215,285],14:[106,113,120,126,132,138,144,150,157,165,175,190,215,285]}};const results={'Pending':0,'Decision':3,'Major decision':4,'Technical fall':5,'Fall':6,'Forfeit':6,'Default':6,'Disqualification':6,'Double forfeit':0};let rows={};let dualId=null;const fields=['dualDivision','dualCount','dualHome','dualAway','dualDate','dualStart','dualDeductHome','dualDeductAway'];const weights=()=>sets[d('dualDivision').value][d('dualCount').value];function total(){let h=0,a=0,n=0;for(const w of weights()){const r=rows[w];if(!r||r.result==='Pending')continue;n++;if(r.result==='Double forfeit')continue;if(r.winner==='Home')h+=results[r.result]||0;if(r.winner==='Away')a+=results[r.result]||0;}h-=Math.max(0,Number(d('dualDeductHome').value)||0);a-=Math.max(0,Number(d('dualDeductAway').value)||0);d('dualTotal').textContent=h+' – '+a+' | '+n+'/'+weights().length+' bouts'+(n===weights().length&&h===a?' | Tie: confirm official tiebreaker':'');return [h,a];}function render(){const ws=weights(),start=Number(d('dualStart').value),i=Math.max(0,ws.indexOf(start));d('dualStart').replaceChildren(...ws.map(w=>new Option(w+' lb',w)));d('dualStart').value=ws[i];const root=d('dualRows');root.replaceChildren();for(const w of [...ws.slice(i),...ws.slice(0,i)]){const r=rows[w]||={home:'',away:'',score:'',winner:'Home',result:'Pending'};const box=document.createElement('details');box.className='card';const title=document.createElement('summary');box.append(title);const refresh=()=>{title.textContent=w+' lb — '+r.result+(r.result!=='Pending'&&r.result!=='Double forfeit'?' ('+r.winner+')':'');total();};for(const [key,label,opts] of [['home','Your wrestler'],['away','Opponent wrestler'],['score','Bout score / fall time'],['winner','Winner',['Home','Away']],['result','Result',Object.keys(results)]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement(opts?'select':'input');if(opts)input.append(...opts.map(v=>new Option(v,v)));else input.maxLength=100;input.value=r[key];input.oninput=()=>{r[key]=input.value;refresh();};l.append(input);box.append(l);}const periods=['1','2','3','OT'];r.scoring||={};const scoreboard=document.createElement('div');scoreboard.setAttribute('aria-live','polite');box.append(scoreboard);const updateScore=()=>{let h=0,a=0;for(const p of periods){for(const side of ['home','away']){const entries=r.scoring[p]?.[side]||[];const sum=entries.reduce((n,x)=>n+({'T3':3,'E1':1,'R2':2,'N2':2,'N3':3,'N4':4,'N5':5,'P1':1,'P2':2,'SW':0}[x]||0),0);if(side==='home')h+=sum;else a+=sum;}}scoreboard.textContent='Bout score: '+h+' – '+a;};for(const p of periods){const section=document.createElement('details');section.className='card';const heading=document.createElement('summary');heading.textContent=p==='OT'?'Overtime':'Period '+p;section.append(heading);r.scoring[p]||={home:[],away:[]};for(const side of ['home','away']){const label=document.createElement('div');label.textContent=side==='home'?'Your wrestler':'Opponent wrestler';section.append(label);const line=document.createElement('p');section.append(line);const redraw=()=>{line.textContent=r.scoring[p][side].join(' | ')||'No scoring actions';updateScore();};const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:4px';for(const [code,name] of Object.entries({T3:'Takedown +3',E1:'Escape +1',R2:'Reversal +2',N2:'Near fall +2',N3:'Near fall +3',N4:'Near fall +4',N5:'Near fall +5',P1:'Penalty +1',P2:'Penalty +2',SW:'Stall warning',UNDO:'Undo'})){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{if(code==='UNDO')r.scoring[p][side].pop();else r.scoring[p][side].push(code);redraw();};controls.append(b);}section.append(controls);redraw();}box.append(section);}updateScore();root.append(box);refresh();}total();}for(const id of ['dualDivision','dualCount'])d(id).onchange=()=>{if(Object.values(rows).some(r=>r.result!=='Pending'||r.home||r.away)&&!confirm('Changing weight classes clears current bouts. Continue?')){const old=JSON.parse(d('dualScorecard').dataset.format||'["Girls","12"]');d('dualDivision').value=old[0];d('dualCount').value=old[1];return;}rows={};d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};d('dualStart').onchange=render;for(const id of ['dualDeductHome','dualDeductAway'])d(id).oninput=total;window.dualSnapshot=()=>({id:dualId||(dualId=crypto.randomUUID()),fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows:JSON.parse(JSON.stringify(rows))});window.dualRestore=data=>{dualId=data.id;for(const id of fields)if(id!=='dualStart'&&data.fields[id]!=null)d(id).value=data.fields[id];rows=data.rows||{};render();d('dualStart').value=data.fields.dualStart;d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();};let deviceKey;d('dualSave').onclick=()=>{try{if(!deviceKey)throw Error('Sign in as a coach.');localStorage.setItem(deviceKey,JSON.stringify({fields:Object.fromEntries(fields.map(id=>[id,d(id).value])),rows}));d('dualStatus').textContent='Saved locally. Not synced to team records.';}catch{d('dualStatus').textContent='Could not save.';}};d('dualNew').onclick=()=>{if(confirm('Clear current scorecard?')){dualId=null;rows={};d('dualAway').value='';d('dualDeductHome').value=d('dualDeductAway').value=0;render();}};d('dualPrint').onclick=()=>{const win=window.open('','_blank');if(!win)return;const doc=win.document;const h=doc.createElement('h1');h.textContent=d('dualHome').value+' vs '+d('dualAway').value;doc.body.append(h);const p=doc.createElement('p');p.textContent=d('dualDate').value+' | '+d('dualTotal').textContent;doc.body.append(p);const table=doc.createElement('table');table.style.cssText='border-collapse:collapse;width:100%';for(const values of [['Weight','Your wrestler','Opponent','Bout score','Winner','Result','Team points'],...weights().map(w=>{const r=rows[w];return [w,r.home,r.away,r.score,r.result==='Pending'||r.result==='Double forfeit'?'':r.winner,r.result,results[r.result]];})]){const tr=table.insertRow();for(const v of values){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid var(--muted);padding:6px';}}doc.body.append(table);const legend=doc.createElement('p');legend.textContent='T3 = takedown; E1 = escape; R2 = reversal; N = near fall; P = penalty points awarded; SW = stall warning.';doc.body.append(legend);for(const w of weights()){const r=rows[w];const block=doc.createElement('section');block.style.cssText='break-inside:avoid;margin:14px 0';const title=doc.createElement('h3');title.textContent=w+' lb — '+(r.home||'Your wrestler')+' vs '+(r.away||'Opponent');block.append(title);const t=doc.createElement('table');t.style.cssText='border-collapse:collapse;width:100%;table-layout:fixed';for(const vals of [['Wrestler','Period 1','Period 2','Period 3','OT'],...['home','away'].map(side=>[side==='home'?'Your wrestler':'Opponent',...['1','2','3','OT'].map(p=>(r.scoring?.[p]?.[side]||[]).join(' | '))])]){const tr=t.insertRow();for(const v of vals){const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid #777;padding:8px;height:32px;overflow-wrap:anywhere';}}block.append(t);const finish=doc.createElement('p');finish.textContent='Final score: __________   Fall time: __________   Result: __________';block.append(finish);doc.body.append(block);}win.print();};window.loadDualDevice=(uid,team)=>{
+  deviceKey='cutiq-dual:'+uid+':'+team;
+  try{const saved=JSON.parse(localStorage.getItem(deviceKey)||'null');if(saved){for(const id of fields)if(id!=='dualStart'&&saved.fields[id]!=null)d(id).value=saved.fields[id];rows=saved.rows||{};render();d('dualStart').value=saved.fields.dualStart;}
+  else if(localStorage.getItem('cutiq-dual-scorecard'))d('dualStatus').textContent='An older unassigned scorecard is stored on this device. Contact the operator to recover it before clearing site data.';
+  }catch{}};
+  d('dualScorecard').dataset.format=JSON.stringify([d('dualDivision').value,d('dualCount').value]);render();})();
 </script><script>
 (()=>{const d=id=>document.getElementById(id);let remaining=120000,deadline=0,timer=null,screen=null;function draw(){const n=Math.ceil(remaining/1000),label=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');d('clockDisplay').textContent=label;if(screen&&!screen.closed){screen.document.getElementById('spectatorClock').textContent=label;screen.document.getElementById('spectatorPeriod').textContent='Period '+d('clockPeriod').value;screen.document.getElementById('spectatorScore').textContent=(d('dualHome').value||'Home')+' vs '+(d('dualAway').value||'Away')+' — '+d('dualTotal').textContent;}}function pause(){if(timer){remaining=Math.max(0,deadline-Date.now());clearInterval(timer);timer=null;}draw();}d('clockStart').onclick=()=>{if(timer||remaining<=0)return;deadline=Date.now()+remaining;timer=setInterval(()=>{remaining=Math.max(0,deadline-Date.now());draw();if(!remaining)pause();},100);};d('clockPause').onclick=pause;d('clockReset').onclick=()=>{pause();remaining=Math.min(600,Math.max(1,Number(d('clockDuration').value)||120))*1000;draw();};d('clockPeriod').onchange=()=>{pause();draw();};d('clockSpectator').onclick=()=>{screen=window.open('','cutiqScoreboard');if(!screen)return;screen.document.body.replaceChildren();screen.document.body.style.cssText='background:#fff;color:#12553e;text-align:center;font: bold 5vw system-ui';for(const id of ['spectatorPeriod','spectatorClock','spectatorScore']){const el=screen.document.createElement('div');el.id=id;screen.document.body.append(el);}screen.document.getElementById('spectatorClock').style.fontSize='20vw';draw();};new MutationObserver(draw).observe(d('dualTotal'),{childList:true,subtree:true});for(const id of ['dualHome','dualAway'])d(id).addEventListener('input',draw);draw();})();
 </script><script>

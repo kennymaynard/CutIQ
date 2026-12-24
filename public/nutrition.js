@@ -3,11 +3,14 @@ const Nutrition = (() => {
   const occasions = ['Before school','Packable lunch','Pre-practice','Post-practice','Tournament day','Between matches','Post-weigh-in','Hotel & travel','No cook','Budget'];
   const aliases = {
     milk:/milk|dairy|whey|yogurt|cheese|cream|butter(?!nut)|parmesan|cheddar|mozzarella|casein/,
-    egg:/egg|mayo|caesar/, peanut:/peanut/, 'tree nut':/almond|walnut|cashew|pecan|pistachio|hazelnut|mixed nuts/,
-    fish:/tuna|salmon|fish|tilapia|anchovy|caesar/, shellfish:/shrimp|scallop|crab|lobster|clam/,
+    egg:/egg|mayo|caesar/, peanut:/peanut/, 'tree nut':/almond|walnut|cashew|pecan|pistachio|hazelnut|macadamia|brazil nut|pine nut|mixed nuts/,
+    fish:/tuna|salmon|fish|tilapia|anchovy|caesar/, shellfish:/shrimp|scallop|crab|lobster|clam|prawn|mussel|oyster/,
     wheat:/wheat|bread|wrap|tortilla|buns?|roll|pasta|noodle|cracker|flour|bagel|pretzel|pita|toast|pizza|soy sauce|muffin|macaroni/,
-    soy:/soy|tofu|edamame|teriyaki/, sesame:/sesame|tahini/
+    soy:/soy|tofu|edamame|teriyaki|tempeh|miso/, sesame:/sesame|tahini|benne/
   };
+  aliases.treenut=aliases['tree nut'];
+  aliases.soya=aliases.soy;
+  aliases.soybean=aliases.soy;
   aliases.dairy=aliases.milk;
   aliases.gluten=aliases.wheat;
   aliases.nut=/nut|almond|cashew|pecan|pistachio/;
@@ -16,7 +19,7 @@ const Nutrition = (() => {
   function conflict(m,p) {
     const text=hay(m);
     return words(p.allergies).some(x=>{
-      const key=x.replace(/s$/,'');
+      const key=x.replace(/-/g,' ').replace(/s$/,'');
       return text.includes(x)||(key.length>2&&text.includes(key))|| (Object.hasOwn(aliases,key)&&aliases[key].test(text));
     });
   }

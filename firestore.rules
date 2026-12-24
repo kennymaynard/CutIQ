@@ -222,6 +222,30 @@ service cloud.firestore {
       allow update: if own(resource.data.createdBy) && request.resource.data.createdBy == resource.data.createdBy;
     }
     
+    // Only the account holder may submit or withdraw a pending request.
+    // Processing and completion are reserved for the privileged operator.
+    match /accountDeletionRequests/{uid} {
+      allow get: if own(uid);
+      allow create: if own(uid) && request.auth.token.auth_time is int
+        && request.auth.token.auth_time * 1000 >= request.time.toMillis() - 300000
+        && request.resource.data.keys().hasOnly(['status','requestedAt'])
+        && request.resource.data.status == 'pending' && request.resource.data.requestedAt == request.time;
+      allow delete: if own(uid) && resource.data.status == 'pending';
+    }
+    match /accountConsents/{uid} {
+      allow get: if own(uid);
+      allow create: if own(uid) && request.resource.data.keys().hasOnly(['acceptedAt','version','guardian','role'])
+        && request.resource.data.version == '2026-12-22' && request.resource.data.acceptedAt == request.time
+        && request.resource.data.role in ['coach','athlete'] && request.resource.data.guardian is bool;
+    }
+    match /accountSupport/{uid} {
+      allow get: if own(uid);
+      allow create: if own(uid) && request.resource.data.keys().hasOnly(['category','message','submittedAt'])
+        && request.resource.data.category in ['Bug','Privacy','Account','Feedback']
+        && request.resource.data.message is string && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 1200 && request.resource.data.submittedAt == request.time;
+    }
+
     // Deny all other access
     match /{document=**} {
       allow read, write: if false;

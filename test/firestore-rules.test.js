@@ -229,3 +229,73 @@ test('shared recipes and legacy plans cannot be overwritten or reassigned by ano
     await assertSucceeds(deleteDoc(doc(owner,path)));
   }
 });
+
+test('deletion requests require fresh sign-in and cannot be forged, listed or changed during processing',async()=>{
+  const {serverTimestamp}=require('firebase/firestore');
+  const path='accountDeletionRequests/requester';
+  const recent=environment.authenticatedContext('requester',{auth_time:Math.floor(Date.now()/1000)}).firestore();
+  const stale=environment.authenticatedContext('requester',{auth_time:1}).firestore();
+  const other=account('other','other@example.test');
+  const request={status:'pending',requestedAt:serverTimestamp()};
+  await assertFails(setDoc(doc(stale,path),request));
+  await assertFails(setDoc(doc(other,path),request));
+  await assertFails(setDoc(doc(recent,path),{...request,status:'processing'}));
+  await assertSucceeds(setDoc(doc(recent,path),request));
+  await assertFails(getDoc(doc(other,path)));
+  await assertFails(getDocs(collection(recent,'accountDeletionRequests')));
+  await assertSucceeds(deleteDoc(doc(recent,path)));
+  await assertSucceeds(setDoc(doc(recent,path),request));
+  await environment.withSecurityRulesDisabled(ctx=>updateDoc(doc(ctx.firestore(),path),{status:'processing'}));
+  await assertFails(deleteDoc(doc(recent,path)));
+  await assertFails(updateDoc(doc(recent,path),{status:'pending'}));
+});
+test('reports and signup receipts are private, bounded and immutable by the client',async()=>{
+  const {serverTimestamp}=require('firebase/firestore');
+  const owner=account('reporter','r@example.test'),other=account('outsider','o@example.test');
+  for(const [name,value] of [
+    ['accountSupport',{category:'Bug',message:'Example',submittedAt:serverTimestamp()}],
+    ['accountConsents',{role:'athlete',guardian:true,version:'2026-12-22',acceptedAt:serverTimestamp()}]
+  ]){
+    const path=name+'/reporter';
+    await assertFails(setDoc(doc(owner,path),{...value,extra:true}));
+    await assertFails(setDoc(doc(other,path),value));
+    await assertSucceeds(setDoc(doc(owner,path),value));
+    await assertSucceeds(getDoc(doc(owner,path)));
+    await assertFails(getDoc(doc(other,path)));
+    await assertFails(setDoc(doc(owner,path),value));
+  }
+});
+
+test('operator cleanup requires a request and removes orphaned shares and nested logs without touching another athlete',async()=>{
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST);
+  const {initializeApp,deleteApp}=require('firebase-admin/app');
+  const {getFirestore}=require('firebase-admin/firestore');
+  const {processRequest}=require('../scripts/delete-account.cjs');
+  const app=initializeApp({projectId},'cleanup-test'),db=getFirestore(app);
+  try{
+    const uid='eraseMe',account={disabled:false,metadata:{creationTime:'2020-01-01'}};
+    const auth={getUser:async()=>account,updateUser:async(_,v)=>Object.assign(account,v),
+      revokeRefreshTokens:async()=>{},deleteUser:async()=>{account.removed=true;}};
+    let files=['matchVideos/eraseMe/1','matchVideos/eraseMe2/1'];
+    const bucket={getFiles:async({prefix})=>[files.filter(x=>x.startsWith(prefix))],
+      deleteFiles:async({prefix})=>{files=files.filter(x=>!x.startsWith(prefix));}};
+    const now=Date.now(),run=(action,elapsed=0)=>processRequest({db,auth,bucket,uid,action,now:now+elapsed});
+    const request=db.doc('accountDeletionRequests/'+uid);
+    await assert.rejects(run('begin'),/Missing/);
+    await request.set({requestedAt:new Date(now),status:'pending'});
+    const paths=['athletes/eraseMe','athletes/eraseMe/foodLog/1','videoShares/head/athletes/eraseMe/videos/v/feedback/f','athleteShares/head/members/eraseMe','matchVideos/eraseMe/videos/v','competitionWeighIns/eraseMe/records/d','teamMemberships/head_eraseMe'];
+    for(const path of paths)await db.doc(path).set({athleteId:uid,coachId:'head'});
+    const keep=db.doc('athletes/eraseMe2/foodLog/1');await keep.set({keep:true});
+    const team=db.doc('coachingTeams/'+uid);await team.set({active:true});
+    await assert.rejects(run('begin'),/team ownership/);await team.delete();
+    assert.equal((await run('preview')).videos,1);
+    assert.equal(account.disabled,false);
+    await run('begin');await assert.rejects(run('finish'),/expiry/);
+    assert.equal((await request.get()).data().status,'processing');
+    await run('finish',66*60000);
+    assert.equal(account.removed,true);
+    assert.deepEqual(files,['matchVideos/eraseMe2/1']);
+    assert.ok((await keep.get()).exists);
+    for(const path of [...paths,request.path])assert.equal((await db.doc(path).get()).exists,false,path);
+  }finally{await deleteApp(app);}
+});

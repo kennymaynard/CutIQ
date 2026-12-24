@@ -248,3 +248,9 @@ test('bundled iPhone fallback reads a UPC-A image, preserving leading zeros',asy
   assert.equal(decode(frame(symbol('049000028912'))),null);
   assert.equal(decode(frame('0'.repeat(100))),null);
 });
+
+test('shopping and lookup ingredient matching covers additional allergen aliases',()=>{
+  for(const [allergies,name] of [['tree-nuts','macadamia'],['soybeans','tempeh'],['shellfish','prawns'],['sesame','tahini']]){
+    assert.ok(nutrition.conflict({name},{allergies}));
+  }
+});
