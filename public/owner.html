@@ -27,13 +27,16 @@ nav button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 -3px var
 <body>
 <main>
   <header><a href="/">CutIQ</a><button id="refresh" hidden>Refresh</button><button id="exit" hidden>Sign out</button></header>
+  <p id="identity" hidden></p>
   <p role="status" id="status">Checking access…</p>
+  <button id="verify" hidden>Send verification email</button>
   <form class="card" id="login" hidden>
     <h1>Owner sign-in</h1>
     <p>Use the verified account assigned to this dashboard.</p>
     <label>Email<input id="email" type="email" autocomplete="username" required></label>
     <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
     <button id="signInBtn">Sign in</button>
+    <button id="reset" type="button">Forgot password?</button>
   </form>
   <div id="workspace" hidden>
     <h1>Owner dashboard</h1>

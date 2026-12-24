@@ -1,5 +1,5 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {sendPasswordResetEmail,sendEmailVerification,getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
   const app = initializeApp({
     apiKey: "AIzaSyA0lOlKLAE2Es39BTbvmLaHHSei6opb2ak",
@@ -36,9 +36,9 @@ function clear(){
 }
 function error(err){
   el('status').textContent=err.code==='functions/unauthenticated'?'Session expired. Sign out and sign in again.':
-    err.code==='functions/permission-denied'?'Access denied. Only the configured, verified owner can sign in.':
+    err.code==='functions/permission-denied'?'Signed in, but owner access was denied. Check that CUTIQ_OWNER_UID matches your Firebase Authentication user ID. Sign out to switch accounts.':
     err.code==='functions/failed-precondition'?'The record changed. Refresh before retrying.':
-    'Unable to confirm this action. Check the owner service and refresh.';
+    'Unable to confirm this action. Check the owner service and refresh. Error code '+(err.code||'unknown');
 }
 async function load(){
   const id=++generation;el('status').textContent='Refreshing…';
@@ -144,18 +144,55 @@ el('more').onclick=()=>{limit+=30;render();};
 el('search').oninput=el('filter').onchange=()=>{limit=30;render();};
 el('refresh').onclick=load;
 el('exit').onclick=async()=>{generation++;clear();await signOut(auth);};
+function authError(err){
+  return ({
+    'auth/too-many-requests':'Too many attempts. Wait before trying again.',
+    'auth/network-request-failed':'Check your connection and retry.',
+    'auth/web-storage-unsupported':'Allow browser storage for CutIQ and retry.',
+    'auth/operation-not-allowed':'Check that email and password sign-in is enabled in Firebase.'
+  })[err.code]||'Check your account details or use Forgot password.';
+}
+el('reset').onclick=async()=>{
+  const email=el('email');
+  if(!email.reportValidity())return;
+  const id=generation;
+  el('reset').disabled=true;
+  try{
+    await sendPasswordResetEmail(auth,email.value.trim());
+    if(id===generation)el('status').textContent='If the account exists, check your inbox and spam for a password reset link.';
+  }catch(err){
+    if(id===generation)el('status').textContent=err.code==='auth/user-not-found'?'If the account exists, check your inbox and spam for a password reset link.':'Could not request a reset. Check your connection and retry later.';
+  }finally{el('reset').disabled=false;}
+};
+el('verify').onclick=async()=>{
+  const user=auth.currentUser,id=generation;
+  if(!user||user.emailVerified)return;
+  el('verify').disabled=true;
+  try{
+    await sendEmailVerification(user);
+    if(id===generation)el('status').textContent='Follow the link in your email, then sign out and sign in again.';
+  }catch{if(id===generation){el('verify').disabled=false;el('status').textContent='Could not send verification. Wait and try again.';}}
+};
 el('login').onsubmit=async event=>{
   event.preventDefault();el('signInBtn').disabled=true;
   try{
     await setPersistence(auth,browserSessionPersistence);
     await signInWithEmailAndPassword(auth,el('email').value.trim(),el('password').value);
-  }catch{el('status').textContent='Sign-in failed. Check your account details.';}
+  }catch(err){el('status').textContent='Sign-in failed. '+authError(err);}
   finally{el('password').value='';el('signInBtn').disabled=false;}
 };
 onAuthStateChanged(auth,async user=>{
   const id=++generation;clearTimeout(expiry);clear();el('login').hidden=!!user;el('exit').hidden=!user;
   el('status').textContent='';
+  el('identity').hidden=!user;
+  el('identity').textContent=user?'Signed in as '+user.email:'';
+  el('verify').hidden=true;el('verify').disabled=false;
   if(!user)return;
+  if(user.emailVerified===false){
+    el('status').textContent='Verify this email address, then sign out and sign in again.';
+    el('verify').hidden=false;return;
+  }
+  el('status').textContent='Checking owner access…';
   try{
     const token=await user.getIdTokenResult(true);
     if(id!==generation)return;
